@@ -59,65 +59,7 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
           }}
           key="saudi-arabia-svg"
         >
-          <defs>
-            <linearGradient id={`saudiGrad-${animationFrame}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="hsl(180, 100%, 50%)" stopOpacity="0.8"/>
-              <stop offset="50%" stopColor="hsl(195, 100%, 60%)" stopOpacity="0.6"/>
-              <stop offset="100%" stopColor="hsl(212, 100%, 50%)" stopOpacity="0.4"/>
-            </linearGradient>
-            <filter id={`saudiFilter-${animationFrame}`}>
-              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-              <feMerge> 
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-          
-          {/* SAUDI ARABIA GEOGRAPHIC SHAPE - ANGULAR BOUNDARIES */}
-          <path 
-            d="M10,40 L20,25 L35,20 L50,18 L65,20 L80,25 L95,30 L105,40 L100,50 L90,58 L75,63 L60,65 L45,63 L30,58 L20,50 L10,40 Z" 
-            fill={`url(#saudiGrad-${animationFrame})`}
-            stroke="hsl(180, 100%, 80%)" 
-            strokeWidth="5"
-            filter={`url(#saudiFilter-${animationFrame})`}
-            opacity="0.95"
-            key={`saudi-main-${animationFrame}`}
-          />
-          
-          {/* PERSIAN GULF COASTLINE */}
-          <path 
-            d="M95,30 L105,40 L100,50 L90,58" 
-            fill="none" 
-            stroke="hsl(195, 100%, 100%)" 
-            strokeWidth="6"
-            opacity="1"
-            key={`persian-gulf-${animationFrame}`}
-          />
-          
-          {/* RED SEA COASTLINE */}
-          <path 
-            d="M10,40 L20,50 L30,58" 
-            fill="none" 
-            stroke="hsl(195, 100%, 100%)" 
-            strokeWidth="6"
-            opacity="1"
-            key={`red-sea-${animationFrame}`}
-          />
-          
-          {/* ANIMATED SAUDI BORDER */}
-          <path 
-            d="M10,40 L20,25 L35,20 L50,18 L65,20 L80,25 L95,30 L105,40 L100,50 L90,58 L75,63 L60,65 L45,63 L30,58 L20,50 L10,40 Z" 
-            fill="none" 
-            stroke="hsl(180, 100%, 100%)" 
-            strokeWidth="7"
-            strokeDasharray="20,10"
-            strokeDashoffset={animationFrame * 0.5}
-            opacity="1"
-            key={`animated-border-${animationFrame}`}
-          >
-            <animate attributeName="stroke-dashoffset" values="0;30" dur="6s" repeatCount="indefinite"/>
-          </path>
+          {/* No map visualization - facilities only */}
         </svg>
       </div>
       
