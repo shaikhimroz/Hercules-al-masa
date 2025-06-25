@@ -131,10 +131,34 @@ export function FuturisticDataStreams() {
 
   const dataStreams = [
     {
-      title: "CONDUCTIVITY",
-      value: "156",
-      unit: "μS/cm",
+      title: "FLOW RATE",
+      value: "24.8K",
+      unit: "L/min",
       trend: 'up' as const,
+      color: chartColors.cyberBlue,
+      sparklineData: generateSparkline(),
+    },
+    {
+      title: "PRESSURE",
+      value: "4.2",
+      unit: "Bar",
+      trend: 'stable' as const,
+      color: chartColors.neonAmber,
+      sparklineData: generateSparkline(),
+    },
+    {
+      title: "TEMPERATURE",
+      value: "22.5°C",
+      unit: "Optimal",
+      trend: 'stable' as const,
+      color: chartColors.neonGreen,
+      sparklineData: generateSparkline(),
+    },
+    {
+      title: "TURBIDITY",
+      value: "0.3",
+      unit: "NTU",
+      trend: 'down' as const,
       color: chartColors.cyberPurple,
       sparklineData: generateSparkline(),
     },
@@ -151,52 +175,40 @@ export function FuturisticDataStreams() {
       value: "0.8",
       unit: "mg/L",
       trend: 'stable' as const,
-      color: chartColors.neonGreen,
-      sparklineData: generateSparkline(),
-    },
-    {
-      title: "ALKALINITY",
-      value: "120",
-      unit: "mg/L",
-      trend: 'up' as const,
-      color: chartColors.neonAmber,
-      sparklineData: generateSparkline(),
-    },
-    {
-      title: "HARDNESS",
-      value: "85",
-      unit: "mg/L",
-      trend: 'down' as const,
-      color: chartColors.cyberBlue,
-      sparklineData: generateSparkline(),
-    },
-    {
-      title: "DISSOLVED O2",
-      value: "8.4",
-      unit: "mg/L",
-      trend: 'up' as const,
       color: chartColors.neonOrange,
       sparklineData: generateSparkline(),
     },
   ];
 
   return (
-    <div className="cyberpunk-card rounded-lg p-2 h-full">
-      <div className="text-xs text-[hsl(180,100%,50%)] mb-1 text-glow font-mono">
+    <div className="cyberpunk-card rounded-lg p-4 h-full">
+      <div className="text-sm text-[hsl(180,100%,50%)] mb-4 text-glow font-mono tracking-wider">
         REAL-TIME DATA STREAMS
       </div>
-      <div className="grid grid-cols-6 gap-1">
+      <div className="grid grid-cols-3 gap-4 h-full">
         {dataStreams.map((stream, index) => (
-          <div key={index} className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">{stream.title}</div>
-            <div className={`text-sm font-mono text-glow font-bold`} style={{ color: stream.color }}>
-              {stream.value}
+          <div key={index} className="cyberpunk-card rounded-lg p-4 text-center flex flex-col justify-center relative overflow-hidden group hover:scale-105 transition-all duration-300">
+            <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20 opacity-50"></div>
+            <div className="absolute top-2 right-2 w-6 h-6 border border-current rounded-full flex items-center justify-center animate-rotate-3d" style={{ color: stream.color }}>
+              <div className="w-1 h-1 rounded-full animate-glow-pulse" style={{ backgroundColor: stream.color }}></div>
             </div>
-            <div className="text-xs text-gray-400 font-mono">{stream.unit}</div>
-            <div className="flex items-center justify-center">
-              {stream.trend === 'up' && <span className="text-[hsl(158,100%,50%)] text-xs font-bold">↗</span>}
-              {stream.trend === 'down' && <span className="text-[hsl(0,100%,50%)] text-xs font-bold">↘</span>}
-              {stream.trend === 'stable' && <span className="text-[hsl(45,100%,50%)] text-xs font-bold">→</span>}
+            <div className="relative z-10">
+              <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-2 tracking-wider">{stream.title}</div>
+              <div className={`text-2xl font-mono text-glow font-bold mb-1`} style={{ color: stream.color }}>
+                {stream.value}
+              </div>
+              <div className="text-xs text-gray-400 font-mono mb-2">{stream.unit}</div>
+              <div className="flex items-center justify-center mb-2">
+                {stream.trend === 'up' && <span className="text-[hsl(158,100%,50%)] text-sm font-bold">↗</span>}
+                {stream.trend === 'down' && <span className="text-[hsl(0,100%,50%)] text-sm font-bold">↘</span>}
+                {stream.trend === 'stable' && <span className="text-[hsl(45,100%,50%)] text-sm font-bold">→</span>}
+              </div>
+              <div className="w-full h-1 bg-gray-800 rounded-full overflow-hidden">
+                <div className="h-full rounded-full animate-data-flow" style={{
+                  background: `linear-gradient(90deg, ${stream.color}, ${stream.color}80)`,
+                  width: `${Math.random() * 40 + 40}%`
+                }}></div>
+              </div>
             </div>
           </div>
         ))}
