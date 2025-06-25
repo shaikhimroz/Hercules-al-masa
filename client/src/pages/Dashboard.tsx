@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { FacilityCard } from "@/components/FacilityCard";
-import { HolographicMap } from "@/components/HolographicMap";
+import { NetworkTopology } from "@/components/NetworkTopology";
 import { Advanced3DGauges } from "@/components/Advanced3DGauges";
 import { FuturisticDataStreams } from "@/components/FuturisticDataStreams";
 import { AdvancedAnalyticsPanels } from "@/components/AdvancedAnalyticsPanels";
@@ -143,9 +143,9 @@ export default function Dashboard() {
 
           {/* Center Column - Larger Map & Compact Data Streams */}
           <div className="flex-1 flex flex-col gap-2">
-            {/* Expanded Global Network Visualization */}
+            {/* Clean Network Topology Visualization */}
             <div className="flex-1">
-              <HolographicMap 
+              <NetworkTopology 
                 facilities={mockFacilities}
                 onFacilityClick={handleFacilityClick}
               />
