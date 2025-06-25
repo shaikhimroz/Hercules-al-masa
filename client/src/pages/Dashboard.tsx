@@ -56,11 +56,11 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Main Grid Container - Dense 3D Layout */}
-      <div className="h-screen p-2 grid grid-cols-12 grid-rows-8 gap-2 relative z-10">
+      {/* Main Layout Container - Flexbox Layout */}
+      <div className="h-screen p-2 flex flex-col gap-2 relative z-10">
         
         {/* Header Control Panel */}
-        <div className="col-span-12 row-span-1 holographic rounded-lg p-3 flex items-center justify-between relative overflow-hidden">
+        <div className="flex-shrink-0 h-16 holographic rounded-lg p-3 flex items-center justify-between relative overflow-hidden">
           {/* Scanning Line Effect */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-[hsl(180,100%,50%)] to-transparent animate-data-flow" />
@@ -89,57 +89,68 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Facility Status Grid (Compact Left) */}
-        <div className="col-span-2 row-span-7 flex flex-col gap-1 overflow-hidden p-1">
-          <div className="text-xs text-[hsl(180,100%,50%)] font-mono text-glow mb-2">
-            FACILITY NETWORK STATUS
-          </div>
-          <div className="flex-1 space-y-1 overflow-y-auto">
-            {mockFacilities.slice(0, 10).map((facility) => (
-              <FacilityCard
-                key={facility.id}
-                facility={facility}
-                onClick={() => handleFacilityClick(facility)}
-              />
-            ))}
-          </div>
-          
-          {/* Network Summary */}
-          <div className="cyberpunk-card rounded-md p-2 mt-2">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono text-glow mb-1">
-              NETWORK SUMMARY
+        {/* Main Content Area */}
+        <div className="flex-1 flex gap-2">
+          {/* Left Sidebar - Facility Status */}
+          <div className="w-60 flex flex-col gap-1 overflow-hidden">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono text-glow mb-2">
+              FACILITY NETWORK STATUS
             </div>
-            <div className="grid grid-cols-2 gap-1 text-xs font-mono">
-              <div className="text-center">
-                <div className="text-[hsl(158,100%,50%)] text-glow font-bold">
-                  {aggregateMetrics.operationalCount}
-                </div>
-                <div className="text-gray-400">ONLINE</div>
+            <div className="flex-1 space-y-1 overflow-y-auto">
+              {mockFacilities.slice(0, 10).map((facility) => (
+                <FacilityCard
+                  key={facility.id}
+                  facility={facility}
+                  onClick={() => handleFacilityClick(facility)}
+                />
+              ))}
+            </div>
+            
+            {/* Network Summary */}
+            <div className="cyberpunk-card rounded-md p-2 mt-2">
+              <div className="text-xs text-[hsl(180,100%,50%)] font-mono text-glow mb-1">
+                NETWORK SUMMARY
               </div>
-              <div className="text-center">
-                <div className="text-[hsl(45,100%,50%)] text-glow font-bold">
-                  {aggregateMetrics.warningCount}
+              <div className="grid grid-cols-2 gap-1 text-xs font-mono">
+                <div className="text-center">
+                  <div className="text-[hsl(158,100%,50%)] text-glow font-bold">
+                    {aggregateMetrics.operationalCount}
+                  </div>
+                  <div className="text-gray-400">ONLINE</div>
                 </div>
-                <div className="text-gray-400">ALERT</div>
+                <div className="text-center">
+                  <div className="text-[hsl(45,100%,50%)] text-glow font-bold">
+                    {aggregateMetrics.warningCount}
+                  </div>
+                  <div className="text-gray-400">ALERT</div>
+                </div>
               </div>
             </div>
+          </div>
+
+          {/* Center Column - Map */}
+          <div className="flex-1">
+            <HolographicMap 
+              facilities={mockFacilities}
+              onFacilityClick={handleFacilityClick}
+            />
+          </div>
+
+          {/* Right Column - Gauges */}
+          <div className="w-80">
+            <Advanced3DGauges />
           </div>
         </div>
 
-        {/* Holographic World Map (Center-Left) */}
-        <HolographicMap 
-          facilities={mockFacilities}
-          onFacilityClick={handleFacilityClick}
-        />
+        {/* Bottom Section - Data Streams */}
+        <div className="h-64 flex-shrink-0">
+          <FuturisticDataStreams />
+        </div>
 
-        {/* Advanced 3D Gauges (Top Right) */}
-        <Advanced3DGauges />
-
-        {/* Futuristic Data Streams (Middle) */}
-        <FuturisticDataStreams />
-
-        {/* Advanced Analytics Panels (Bottom Full Width) */}
-        <AdvancedAnalyticsPanels />
+        {/* Analytics Footer */}
+        <div className="h-48 flex-shrink-0">
+          <AdvancedAnalyticsPanels />
+        </div>
       </div>
 
       {/* Ambient Glow Effects */}
