@@ -96,7 +96,7 @@ function Advanced3DGauge({ value, max, label, unit, color, size = 'md' }: Advanc
   }, [value, max, color, width, height, radius, progress]);
   
   return (
-    <div className="metric-gauge cyberpunk-card rounded-xl p-4 relative">
+    <div className="metric-gauge cyberpunk-card rounded-xl p-3 relative">
       <div className="relative flex flex-col items-center">
         <canvas 
           ref={canvasRef} 
@@ -106,18 +106,23 @@ function Advanced3DGauge({ value, max, label, unit, color, size = 'md' }: Advanc
         />
         
         {/* Center text overlay */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center z-20">
           <div 
-            className="text-xl font-bold text-matrix text-center"
-            style={{ color }}
+            className="text-lg font-bold text-glow text-center font-mono drop-shadow-lg"
+            style={{ 
+              color, 
+              textShadow: `0 0 10px ${color}, 0 0 20px ${color}40, 0 2px 4px rgba(0,0,0,0.8)` 
+            }}
           >
             {typeof value === 'number' ? value.toLocaleString() : value}
           </div>
-          <div className="text-xs font-mono text-gray-400">{unit}</div>
+          <div className="text-xs font-mono text-gray-300 drop-shadow-md" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
+            {unit}
+          </div>
         </div>
         
         {/* Label */}
-        <div className="text-xs text-center mt-2 text-[hsl(180,100%,50%)] hologram-text font-mono">
+        <div className="text-xs text-center mt-1 text-[hsl(180,100%,50%)] hologram-text font-mono tracking-wider">
           {label}
         </div>
         
