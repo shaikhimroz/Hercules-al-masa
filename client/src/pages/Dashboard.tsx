@@ -89,36 +89,36 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* KPI Overview Row - Compact */}
+        {/* KPI Overview Row - Organized and Neat */}
         <div className="h-16 flex-shrink-0 grid grid-cols-6 gap-2">
-          <div className="cyberpunk-card rounded p-2 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">TOTAL OUTPUT</div>
-            <div className="text-lg text-white font-mono text-glow">{(aggregateMetrics.totalProduction / 1000).toFixed(1)}K</div>
+          <div className="cyberpunk-card rounded-lg p-2 text-center flex flex-col justify-center border border-[hsl(180,100%,50%,0.3)] hover:border-[hsl(180,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(180,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1 tracking-wider">TOTAL OUTPUT</div>
+            <div className="text-xl text-white font-mono text-glow font-bold">{(aggregateMetrics.totalProduction / 1000).toFixed(1)}K</div>
             <div className="text-xs text-gray-400 font-mono">m³/day</div>
           </div>
-          <div className="cyberpunk-card rounded p-2 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">AVG EFFICIENCY</div>
-            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">{aggregateMetrics.averageEfficiency}%</div>
+          <div className="cyberpunk-card rounded-lg p-2 text-center flex flex-col justify-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1 tracking-wider">AVG EFFICIENCY</div>
+            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow font-bold">{aggregateMetrics.averageEfficiency}%</div>
             <div className="text-xs text-gray-400 font-mono">Target: 95%</div>
           </div>
-          <div className="cyberpunk-card rounded p-2 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">ENERGY USAGE</div>
-            <div className="text-lg text-[hsl(45,100%,50%)] font-mono text-glow">2.4</div>
+          <div className="cyberpunk-card rounded-lg p-2 text-center flex flex-col justify-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1 tracking-wider">ENERGY USAGE</div>
+            <div className="text-xl text-[hsl(45,100%,50%)] font-mono text-glow font-bold">2.4</div>
             <div className="text-xs text-gray-400 font-mono">kWh/m³</div>
           </div>
-          <div className="cyberpunk-card rounded p-2 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">FACILITIES</div>
-            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">{aggregateMetrics.operationalCount}</div>
+          <div className="cyberpunk-card rounded-lg p-2 text-center flex flex-col justify-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1 tracking-wider">FACILITIES</div>
+            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow font-bold">{aggregateMetrics.operationalCount}</div>
             <div className="text-xs text-gray-400 font-mono">Online</div>
           </div>
-          <div className="cyberpunk-card rounded p-2 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">ALERTS</div>
-            <div className="text-lg text-[hsl(45,100%,50%)] font-mono text-glow">{aggregateMetrics.warningCount}</div>
+          <div className="cyberpunk-card rounded-lg p-2 text-center flex flex-col justify-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1 tracking-wider">ALERTS</div>
+            <div className="text-xl text-[hsl(45,100%,50%)] font-mono text-glow font-bold">{aggregateMetrics.warningCount}</div>
             <div className="text-xs text-gray-400 font-mono">Active</div>
           </div>
-          <div className="cyberpunk-card rounded p-2 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">QUALITY SCORE</div>
-            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">97.3</div>
+          <div className="cyberpunk-card rounded-lg p-2 text-center flex flex-col justify-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1 tracking-wider">QUALITY SCORE</div>
+            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow font-bold">97.3</div>
             <div className="text-xs text-gray-400 font-mono">Excellent</div>
           </div>
         </div>
