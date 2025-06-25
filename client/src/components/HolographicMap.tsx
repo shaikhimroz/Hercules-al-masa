@@ -49,8 +49,56 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
         <div className="text-green-400 text-xs font-mono">● ONLINE</div>
       </div>
       
-      {/* Holographic background grid */}
-      <div className="absolute inset-4 cyber-grid opacity-30" />
+      {/* Live Network Monitoring Background */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Matrix-style data streams */}
+        <div className="absolute inset-0">
+          {[...Array(8)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-px opacity-30"
+              style={{
+                left: `${10 + i * 12}%`,
+                height: '100%',
+                background: 'linear-gradient(180deg, transparent 0%, hsl(120, 100%, 50%) 20%, hsl(180, 100%, 50%) 50%, hsl(195, 100%, 50%) 80%, transparent 100%)',
+                animation: `matrix-rain ${3 + i * 0.5}s linear infinite`,
+                animationDelay: `${i * 0.3}s`,
+              }}
+            />
+          ))}
+        </div>
+        
+        {/* Network monitoring overlay patterns */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `
+              radial-gradient(circle at 25% 25%, hsl(180, 100%, 50%) 0%, transparent 50%),
+              radial-gradient(circle at 75% 75%, hsl(195, 100%, 50%) 0%, transparent 50%),
+              linear-gradient(45deg, transparent 45%, hsl(180, 100%, 30%) 50%, transparent 55%)
+            `,
+            backgroundSize: '40px 40px, 60px 60px, 20px 20px',
+            animation: 'network-pulse 4s ease-in-out infinite',
+          }} />
+        </div>
+        
+        {/* Live system metrics overlay */}
+        <div className="absolute top-2 left-2 text-xs font-mono text-green-400 opacity-60">
+          <div className="flex gap-4">
+            <span>CPU: {(75 + Math.sin(animationFrame * 0.1) * 15).toFixed(1)}%</span>
+            <span>MEM: {(68 + Math.cos(animationFrame * 0.08) * 10).toFixed(1)}%</span>
+            <span>NET: {(1.2 + Math.sin(animationFrame * 0.05) * 0.8).toFixed(1)}Gb/s</span>
+          </div>
+        </div>
+        
+        {/* Scanning sweep line */}
+        <div 
+          className="absolute w-full h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-50"
+          style={{
+            top: `${50 + Math.sin(animationFrame * 0.03) * 40}%`,
+            boxShadow: '0 0 10px hsl(180, 100%, 50%)',
+          }}
+        />
+      </div>
       
       {/* Network Topology Visualization */}
       <div className="absolute inset-4 w-full h-5/6">
@@ -64,26 +112,42 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
         >
           <defs>
             <linearGradient id="networkBg" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="hsl(180, 100%, 20%)" stopOpacity="0.1"/>
-              <stop offset="100%" stopColor="hsl(195, 100%, 30%)" stopOpacity="0.05"/>
+              <stop offset="0%" stopColor="hsl(180, 100%, 15%)" stopOpacity="0.3"/>
+              <stop offset="50%" stopColor="hsl(195, 100%, 20%)" stopOpacity="0.2"/>
+              <stop offset="100%" stopColor="hsl(210, 100%, 10%)" stopOpacity="0.1"/>
             </linearGradient>
             
+            <pattern id="monitoringGrid" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="0.5" fill="hsl(180, 100%, 40%)" opacity="0.3"/>
+              <path d="M 8 0 L 0 0 0 8" fill="none" stroke="hsl(180, 100%, 30%)" strokeWidth="0.2" opacity="0.4"/>
+            </pattern>
+            
             <filter id="nodeGlow">
-              <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
               <feMerge>
                 <feMergeNode in="coloredBlur"/>
                 <feMergeNode in="SourceGraphic"/>
               </feMerge>
             </filter>
             
+            <filter id="dataPathGlow">
+              <feGaussianBlur stdDeviation="1" result="softGlow"/>
+              <feColorMatrix values="0 0 0 0 0  0 1 1 0 0.8  0 1 1 0 1  0 0 0 1 0"/>
+              <feMerge>
+                <feMergeNode in="softGlow"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            
             <marker id="arrowhead" markerWidth="10" markerHeight="7" 
                     refX="0" refY="3.5" orient="auto">
-              <polygon points="0 0, 10 3.5, 0 7" fill="hsl(180, 100%, 60%)" opacity="0.8"/>
+              <polygon points="0 0, 10 3.5, 0 7" fill="hsl(180, 100%, 70%)" opacity="0.9"/>
             </marker>
           </defs>
           
-          {/* Network Topology Background */}
+          {/* Network Monitoring Background */}
           <rect width="100%" height="100%" fill="url(#networkBg)"/>
+          <rect width="100%" height="100%" fill="url(#monitoringGrid)" opacity="0.6"/>
           
           {/* Network Topology Grid */}
           <g stroke="hsl(180, 100%, 30%)" strokeWidth="0.2" opacity="0.3">
