@@ -181,7 +181,7 @@ export function FuturisticDataStreams() {
   ];
 
   return (
-    <div className="col-span-9 row-span-2 grid grid-cols-3 grid-rows-2 gap-3 p-2">
+    <div className="col-span-10 row-span-2 grid grid-cols-3 grid-rows-2 gap-3 p-2">
       {dataStreams.map((stream, index) => (
         <DataStreamCard key={index} {...stream} />
       ))}

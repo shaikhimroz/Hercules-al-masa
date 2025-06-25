@@ -142,11 +142,11 @@ function Advanced3DGauge({ value, max, label, unit, color, size = 'md' }: Advanc
 
 export function Advanced3DGauges() {
   return (
-    <div className="col-span-3 row-span-1 flex gap-3 p-2">
+    <div className="col-span-2 row-span-2 grid grid-rows-3 gap-2 p-2">
       <Advanced3DGauge
         value={aggregateMetrics.totalProduction / 1000}
         max={25}
-        label="TOTAL OUTPUT"
+        label="OUTPUT"
         unit="K m³/day"
         color="hsl(180, 100%, 50%)"
         size="sm"

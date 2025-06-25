@@ -32,7 +32,7 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
   };
 
   return (
-    <div className="col-span-7 row-span-3 cyberpunk-card rounded-lg p-4 relative overflow-hidden">
+    <div className="col-span-8 row-span-4 cyberpunk-card rounded-lg p-4 relative overflow-hidden">
       {/* Header */}
       <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
         GLOBAL NETWORK VISUALIZATION
