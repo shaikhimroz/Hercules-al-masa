@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { FacilityCard } from "@/components/FacilityCard";
-import { WorldMap } from "@/components/WorldMap";
-import { ProductionGauges } from "@/components/ProductionGauges";
-import { RealtimeCharts } from "@/components/RealtimeCharts";
-import { AnalyticsPanel } from "@/components/AnalyticsPanel";
+import { HolographicMap } from "@/components/HolographicMap";
+import { Advanced3DGauges } from "@/components/Advanced3DGauges";
+import { FuturisticDataStreams } from "@/components/FuturisticDataStreams";
+import { AdvancedAnalyticsPanels } from "@/components/AdvancedAnalyticsPanels";
 import { mockFacilities, aggregateMetrics } from "@/lib/mockData";
 import { Facility } from "@shared/schema";
 
@@ -17,14 +17,34 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="h-screen overflow-hidden">
-      {/* Background Particles */}
-      <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute inset-0" id="particles-bg">
-          {[...Array(50)].map((_, i) => (
+    <div className="h-screen overflow-hidden relative">
+      {/* Enhanced Background with Matrix Effect */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        {/* Animated Grid Background */}
+        <div className="absolute inset-0 cyber-grid opacity-20" />
+        
+        {/* Matrix Rain Effect */}
+        <div className="absolute inset-0">
+          {[...Array(20)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-1 h-1 bg-[hsl(180,100%,50%)] rounded-full opacity-30 animate-float"
+              className="absolute w-px bg-gradient-to-b from-transparent via-[hsl(120,100%,70%)] to-transparent opacity-30"
+              style={{
+                left: `${i * 5}%`,
+                height: '100px',
+                animation: `matrix-rain ${3 + Math.random() * 4}s linear infinite`,
+                animationDelay: `${Math.random() * 2}s`,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Floating Particles */}
+        <div className="absolute inset-0">
+          {[...Array(30)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-1 h-1 bg-[hsl(180,100%,50%)] rounded-full opacity-40 animate-float"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
@@ -35,96 +55,71 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Main Grid Container */}
-      <div className="h-screen p-4 grid grid-cols-12 grid-rows-6 gap-4">
+      {/* Main Grid Container - Dense 3D Layout */}
+      <div className="h-screen p-2 grid grid-cols-12 grid-rows-8 gap-2 relative z-10">
         
         {/* Header Control Panel */}
-        <div className="col-span-12 row-span-1 glass-morphism rounded-lg p-4 flex items-center justify-between relative overflow-hidden">
-          {/* Data Flow Particles */}
+        <div className="col-span-12 row-span-1 holographic rounded-lg p-3 flex items-center justify-between relative overflow-hidden">
+          {/* Scanning Line Effect */}
           <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-[hsl(180,100%,50%)] to-transparent animate-data-flow" />
             <div className="data-particle" style={{ top: '50%', animationDelay: '0s' }} />
             <div className="data-particle" style={{ top: '30%', animationDelay: '1s' }} />
             <div className="data-particle" style={{ top: '70%', animationDelay: '2s' }} />
           </div>
           
           <div className="flex items-center space-x-6 z-10">
-            <div className="text-2xl font-bold text-[hsl(180,100%,50%)] text-glow font-mono">
-              <i className="fas fa-water mr-2"></i>AQUA-TECH CONTROL CENTER
+            <div className="text-xl font-bold hologram-text font-mono">
+              ⚡ AQUA-TECH NEURAL COMMAND CENTER
             </div>
             <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
-              <span>{new Date().toLocaleString()} UTC</span>
+              {new Date().toLocaleString()} | SECTOR 7-G
             </div>
           </div>
           
           <div className="flex items-center space-x-4 z-10">
             <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-[hsl(158,100%,50%)] rounded-full animate-glow-pulse"></div>
-              <span className="text-sm font-mono">SYSTEM OPERATIONAL</span>
+              <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full animate-glow-pulse" />
+              <span className="text-sm font-mono text-matrix">NEURAL LINK ACTIVE</span>
             </div>
-            <div className="text-sm text-[hsl(45,100%,50%)] font-mono">
-              <i className="fas fa-shield-alt mr-1"></i>SECURITY: ACTIVE
+            <div className="cyberpunk-card px-2 py-1 rounded">
+              <span className="text-xs text-[hsl(45,100%,50%)] font-mono">QUANTUM SECURE</span>
             </div>
           </div>
         </div>
 
-        {/* Facility Status Grid (Left Side) */}
-        <div className="col-span-3 row-span-5 grid grid-cols-2 gap-2">
-          {mockFacilities.slice(0, 8).map((facility) => (
+        {/* Facility Status Grid (Compact Left) */}
+        <div className="col-span-2 row-span-7 grid grid-cols-1 gap-1 overflow-hidden">
+          {mockFacilities.slice(0, 10).map((facility) => (
             <FacilityCard
               key={facility.id}
               facility={facility}
               onClick={() => handleFacilityClick(facility)}
             />
           ))}
-          
-          {/* Network Status Summary */}
-          <div className="col-span-2 holographic rounded-lg p-3 relative">
-            <div className="text-xs text-[hsl(180,100%,50%)] mb-2 font-mono text-glow">
-              NETWORK STATUS
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              <div className="text-center">
-                <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-mono font-bold">
-                  {aggregateMetrics.operationalCount}
-                </div>
-                <div className="text-xs font-mono">ONLINE</div>
-              </div>
-              <div className="text-center">
-                <div className="text-lg text-[hsl(45,100%,50%)] text-glow font-mono font-bold">
-                  {aggregateMetrics.warningCount}
-                </div>
-                <div className="text-xs font-mono">WARNING</div>
-              </div>
-              <div className="text-center">
-                <div className="text-lg text-red-500 text-glow font-mono font-bold">
-                  {aggregateMetrics.offlineCount}
-                </div>
-                <div className="text-xs font-mono">OFFLINE</div>
-              </div>
-              <div className="text-center">
-                <div className="text-lg text-[hsl(180,100%,50%)] text-glow font-mono font-bold">
-                  92%
-                </div>
-                <div className="text-xs font-mono">UPTIME</div>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Interactive World Map (Center) */}
-        <WorldMap 
+        {/* Holographic World Map (Center) */}
+        <HolographicMap 
           facilities={mockFacilities}
           onFacilityClick={handleFacilityClick}
         />
 
-        {/* Production Metrics (Top Right) */}
-        <ProductionGauges />
+        {/* Advanced 3D Gauges (Right) */}
+        <Advanced3DGauges />
 
-        {/* Real-time Charts Grid */}
-        <RealtimeCharts />
+        {/* Futuristic Data Streams (Bottom Center) */}
+        <FuturisticDataStreams />
 
-        {/* Bottom Analytics Panel */}
-        <AnalyticsPanel />
+        {/* Advanced Analytics Panels (Bottom Full Width) */}
+        <AdvancedAnalyticsPanels />
+      </div>
+
+      {/* Ambient Glow Effects */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-[hsl(180,100%,50%)] rounded-full opacity-5 blur-3xl animate-float" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-[hsl(270,100%,50%)] rounded-full opacity-5 blur-3xl animate-float" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-1/2 left-1/2 w-48 h-48 bg-[hsl(158,100%,50%)] rounded-full opacity-5 blur-3xl animate-float" style={{ animationDelay: '2s' }} />
       </div>
     </div>
   );

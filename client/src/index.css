@@ -33,6 +33,10 @@
   --dark-navy: hsl(240, 36%, 12%);
   --neon-green: hsl(158, 100%, 50%);
   --cyber-purple: hsl(270, 100%, 50%);
+  --cyber-red: hsl(0, 100%, 60%);
+  --cyber-pink: hsl(320, 100%, 60%);
+  --hologram-blue: hsl(195, 100%, 80%);
+  --matrix-green: hsl(120, 100%, 70%);
 }
 
 @layer base {
@@ -52,19 +56,75 @@
 
 @layer components {
   .glass-morphism {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 20, 40, 0.3);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 255, 255, 0.1);
   }
   
   .holographic {
-    background: linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(170, 0, 255, 0.1) 100%);
+    background: linear-gradient(135deg, 
+      rgba(0, 255, 255, 0.15) 0%, 
+      rgba(170, 0, 255, 0.15) 25%, 
+      rgba(0, 255, 136, 0.15) 50%, 
+      rgba(255, 170, 0, 0.15) 75%, 
+      rgba(255, 0, 170, 0.15) 100%);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(0, 255, 255, 0.4);
+    box-shadow: 
+      0 0 20px rgba(0, 255, 255, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  
+  .cyberpunk-card {
+    background: linear-gradient(145deg, 
+      rgba(0, 10, 30, 0.9) 0%, 
+      rgba(10, 0, 30, 0.9) 50%, 
+      rgba(0, 20, 20, 0.9) 100%);
     backdrop-filter: blur(15px);
     border: 1px solid rgba(0, 255, 255, 0.3);
+    box-shadow: 
+      0 4px 15px rgba(0, 255, 255, 0.1),
+      0 0 0 1px rgba(0, 255, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .cyberpunk-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+      transparent, 
+      rgba(0, 255, 255, 0.1), 
+      transparent);
+    animation: scan-line 3s infinite;
+  }
+  
+  .neo-border {
+    border: 2px solid transparent;
+    background: linear-gradient(145deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 170, 0.1)) padding-box,
+                linear-gradient(145deg, rgba(0, 255, 255, 0.5), rgba(255, 0, 170, 0.5)) border-box;
   }
   
   .text-glow {
-    text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+    text-shadow: 
+      0 0 5px currentColor, 
+      0 0 10px currentColor, 
+      0 0 15px currentColor,
+      0 0 20px currentColor;
+  }
+  
+  .text-matrix {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-shadow: 
+      0 0 3px hsl(120, 100%, 70%),
+      0 0 6px hsl(120, 100%, 70%),
+      0 0 9px hsl(120, 100%, 70%);
   }
   
   .progress-ring {
@@ -93,6 +153,40 @@
     background: hsl(180, 100%, 50%);
     border-radius: 50%;
     animation: data-flow 3s linear infinite;
+  }
+  
+  .metric-gauge {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .hologram-text {
+    background: linear-gradient(90deg, 
+      hsl(180, 100%, 50%), 
+      hsl(195, 100%, 80%), 
+      hsl(212, 100%, 50%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: hologram-shift 2s ease-in-out infinite alternate;
+  }
+  
+  .cyber-grid {
+    background-image: 
+      linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  
+  .energy-bar {
+    background: linear-gradient(90deg, 
+      hsl(0, 100%, 60%) 0%, 
+      hsl(45, 100%, 50%) 50%, 
+      hsl(120, 100%, 50%) 100%);
+    box-shadow: 0 0 10px currentColor;
   }
 }
 
@@ -152,6 +246,76 @@
   }
   50% { 
     transform: translateY(-10px); 
+  }
+}
+
+@keyframes scan-line {
+  0% { 
+    left: -100%; 
+  }
+  100% { 
+    left: 100%; 
+  }
+}
+
+@keyframes hologram-shift {
+  0% { 
+    filter: hue-rotate(0deg);
+  }
+  100% { 
+    filter: hue-rotate(90deg);
+  }
+}
+
+@keyframes cyber-breathe {
+  0%, 100% { 
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+    transform: scale(1);
+  }
+  50% { 
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+    transform: scale(1.02);
+  }
+}
+
+@keyframes matrix-rain {
+  0% { 
+    transform: translateY(-100px);
+    opacity: 0;
+  }
+  50% { 
+    opacity: 1;
+  }
+  100% { 
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+@keyframes energy-flow {
+  0% { 
+    background-position: 0% 50%;
+  }
+  50% { 
+    background-position: 100% 50%;
+  }
+  100% { 
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes circuit-pulse {
+  0% { 
+    stroke-dashoffset: 100;
+    opacity: 0.3;
+  }
+  50% { 
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% { 
+    stroke-dashoffset: -100;
+    opacity: 0.3;
   }
 }
 

@@ -13,37 +13,37 @@ export function FacilityCard({ facility, onClick }: FacilityCardProps) {
 
   return (
     <div 
-      className="holographic rounded-lg p-3 relative group hover:scale-105 transition-all duration-300 cursor-pointer"
+      className="cyberpunk-card rounded-lg p-2 relative group hover:scale-105 transition-all duration-300 cursor-pointer"
       onClick={onClick}
     >
       {/* Status Indicator */}
       <div 
-        className="absolute top-2 right-2 w-3 h-3 rounded-full status-indicator"
+        className="absolute top-1 right-1 w-2 h-2 rounded-full status-indicator"
         style={{ backgroundColor: statusColor }}
       />
       
       {/* Location Label */}
-      <div className="text-xs text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
-        {facility.location.toUpperCase()}
+      <div className="text-xs text-[hsl(180,100%,50%)] mb-1 text-glow font-mono">
+        {facility.location.replace(' Water Treatment Plant', '').toUpperCase()}
       </div>
       
-      {/* Progress Ring */}
+      {/* Compact Progress Ring */}
       <div className="text-center">
-        <svg className="w-16 h-16 mx-auto progress-ring" viewBox="0 0 40 40">
+        <svg className="w-8 h-8 mx-auto progress-ring" viewBox="0 0 32 32">
           {/* Background Circle */}
           <circle 
-            cx="20" 
-            cy="20" 
-            r="15" 
+            cx="16" 
+            cy="16" 
+            r="12" 
             fill="none" 
             stroke="rgba(255,255,255,0.1)" 
             strokeWidth="2"
           />
           {/* Progress Circle */}
           <circle 
-            cx="20" 
-            cy="20" 
-            r="15" 
+            cx="16" 
+            cy="16" 
+            r="12" 
             fill="none" 
             stroke={statusColor}
             strokeWidth="2" 
@@ -51,19 +51,19 @@ export function FacilityCard({ facility, onClick }: FacilityCardProps) {
             strokeDashoffset={offset}
             className="animate-glow-pulse transition-all duration-1000"
             style={{
-              filter: `drop-shadow(0 0 6px ${statusColor})`,
+              filter: `drop-shadow(0 0 4px ${statusColor})`,
             }}
           />
         </svg>
         
         {/* Production Value */}
         <div className="text-xs mt-1 font-mono">
-          {facility.dailyProduction.toLocaleString()} m³
+          {(facility.dailyProduction / 1000).toFixed(1)}K
         </div>
       </div>
       
       {/* Efficiency */}
-      <div className="text-xs text-center mt-2">
+      <div className="text-xs text-center">
         <div 
           className="font-bold text-glow"
           style={{ color: statusColor }}
@@ -72,11 +72,9 @@ export function FacilityCard({ facility, onClick }: FacilityCardProps) {
         </div>
       </div>
       
-      {/* Data Flow Animation */}
+      {/* Compact Data Flow Animation */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg">
-        <div className="data-particle" style={{ top: '50%', animationDelay: '0s' }} />
-        <div className="data-particle" style={{ top: '30%', animationDelay: '1s' }} />
-        <div className="data-particle" style={{ top: '70%', animationDelay: '2s' }} />
+        <div className="w-1 h-1 bg-[hsl(180,100%,50%)] rounded-full absolute top-1/2 opacity-60 animate-data-flow" />
       </div>
     </div>
   );
