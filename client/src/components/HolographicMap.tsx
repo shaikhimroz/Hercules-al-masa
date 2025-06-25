@@ -59,7 +59,112 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
           }}
           key="saudi-arabia-svg"
         >
-          {/* No map visualization - facilities only */}
+          <defs>
+            <linearGradient id="networkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="hsl(180, 100%, 50%)" stopOpacity="0.3"/>
+              <stop offset="50%" stopColor="hsl(195, 100%, 60%)" stopOpacity="0.2"/>
+              <stop offset="100%" stopColor="hsl(212, 100%, 50%)" stopOpacity="0.1"/>
+            </linearGradient>
+            
+            <filter id="holographicGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            
+            <filter id="dataFlow">
+              <feGaussianBlur stdDeviation="1" result="softGlow"/>
+              <feMerge>
+                <feMergeNode in="softGlow"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          
+          {/* Holographic Grid Pattern */}
+          <pattern id="cyberGrid" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="hsl(180, 100%, 40%)" strokeWidth="0.3" opacity="0.5"/>
+          </pattern>
+          <rect width="100%" height="100%" fill="url(#cyberGrid)" opacity="0.3"/>
+          
+          {/* Central Network Hub */}
+          <circle 
+            cx="60" cy="40" r="15" 
+            fill="url(#networkGradient)" 
+            stroke="hsl(180, 100%, 70%)" 
+            strokeWidth="2"
+            filter="url(#holographicGlow)"
+            opacity="0.7"
+          >
+            <animate attributeName="r" values="12;18;12" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          
+          {/* Network Connection Lines */}
+          <g stroke="hsl(180, 100%, 60%)" strokeWidth="1.5" opacity="0.6" filter="url(#dataFlow)">
+            <line x1="60" y1="40" x2="20" y2="20">
+              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="2s" repeatCount="indefinite"/>
+            </line>
+            <line x1="60" y1="40" x2="100" y2="25">
+              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="2.5s" repeatCount="indefinite"/>
+            </line>
+            <line x1="60" y1="40" x2="30" y2="65">
+              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="1.8s" repeatCount="indefinite"/>
+            </line>
+            <line x1="60" y1="40" x2="90" y2="55">
+              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="2.2s" repeatCount="indefinite"/>
+            </line>
+          </g>
+          
+          {/* Data Flow Particles */}
+          <g fill="hsl(195, 100%, 80%)" opacity="0.8">
+            <circle r="1.5">
+              <animateMotion dur="3s" repeatCount="indefinite">
+                <path d="M60,40 L20,20"/>
+              </animateMotion>
+            </circle>
+            <circle r="1.5">
+              <animateMotion dur="4s" repeatCount="indefinite">
+                <path d="M60,40 L100,25"/>
+              </animateMotion>
+            </circle>
+            <circle r="1.5">
+              <animateMotion dur="2.5s" repeatCount="indefinite">
+                <path d="M60,40 L30,65"/>
+              </animateMotion>
+            </circle>
+          </g>
+          
+          {/* Holographic Scanner Sweep */}
+          <line 
+            x1="0" y1={Math.sin(animationFrame * 0.05) * 40 + 40} 
+            x2="120" y2={Math.sin(animationFrame * 0.05) * 40 + 40}
+            stroke="hsl(180, 100%, 80%)" 
+            strokeWidth="0.5" 
+            opacity={Math.abs(Math.sin(animationFrame * 0.05)) * 0.7}
+          />
+          
+          {/* Network Status Indicators */}
+          <g opacity="0.9">
+            <rect x="5" y="5" width="15" height="8" rx="2" fill="hsl(180, 100%, 30%)" stroke="hsl(180, 100%, 70%)"/>
+            <text x="12.5" y="10" textAnchor="middle" fill="hsl(180, 100%, 90%)" fontSize="3">NET</text>
+            
+            <rect x="100" y="5" width="15" height="8" rx="2" fill="hsl(120, 100%, 30%)" stroke="hsl(120, 100%, 70%)"/>
+            <text x="107.5" y="10" textAnchor="middle" fill="hsl(120, 100%, 90%)" fontSize="3">SYNC</text>
+          </g>
+          
+          {/* 3D Holographic Border */}
+          <rect 
+            x="2" y="2" width="116" height="76" 
+            fill="none" 
+            stroke="hsl(180, 100%, 50%)" 
+            strokeWidth="1"
+            strokeDasharray="5,5"
+            opacity="0.6"
+          >
+            <animate attributeName="stroke-dashoffset" values="0;10" dur="1s" repeatCount="indefinite"/>
+          </rect>
         </svg>
       </div>
       
