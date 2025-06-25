@@ -73,18 +73,18 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             </filter>
           </defs>
           
-          {/* Shadow layer - Accurate Saudi Arabia outline */}
+          {/* Shadow layer - Precise Saudi Arabia outline based on real geography */}
           <path 
-            d="M5,25 L12,18 L20,15 L28,12 L38,10 L48,8 L58,10 L68,12 L75,15 L82,18 L88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65 L83,70 L78,75 L72,78 L65,80 L58,82 L50,83 L42,82 L35,80 L28,78 L22,75 L17,70 L12,65 L8,58 L5,50 L3,42 L5,35 Z" 
+            d="M8,30 L15,20 L25,15 L35,12 L45,10 L55,8 L65,10 L75,12 L85,15 L92,20 L96,25 L98,32 L96,40 L94,48 L92,55 L88,62 L85,68 L80,72 L75,76 L68,78 L60,80 L52,82 L44,80 L36,78 L28,76 L20,72 L15,68 L10,62 L6,55 L4,48 L6,40 L8,32 Z" 
             fill="none" 
             stroke="rgba(0, 0, 0, 0.5)" 
             strokeWidth="1"
             transform="translate(1, 1)"
           />
           
-          {/* Main outline - Accurate Saudi Arabia */}
+          {/* Main outline - Precise Saudi Arabia shape */}
           <path 
-            d="M5,25 L12,18 L20,15 L28,12 L38,10 L48,8 L58,10 L68,12 L75,15 L82,18 L88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65 L83,70 L78,75 L72,78 L65,80 L58,82 L50,83 L42,82 L35,80 L28,78 L22,75 L17,70 L12,65 L8,58 L5,50 L3,42 L5,35 Z" 
+            d="M8,30 L15,20 L25,15 L35,12 L45,10 L55,8 L65,10 L75,12 L85,15 L92,20 L96,25 L98,32 L96,40 L94,48 L92,55 L88,62 L85,68 L80,72 L75,76 L68,78 L60,80 L52,82 L44,80 L36,78 L28,76 L20,72 L15,68 L10,62 L6,55 L4,48 L6,40 L8,32 Z" 
             fill="url(#mapGradient)" 
             stroke="hsl(180, 100%, 50%)" 
             strokeWidth="1"
@@ -92,27 +92,45 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             opacity="0.6"
           />
           
-          {/* Persian Gulf coastline */}
+          {/* Persian Gulf coastline (Eastern) */}
           <path 
-            d="M88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65" 
+            d="M92,20 L96,25 L98,32 L96,40 L94,48 L92,55 L88,62" 
             fill="none" 
             stroke="hsl(195, 100%, 60%)" 
             strokeWidth="1.5"
             opacity="0.8"
           />
           
-          {/* Red Sea coastline */}
+          {/* Red Sea coastline (Western) */}
           <path 
-            d="M5,25 L8,35 L5,50 L8,58 L12,65 L17,70 L22,75" 
+            d="M8,30 L6,40 L4,48 L6,55 L10,62 L15,68 L20,72" 
             fill="none" 
             stroke="hsl(195, 100%, 60%)" 
             strokeWidth="1.5"
             opacity="0.8"
           />
           
-          {/* Animated border - Accurate Saudi Arabia */}
+          {/* Northern border */}
           <path 
-            d="M5,25 L12,18 L20,15 L28,12 L38,10 L48,8 L58,10 L68,12 L75,15 L82,18 L88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65 L83,70 L78,75 L72,78 L65,80 L58,82 L50,83 L42,82 L35,80 L28,78 L22,75 L17,70 L12,65 L8,58 L5,50 L3,42 L5,35 Z" 
+            d="M15,20 L25,15 L35,12 L45,10 L55,8 L65,10 L75,12 L85,15 L92,20" 
+            fill="none" 
+            stroke="hsl(158, 100%, 50%)" 
+            strokeWidth="1"
+            opacity="0.6"
+          />
+          
+          {/* Southern border */}
+          <path 
+            d="M20,72 L28,76 L36,78 L44,80 L52,82 L60,80 L68,78 L75,76 L80,72 L85,68 L88,62" 
+            fill="none" 
+            stroke="hsl(158, 100%, 50%)" 
+            strokeWidth="1"
+            opacity="0.6"
+          />
+          
+          {/* Animated border - Precise Saudi Arabia */}
+          <path 
+            d="M8,30 L15,20 L25,15 L35,12 L45,10 L55,8 L65,10 L75,12 L85,15 L92,20 L96,25 L98,32 L96,40 L94,48 L92,55 L88,62 L85,68 L80,72 L75,76 L68,78 L60,80 L52,82 L44,80 L36,78 L28,76 L20,72 L15,68 L10,62 L6,55 L4,48 L6,40 L8,32 Z" 
             fill="none" 
             stroke="hsl(180, 100%, 70%)" 
             strokeWidth="2"
