@@ -1,4 +1,4 @@
-# Water Treatment Facility Management System
+# Hercules - Water Monitoring System
 
 ## Overview
 
@@ -138,6 +138,10 @@ alerts: {
   - Maintenance: Active alarms by severity, MTBF analysis, planned vs unplanned maintenance
   - Chemical Dosing: Real-time dosing rates, tank levels, forecast vs actual usage, refill alerts
   - Full navigation system between all pages with cyberpunk-themed UI consistency
+- June 25, 2025: Updated facility locations to Saudi Arabian cities and regions:
+  - Changed application name to "Hercules - Water Monitoring System"
+  - Localized all 10 facilities to authentic Saudi Arabian locations (Riyadh, Jeddah, Dammam, Medina, Mecca, Tabuk, Al-Khobar, Abha, Jubail, Ha'il)
+  - Updated coordinates and facility names to reflect regional context
 
 ## User Preferences
 
