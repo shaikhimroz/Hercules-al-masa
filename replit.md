@@ -1,0 +1,127 @@
+# Water Treatment Facility Management System
+
+## Overview
+
+This is a modern full-stack web application designed for monitoring and managing water treatment facilities across multiple locations. The system provides real-time dashboards, facility monitoring, metrics tracking, and alert management with a cyberpunk-themed industrial interface. Built with React, Express, PostgreSQL, and featuring a sophisticated UI with real-time data visualization.
+
+## System Architecture
+
+### Technology Stack
+- **Frontend**: React with TypeScript, Vite build system
+- **Backend**: Express.js with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **UI Framework**: shadcn/ui components with Radix UI primitives
+- **Styling**: Tailwind CSS with custom cyberpunk theme
+- **Charts**: Chart.js for data visualization
+- **State Management**: TanStack Query for server state
+- **Routing**: Wouter for client-side routing
+
+### Architecture Pattern
+The application follows a monorepo structure with clear separation of concerns:
+- **Client-side SPA**: React application with component-based architecture
+- **RESTful API**: Express server providing facility, metrics, and alerts endpoints
+- **Shared Schema**: Common TypeScript types and Drizzle schema definitions
+- **Database Layer**: PostgreSQL with Drizzle ORM for type-safe database operations
+
+## Key Components
+
+### Frontend Architecture
+- **Component Structure**: Modular React components with UI components library
+- **Styling System**: Tailwind CSS with custom CSS variables for theming
+- **Data Visualization**: Chart.js integration for real-time facility metrics
+- **Responsive Design**: Mobile-first approach with custom breakpoints
+- **State Management**: TanStack Query for server state, local state with React hooks
+
+### Backend Architecture
+- **API Layer**: Express.js with TypeScript providing RESTful endpoints
+- **Database Integration**: Drizzle ORM with PostgreSQL for data persistence
+- **Error Handling**: Centralized error handling middleware
+- **Logging**: Custom request/response logging system
+- **Development Tools**: Hot reloading with Vite integration
+
+### Database Schema
+```typescript
+// Facilities: Core facility information with location and status
+facilities: {
+  id, name, location, status, dailyProduction, efficiency, 
+  latitude, longitude, lastUpdated
+}
+
+// Metrics: Time-series data for facility measurements
+metrics: {
+  id, facilityId, metricType, value, unit, timestamp
+}
+
+// Alerts: Facility alert and notification system
+alerts: {
+  id, facilityId, severity, message, isActive, createdAt
+}
+```
+
+## Data Flow
+
+### Client-Server Communication
+1. **Frontend** makes HTTP requests to `/api/*` endpoints
+2. **Express server** processes requests and validates data using Zod schemas
+3. **Database operations** performed through Drizzle ORM
+4. **Response data** flows back through the same path with error handling
+
+### Real-time Updates
+- TanStack Query handles data fetching and caching
+- Periodic refetching for real-time dashboard updates
+- Optimistic updates for better user experience
+
+### State Management
+- **Server state**: Managed by TanStack Query (facilities, metrics, alerts)
+- **Client state**: React hooks for UI state and component interactions
+- **Form state**: React Hook Form with Zod validation
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL database driver for Neon
+- **drizzle-orm**: Type-safe database ORM
+- **@tanstack/react-query**: Server state management
+- **chart.js**: Data visualization and charting
+- **@radix-ui/***: Accessible UI component primitives
+- **wouter**: Lightweight client-side routing
+
+### Development Tools
+- **Vite**: Build tool and development server
+- **TypeScript**: Type safety across the stack
+- **Tailwind CSS**: Utility-first CSS framework
+- **ESBuild**: Fast bundling for production builds
+
+### UI Enhancement
+- **class-variance-authority**: Type-safe CSS class variants
+- **clsx**: Conditional className utility
+- **date-fns**: Date manipulation and formatting
+
+## Deployment Strategy
+
+### Environment Configuration
+- **Development**: Local development with Vite dev server
+- **Production**: Built with Vite and served by Express
+- **Database**: Requires `DATABASE_URL` environment variable
+
+### Build Process
+1. **Frontend build**: Vite bundles React app to `dist/public`
+2. **Backend build**: ESBuild bundles server to `dist/index.js`
+3. **Database migrations**: Drizzle Kit handles schema changes
+
+### Deployment Platform
+- **Replit**: Configured for autoscale deployment
+- **Port configuration**: Internal port 5000, external port 80
+- **Environment**: Node.js 20 with PostgreSQL 16
+
+### Production Considerations
+- Static file serving through Express in production
+- Environment-based configuration switching
+- Database connection pooling through connection string
+
+## Changelog
+- June 25, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
