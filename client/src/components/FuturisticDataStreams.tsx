@@ -79,7 +79,7 @@ function DataStreamCard({ title, value, unit, trend, color, sparklineData }: Dat
   };
 
   return (
-    <div className="cyberpunk-card rounded-lg p-3 relative group hover:scale-105 transition-all duration-300">
+    <div className="cyberpunk-card rounded-lg p-2 relative group hover:scale-105 transition-all duration-300">
       {/* Background circuit pattern */}
       <div className="absolute inset-0 cyber-grid opacity-20 rounded-lg"></div>
       
@@ -98,9 +98,9 @@ function DataStreamCard({ title, value, unit, trend, color, sparklineData }: Dat
         </div>
 
         {/* Main value */}
-        <div className="flex items-baseline space-x-1 mb-2">
+        <div className="flex items-baseline space-x-1 mb-1">
           <div 
-            className="text-2xl font-bold text-matrix"
+            className="text-lg font-bold text-matrix"
             style={{ color }}
           >
             {value}
@@ -109,14 +109,14 @@ function DataStreamCard({ title, value, unit, trend, color, sparklineData }: Dat
         </div>
 
         {/* Sparkline */}
-        <div className="h-8 mb-2">
+        <div className="h-6 mb-1">
           <canvas ref={canvasRef} className="w-full h-full" />
         </div>
 
         {/* Status indicator */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-1">
           <div 
-            className="w-2 h-2 rounded-full animate-glow-pulse"
+            className="w-1 h-1 rounded-full animate-glow-pulse"
             style={{ backgroundColor: color }}
           />
           <div className="text-xs text-gray-300 font-mono">LIVE</div>

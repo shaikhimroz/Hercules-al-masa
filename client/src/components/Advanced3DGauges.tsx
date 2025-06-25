@@ -142,18 +142,18 @@ function Advanced3DGauge({ value, max, label, unit, color, size = 'md' }: Advanc
 
 export function Advanced3DGauges() {
   return (
-    <div className="cyberpunk-card rounded-lg p-4 h-full">
-      <div className="text-sm text-[hsl(180,100%,50%)] mb-4 text-glow font-mono">
+    <div className="cyberpunk-card rounded-lg p-3 h-full">
+      <div className="text-sm text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
         PERFORMANCE GAUGES
       </div>
-      <div className="grid grid-cols-1 gap-4 h-full">
+      <div className="grid grid-cols-1 gap-2 h-full">
         <Advanced3DGauge
           value={aggregateMetrics.totalProduction / 1000}
           max={25}
           label="TOTAL OUTPUT"
           unit="K m³/day"
           color="hsl(180, 100%, 50%)"
-          size="md"
+          size="sm"
         />
         
         <Advanced3DGauge
@@ -162,7 +162,7 @@ export function Advanced3DGauges() {
           label="ENERGY EFFICIENCY"
           unit="kWh/m³"
           color="hsl(158, 100%, 50%)"
-          size="md"
+          size="sm"
         />
         
         <Advanced3DGauge
@@ -171,7 +171,7 @@ export function Advanced3DGauges() {
           label="SYSTEM QUALITY"
           unit="Score"
           color="hsl(45, 100%, 50%)"
-          size="md"
+          size="sm"
         />
       </div>
     </div>

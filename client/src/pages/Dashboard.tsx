@@ -89,49 +89,49 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* KPI Overview Row */}
-        <div className="h-24 flex-shrink-0 grid grid-cols-6 gap-2">
-          <div className="cyberpunk-card rounded p-4 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TOTAL OUTPUT</div>
-            <div className="text-xl text-white font-mono text-glow">{(aggregateMetrics.totalProduction / 1000).toFixed(1)}K</div>
+        {/* KPI Overview Row - Compact */}
+        <div className="h-16 flex-shrink-0 grid grid-cols-6 gap-2">
+          <div className="cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">TOTAL OUTPUT</div>
+            <div className="text-lg text-white font-mono text-glow">{(aggregateMetrics.totalProduction / 1000).toFixed(1)}K</div>
             <div className="text-xs text-gray-400 font-mono">m³/day</div>
           </div>
-          <div className="cyberpunk-card rounded p-4 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">AVG EFFICIENCY</div>
-            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow">{aggregateMetrics.averageEfficiency}%</div>
+          <div className="cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">AVG EFFICIENCY</div>
+            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">{aggregateMetrics.averageEfficiency}%</div>
             <div className="text-xs text-gray-400 font-mono">Target: 95%</div>
           </div>
-          <div className="cyberpunk-card rounded p-4 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">ENERGY USAGE</div>
-            <div className="text-xl text-[hsl(45,100%,50%)] font-mono text-glow">2.4</div>
+          <div className="cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">ENERGY USAGE</div>
+            <div className="text-lg text-[hsl(45,100%,50%)] font-mono text-glow">2.4</div>
             <div className="text-xs text-gray-400 font-mono">kWh/m³</div>
           </div>
-          <div className="cyberpunk-card rounded p-4 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">FACILITIES</div>
-            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow">{aggregateMetrics.operationalCount}</div>
+          <div className="cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">FACILITIES</div>
+            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">{aggregateMetrics.operationalCount}</div>
             <div className="text-xs text-gray-400 font-mono">Online</div>
           </div>
-          <div className="cyberpunk-card rounded p-4 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">ALERTS</div>
-            <div className="text-xl text-[hsl(45,100%,50%)] font-mono text-glow">{aggregateMetrics.warningCount}</div>
+          <div className="cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">ALERTS</div>
+            <div className="text-lg text-[hsl(45,100%,50%)] font-mono text-glow">{aggregateMetrics.warningCount}</div>
             <div className="text-xs text-gray-400 font-mono">Active</div>
           </div>
-          <div className="cyberpunk-card rounded p-4 text-center">
-            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">QUALITY SCORE</div>
-            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow">97.3</div>
+          <div className="cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono">QUALITY SCORE</div>
+            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">97.3</div>
             <div className="text-xs text-gray-400 font-mono">Excellent</div>
           </div>
         </div>
 
-        {/* Main Content Area */}
-        <div className="flex-1 flex gap-2">
+        {/* Main Content Area - Optimized Height */}
+        <div className="flex-1 flex gap-2 min-h-0">
           {/* Left Sidebar - Facility List */}
-          <div className="w-72 flex flex-col gap-2">
+          <div className="w-64 flex flex-col">
             <div className="text-xs text-[hsl(180,100%,50%)] font-mono text-glow mb-2">
               FACILITY NETWORK STATUS
             </div>
-            <div className="flex-1 space-y-1 overflow-y-auto">
-              {mockFacilities.slice(0, 8).map((facility) => (
+            <div className="flex-1 space-y-1 overflow-y-auto pr-2">
+              {mockFacilities.map((facility) => (
                 <FacilityCard
                   key={facility.id}
                   facility={facility}
@@ -141,22 +141,28 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Center Column - Map (Reduced Size) */}
-          <div className="flex-1 max-w-2xl">
-            <HolographicMap 
-              facilities={mockFacilities}
-              onFacilityClick={handleFacilityClick}
-            />
+          {/* Center Column - Map */}
+          <div className="flex-1 flex flex-col">
+            <div className="flex-1">
+              <HolographicMap 
+                facilities={mockFacilities}
+                onFacilityClick={handleFacilityClick}
+              />
+            </div>
+            {/* Bottom Data Streams - Integrated */}
+            <div className="h-28 mt-2">
+              <FuturisticDataStreams />
+            </div>
           </div>
 
           {/* Right Column - System Status & Gauges */}
-          <div className="w-80 flex flex-col gap-2">
-            {/* System Status Panel */}
-            <div className="cyberpunk-card rounded-lg p-4" style={{ height: '200px' }}>
-              <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
+          <div className="w-72 flex flex-col gap-2">
+            {/* System Status Panel - Compact */}
+            <div className="cyberpunk-card rounded-lg p-3" style={{ height: '160px' }}>
+              <div className="text-sm text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
                 SYSTEM STATUS
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-300 font-mono">Network Sync</span>
                   <div className="flex items-center">
@@ -183,45 +189,40 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* 3D Gauges */}
+            {/* 3D Gauges - Compact */}
             <div className="flex-1">
               <Advanced3DGauges />
             </div>
             
-            {/* Real-time Metrics */}
-            <div className="cyberpunk-card rounded-lg p-4" style={{ height: '140px' }}>
-              <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
+            {/* Real-time Metrics - Compact */}
+            <div className="cyberpunk-card rounded-lg p-3" style={{ height: '120px' }}>
+              <div className="text-sm text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
                 REAL-TIME METRICS
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">FLOW RATE</div>
-                  <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-bold">24.8K</div>
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">FLOW RATE</div>
+                  <div className="text-sm text-[hsl(158,100%,50%)] text-glow font-bold">24.8K</div>
                   <div className="text-xs text-gray-400 font-mono">L/min</div>
                 </div>
                 <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">PRESSURE</div>
-                  <div className="text-lg text-[hsl(45,100%,50%)] text-glow font-bold">4.2</div>
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">PRESSURE</div>
+                  <div className="text-sm text-[hsl(45,100%,50%)] text-glow font-bold">4.2</div>
                   <div className="text-xs text-gray-400 font-mono">Bar</div>
                 </div>
                 <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TEMP</div>
-                  <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-bold">22.5°C</div>
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">TEMP</div>
+                  <div className="text-sm text-[hsl(158,100%,50%)] text-glow font-bold">22.5°C</div>
                   <div className="text-xs text-gray-400 font-mono">Optimal</div>
                 </div>
                 <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TURBIDITY</div>
-                  <div className="text-lg text-white text-glow font-bold">0.3</div>
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">TURBIDITY</div>
+                  <div className="text-sm text-white text-glow font-bold">0.3</div>
                   <div className="text-xs text-gray-400 font-mono">NTU</div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Bottom Section - Data Streams & Analytics */}
-        <div className="h-40 flex-shrink-0">
-          <FuturisticDataStreams />
         </div>
       </div>
 
