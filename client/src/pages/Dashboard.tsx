@@ -71,7 +71,7 @@ export default function Dashboard() {
           
           <div className="flex items-center space-x-6 z-10">
             <div className="text-xl font-bold hologram-text font-mono">
-              ⚡ AQUA-TECH NEURAL COMMAND CENTER
+              ⚡ HERCULES - WATER MANAGEMENT SYSTEM
             </div>
             <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
               {new Date().toLocaleString()} | SECTOR 7-G
@@ -149,34 +149,67 @@ export default function Dashboard() {
             />
           </div>
 
-          {/* Right Column - Gauges & Additional KPIs */}
+          {/* Right Column - System Status & Gauges */}
           <div className="w-80 flex flex-col gap-2">
+            {/* System Status Panel */}
+            <div className="cyberpunk-card rounded-lg p-4" style={{ height: '200px' }}>
+              <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
+                SYSTEM STATUS
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-300 font-mono">Network Sync</span>
+                  <div className="flex items-center">
+                    <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full mr-2 animate-pulse" />
+                    <span className="text-xs text-[hsl(158,100%,50%)] font-mono">ONLINE</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-300 font-mono">Data Integrity</span>
+                  <span className="text-xs text-[hsl(158,100%,50%)] font-mono">99.7%</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-300 font-mono">Security Status</span>
+                  <span className="text-xs text-[hsl(158,100%,50%)] font-mono">SECURE</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-300 font-mono">Backup Systems</span>
+                  <span className="text-xs text-[hsl(45,100%,50%)] font-mono">STANDBY</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-300 font-mono">Maintenance Mode</span>
+                  <span className="text-xs text-gray-400 font-mono">INACTIVE</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 3D Gauges */}
             <div className="flex-1">
               <Advanced3DGauges />
             </div>
             
-            {/* Additional Real-time Metrics */}
-            <div className="cyberpunk-card rounded-lg p-4 flex-shrink-0" style={{ height: '140px' }}>
+            {/* Real-time Metrics */}
+            <div className="cyberpunk-card rounded-lg p-4" style={{ height: '140px' }}>
               <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
-                REAL-TIME STATUS
+                REAL-TIME METRICS
               </div>
-              <div className="grid grid-cols-2 gap-3 h-full">
-                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="cyberpunk-card rounded p-2 text-center">
                   <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">FLOW RATE</div>
                   <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-bold">24.8K</div>
                   <div className="text-xs text-gray-400 font-mono">L/min</div>
                 </div>
-                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+                <div className="cyberpunk-card rounded p-2 text-center">
                   <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">PRESSURE</div>
                   <div className="text-lg text-[hsl(45,100%,50%)] text-glow font-bold">4.2</div>
                   <div className="text-xs text-gray-400 font-mono">Bar</div>
                 </div>
-                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+                <div className="cyberpunk-card rounded p-2 text-center">
                   <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TEMP</div>
                   <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-bold">22.5°C</div>
                   <div className="text-xs text-gray-400 font-mono">Optimal</div>
                 </div>
-                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+                <div className="cyberpunk-card rounded p-2 text-center">
                   <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TURBIDITY</div>
                   <div className="text-lg text-white text-glow font-bold">0.3</div>
                   <div className="text-xs text-gray-400 font-mono">NTU</div>
