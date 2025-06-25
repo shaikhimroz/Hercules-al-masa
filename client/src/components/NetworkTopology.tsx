@@ -215,29 +215,96 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
           })}
       </svg>
 
-      {/* Legend */}
-      <div className="absolute bottom-4 left-4 z-20 bg-slate-800/80 backdrop-blur-sm rounded-lg p-3">
-        <div className="flex gap-4 text-xs">
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-            <span className="text-slate-300">Operational</span>
+      {/* Data Flow Monitor - Top Left */}
+      <div className="absolute top-4 left-4 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg p-3 border border-cyan-500/30">
+        <div className="text-cyan-400 text-xs font-semibold mb-2">Data Flow</div>
+        <div className="space-y-1 text-xs">
+          <div className="flex justify-between">
+            <span className="text-slate-300">Throughput:</span>
+            <span className="text-cyan-400 font-mono">2.4 GB/s</span>
           </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-amber-400 rounded-full"></div>
-            <span className="text-slate-300">Warning</span>
+          <div className="flex justify-between">
+            <span className="text-slate-300">Latency:</span>
+            <span className="text-green-400 font-mono">12ms</span>
           </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 bg-red-400 rounded-full"></div>
-            <span className="text-slate-300">Offline</span>
+          <div className="flex justify-between">
+            <span className="text-slate-300">Packets/sec:</span>
+            <span className="text-blue-400 font-mono">847k</span>
           </div>
         </div>
       </div>
 
-      {/* Connection Stats */}
-      <div className="absolute bottom-4 right-4 z-20 bg-slate-800/80 backdrop-blur-sm rounded-lg p-3">
-        <div className="text-xs text-slate-300">
-          <div>Active Connections: {facilities.filter(f => f.status === 'operational').length}</div>
-          <div>Total Facilities: {facilities.length}</div>
+      {/* System Performance - Top Right */}
+      <div className="absolute top-4 right-4 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg p-3 border border-emerald-500/30">
+        <div className="text-emerald-400 text-xs font-semibold mb-2">Performance</div>
+        <div className="space-y-1 text-xs">
+          <div className="flex justify-between">
+            <span className="text-slate-300">CPU Load:</span>
+            <span className="text-emerald-400 font-mono">34%</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-slate-300">Memory:</span>
+            <span className="text-yellow-400 font-mono">68%</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-slate-300">Uptime:</span>
+            <span className="text-green-400 font-mono">99.9%</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Regional Distribution - Bottom Left */}
+      <div className="absolute bottom-4 left-4 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg p-3 border border-purple-500/30">
+        <div className="text-purple-400 text-xs font-semibold mb-2">Regional Distribution</div>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="flex items-center gap-1">
+            <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
+            <span className="text-slate-300">Central: 3</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="w-2 h-2 bg-amber-400 rounded-full"></div>
+            <span className="text-slate-300">Western: 3</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="w-2 h-2 bg-cyan-400 rounded-full"></div>
+            <span className="text-slate-300">Eastern: 3</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+            <span className="text-slate-300">Northern: 1</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Network Status - Bottom Right */}
+      <div className="absolute bottom-4 right-4 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg p-3 border border-green-500/30">
+        <div className="text-green-400 text-xs font-semibold mb-2">Network Status</div>
+        <div className="space-y-1 text-xs">
+          <div className="flex justify-between">
+            <span className="text-slate-300">Active:</span>
+            <span className="text-green-400 font-mono">{facilities.filter(f => f.status === 'operational').length}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-slate-300">Warning:</span>
+            <span className="text-amber-400 font-mono">{facilities.filter(f => f.status === 'warning').length}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-slate-300">Total:</span>
+            <span className="text-slate-300 font-mono">{facilities.length}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Central Hub Info - Near Riyadh */}
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 translate-y-16 z-20 bg-slate-800/95 backdrop-blur-sm rounded-lg p-3 border border-yellow-500/40">
+        <div className="text-yellow-400 text-xs font-semibold mb-1 text-center">Command Center</div>
+        <div className="text-xs text-center space-y-1">
+          <div className="text-yellow-400 font-mono">RIYADH HUB</div>
+          <div className="text-slate-300">9 Connections</div>
+          <div className="flex items-center justify-center gap-1">
+            <div className="w-1 h-1 bg-green-400 rounded-full animate-ping"></div>
+            <span className="text-green-400 text-xs">ACTIVE</span>
+          </div>
         </div>
       </div>
     </div>
