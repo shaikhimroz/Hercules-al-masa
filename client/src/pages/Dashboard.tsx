@@ -89,14 +89,40 @@ export default function Dashboard() {
         </div>
 
         {/* Facility Status Grid (Compact Left) */}
-        <div className="col-span-2 row-span-7 grid grid-cols-1 gap-1 overflow-hidden">
-          {mockFacilities.slice(0, 10).map((facility) => (
-            <FacilityCard
-              key={facility.id}
-              facility={facility}
-              onClick={() => handleFacilityClick(facility)}
-            />
-          ))}
+        <div className="col-span-2 row-span-7 flex flex-col gap-1 overflow-hidden p-1">
+          <div className="text-xs text-[hsl(180,100%,50%)] font-mono text-glow mb-2">
+            FACILITY NETWORK STATUS
+          </div>
+          <div className="flex-1 space-y-1 overflow-y-auto">
+            {mockFacilities.slice(0, 10).map((facility) => (
+              <FacilityCard
+                key={facility.id}
+                facility={facility}
+                onClick={() => handleFacilityClick(facility)}
+              />
+            ))}
+          </div>
+          
+          {/* Network Summary */}
+          <div className="cyberpunk-card rounded-md p-2 mt-2">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono text-glow mb-1">
+              NETWORK SUMMARY
+            </div>
+            <div className="grid grid-cols-2 gap-1 text-xs font-mono">
+              <div className="text-center">
+                <div className="text-[hsl(158,100%,50%)] text-glow font-bold">
+                  {aggregateMetrics.operationalCount}
+                </div>
+                <div className="text-gray-400">ONLINE</div>
+              </div>
+              <div className="text-center">
+                <div className="text-[hsl(45,100%,50%)] text-glow font-bold">
+                  {aggregateMetrics.warningCount}
+                </div>
+                <div className="text-gray-400">ALERT</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Holographic World Map (Center) */}
