@@ -181,35 +181,18 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
                   <animate attributeName="r" values="3;5;3" dur={`${2 + index * 0.3}s`} repeatCount="indefinite"/>
                 </circle>
                 
-                {/* Facility Label with enhanced visibility */}
+                {/* Facility Label with clean shadow */}
                 <text 
                   x={x} y={y - 12} 
                   textAnchor="middle" 
                   fill="hsl(180, 100%, 100%)" 
-                  fontSize="4.5"
+                  fontSize="5"
                   fontWeight="bold"
                   opacity="1"
                   style={{ 
                     cursor: 'pointer',
-                    filter: 'drop-shadow(0 0 4px rgba(0,0,0,1)) drop-shadow(0 0 8px hsl(180, 100%, 60%)) drop-shadow(0 0 12px hsl(180, 100%, 40%))',
-                    textShadow: '0 0 10px hsl(180, 100%, 80%)'
-                  }}
-                  onClick={() => onFacilityClick?.(facility)}
-                >
-                  {facility.location}
-                </text>
-                
-                {/* Background text for better contrast */}
-                <text 
-                  x={x} y={y - 12} 
-                  textAnchor="middle" 
-                  fill="rgba(0,0,0,0.9)" 
-                  fontSize="4.5"
-                  fontWeight="bold"
-                  opacity="1"
-                  style={{ 
-                    cursor: 'pointer',
-                    transform: 'translate(1px, 1px)'
+                    filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.8)) drop-shadow(0 0 8px hsl(180, 100%, 70%))',
+                    fontFamily: 'monospace'
                   }}
                   onClick={() => onFacilityClick?.(facility)}
                 >
@@ -246,32 +229,17 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
                     <animate attributeName="stroke-dashoffset" values="0;6" dur="2s" repeatCount="indefinite"/>
                   </circle>
                   
-                  {/* Hub Label with enhanced visibility */}
+                  {/* Hub Label with clean shadow */}
                   <text 
                     x={riyadhPos.x} y={riyadhPos.y + 30} 
                     textAnchor="middle" 
                     fill="hsl(45, 100%, 100%)" 
-                    fontSize="4"
+                    fontSize="4.5"
                     fontWeight="bold"
                     opacity="1"
                     style={{ 
-                      filter: 'drop-shadow(0 0 4px rgba(0,0,0,1)) drop-shadow(0 0 8px hsl(45, 100%, 60%)) drop-shadow(0 0 12px hsl(45, 100%, 40%))',
-                      textShadow: '0 0 10px hsl(45, 100%, 80%)'
-                    }}
-                  >
-                    CENTRAL HUB
-                  </text>
-                  
-                  {/* Hub background text for contrast */}
-                  <text 
-                    x={riyadhPos.x} y={riyadhPos.y + 30} 
-                    textAnchor="middle" 
-                    fill="rgba(0,0,0,0.9)" 
-                    fontSize="4"
-                    fontWeight="bold"
-                    opacity="1"
-                    style={{ 
-                      transform: 'translate(1px, 1px)'
+                      filter: 'drop-shadow(2px 2px 4px rgba(0,0,0,0.8)) drop-shadow(0 0 8px hsl(45, 100%, 70%))',
+                      fontFamily: 'monospace'
                     }}
                   >
                     CENTRAL HUB
