@@ -20,7 +20,7 @@ export const mockFacilities: Facility[] = [
     dailyProduction: 1923,
     efficiency: 76,
     latitude: 21.4858,
-    longitude: 39.1000,
+    longitude: 39.0500,
     lastUpdated: new Date(),
   },
   {
@@ -53,7 +53,7 @@ export const mockFacilities: Facility[] = [
     dailyProduction: 2234,
     efficiency: 87,
     latitude: 21.4269,
-    longitude: 39.8261,
+    longitude: 39.8800,
     lastUpdated: new Date(),
   },
   {
@@ -75,7 +75,7 @@ export const mockFacilities: Facility[] = [
     dailyProduction: 1756,
     efficiency: 68,
     latitude: 26.2172,
-    longitude: 50.3500,
+    longitude: 50.5000,
     lastUpdated: new Date(),
   },
   {
@@ -97,7 +97,7 @@ export const mockFacilities: Facility[] = [
     dailyProduction: 1890,
     efficiency: 83,
     latitude: 27.0174,
-    longitude: 49.4000,
+    longitude: 49.2000,
     lastUpdated: new Date(),
   },
   {

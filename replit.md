@@ -142,6 +142,12 @@ alerts: {
   - Changed application name to "Hercules - Water Monitoring System"
   - Localized all 10 facilities to authentic Saudi Arabian locations (Riyadh, Jeddah, Dammam, Medina, Mecca, Tabuk, Al-Khobar, Abha, Jubail, Ha'il)
   - Updated coordinates and facility names to reflect regional context
+- June 25, 2025: Enhanced network map visualization and readability:
+  - Established Riyadh as central hub with hub-and-spoke network topology connecting to all 9 other Saudi cities
+  - Fixed overlapping city name issues by adjusting coordinates for better geographic distribution
+  - Improved text readability with larger fonts, clean shadows, and enhanced contrast
+  - Resized layout to maximize network map area while compacting data streams section
+  - Added bidirectional data flow animations and enhanced network monitoring background elements
 
 ## User Preferences
 

@@ -181,9 +181,9 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
                   <animate attributeName="r" values="3;5;3" dur={`${2 + index * 0.3}s`} repeatCount="indefinite"/>
                 </circle>
                 
-                {/* Facility Label with clean shadow */}
+                {/* Facility Label directly above dot */}
                 <text 
-                  x={x} y={y - 12} 
+                  x={x} y={y - 8} 
                   textAnchor="middle" 
                   fill="hsl(180, 100%, 100%)" 
                   fontSize="5"
