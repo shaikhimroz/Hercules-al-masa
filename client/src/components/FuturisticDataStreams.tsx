@@ -181,10 +181,15 @@ export function FuturisticDataStreams() {
   ];
 
   return (
-    <div className="col-span-10 row-span-2 grid grid-cols-3 grid-rows-2 gap-3 p-2">
-      {dataStreams.map((stream, index) => (
-        <DataStreamCard key={index} {...stream} />
-      ))}
+    <div className="cyberpunk-card rounded-lg p-4">
+      <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
+        REAL-TIME DATA STREAMS
+      </div>
+      <div className="grid grid-cols-3 grid-rows-2 gap-3">
+        {dataStreams.map((stream, index) => (
+          <DataStreamCard key={index} {...stream} />
+        ))}
+      </div>
     </div>
   );
 }
