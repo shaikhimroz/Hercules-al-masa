@@ -126,16 +126,52 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Holographic World Map (Center) */}
+        {/* Holographic World Map (Center-Left) */}
         <HolographicMap 
           facilities={mockFacilities}
           onFacilityClick={handleFacilityClick}
         />
 
-        {/* Advanced 3D Gauges (Right) */}
-        <Advanced3DGauges />
+        {/* Advanced 3D Gauges (Top Right) */}
+        <div className="col-span-3 row-span-1">
+          <Advanced3DGauges />
+        </div>
 
-        {/* Futuristic Data Streams (Bottom Center) */}
+        {/* Additional KPI Row */}
+        <div className="col-span-10 row-span-1 flex gap-2 p-2">
+          <div className="flex-1 cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">FLOW RATE</div>
+            <div className="text-lg text-white font-mono text-glow">24.8K</div>
+            <div className="text-xs text-gray-400 font-mono">L/min</div>
+          </div>
+          <div className="flex-1 cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">PRESSURE</div>
+            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">4.2</div>
+            <div className="text-xs text-gray-400 font-mono">Bar</div>
+          </div>
+          <div className="flex-1 cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TEMPERATURE</div>
+            <div className="text-lg text-[hsl(45,100%,50%)] font-mono text-glow">22.5°C</div>
+            <div className="text-xs text-gray-400 font-mono">Optimal</div>
+          </div>
+          <div className="flex-1 cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">CONDUCTIVITY</div>
+            <div className="text-lg text-white font-mono text-glow">156</div>
+            <div className="text-xs text-gray-400 font-mono">μS/cm</div>
+          </div>
+          <div className="flex-1 cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TURBIDITY</div>
+            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">0.3</div>
+            <div className="text-xs text-gray-400 font-mono">NTU</div>
+          </div>
+          <div className="flex-1 cyberpunk-card rounded p-2 text-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">EFFICIENCY</div>
+            <div className="text-lg text-[hsl(158,100%,50%)] font-mono text-glow">97.3%</div>
+            <div className="text-xs text-gray-400 font-mono">Target</div>
+          </div>
+        </div>
+
+        {/* Futuristic Data Streams (Bottom) */}
         <FuturisticDataStreams />
 
         {/* Advanced Analytics Panels (Bottom Full Width) */}
