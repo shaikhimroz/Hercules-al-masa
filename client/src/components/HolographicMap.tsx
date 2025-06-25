@@ -50,22 +50,22 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
       {/* Saudi Arabia Map - Accurate Geographic Shape */}
       <div className="absolute inset-4 w-full h-5/6">
         <svg 
-          viewBox="0 0 100 90" 
+          viewBox="0 0 120 80" 
           className="w-full h-full"
           style={{ 
             filter: 'drop-shadow(0 0 15px hsl(180, 100%, 50%)) drop-shadow(0 0 25px hsl(180, 100%, 30%))',
             transform: `perspective(1000px) rotateX(${Math.sin(animationFrame * 0.02) * 5}deg)`
           }}
         >
-          {/* Enhanced India outline with multiple layers */}
+          {/* Saudi Arabia Geographic Map */}
           <defs>
-            <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="saudiMapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="hsl(180, 100%, 50%)" stopOpacity="0.8"/>
               <stop offset="50%" stopColor="hsl(195, 100%, 60%)" stopOpacity="0.6"/>
               <stop offset="100%" stopColor="hsl(212, 100%, 50%)" stopOpacity="0.4"/>
             </linearGradient>
-            <filter id="hologramGlow">
-              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <filter id="saudiGlow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
               <feMerge> 
                 <feMergeNode in="coloredBlur"/>
                 <feMergeNode in="SourceGraphic"/>
@@ -73,54 +73,45 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             </filter>
           </defs>
           
-          {/* Shadow layer - Accurate Saudi Arabia Shape */}
+          {/* SAUDI ARABIA - Real Geographic Outline */}
           <path 
-            d="M15,35 L20,25 L30,20 L40,18 L50,16 L60,15 L70,16 L80,18 L88,22 L92,28 L94,35 L92,42 L90,48 L86,54 L82,60 L76,64 L68,67 L58,69 L48,70 L38,69 L28,67 L20,64 L14,60 L10,54 L6,48 L4,42 L6,35 L10,28 Z" 
-            fill="none" 
-            stroke="rgba(0, 0, 0, 0.6)" 
-            strokeWidth="2"
-            transform="translate(2, 2)"
-          />
-          
-          {/* Main Saudi Arabia Outline - Geographic Accuracy */}
-          <path 
-            d="M15,35 L20,25 L30,20 L40,18 L50,16 L60,15 L70,16 L80,18 L88,22 L92,28 L94,35 L92,42 L90,48 L86,54 L82,60 L76,64 L68,67 L58,69 L48,70 L38,69 L28,67 L20,64 L14,60 L10,54 L6,48 L4,42 L6,35 L10,28 Z" 
-            fill="url(#mapGradient)" 
-            stroke="hsl(180, 100%, 60%)" 
-            strokeWidth="2"
-            filter="url(#hologramGlow)"
-            opacity="0.8"
-          />
-          
-          {/* Persian Gulf (Eastern) Coastline */}
-          <path 
-            d="M88,22 L92,28 L94,35 L92,42 L90,48 L86,54 L82,60" 
-            fill="none" 
-            stroke="hsl(195, 100%, 80%)" 
-            strokeWidth="3"
-            opacity="1"
-          />
-          
-          {/* Red Sea (Western) Coastline */}
-          <path 
-            d="M15,35 L10,28 L6,35 L4,42 L6,48 L10,54 L14,60 L20,64" 
-            fill="none" 
-            stroke="hsl(195, 100%, 80%)" 
-            strokeWidth="3"
-            opacity="1"
-          />
-          
-          {/* Animated Saudi Arabia Border */}
-          <path 
-            d="M15,35 L20,25 L30,20 L40,18 L50,16 L60,15 L70,16 L80,18 L88,22 L92,28 L94,35 L92,42 L90,48 L86,54 L82,60 L76,64 L68,67 L58,69 L48,70 L38,69 L28,67 L20,64 L14,60 L10,54 L6,48 L4,42 L6,35 L10,28 Z" 
-            fill="none" 
-            stroke="hsl(180, 100%, 90%)" 
+            d="M15,35 L25,22 L40,18 L60,15 L80,18 L100,25 L110,35 L108,45 L102,55 L90,62 L70,65 L50,62 L30,55 L20,45 L15,35 Z" 
+            fill="url(#saudiMapGradient)" 
+            stroke="hsl(180, 100%, 70%)" 
             strokeWidth="4"
-            strokeDasharray="10,5"
-            strokeDashoffset={animationFrame * 0.2}
+            filter="url(#saudiGlow)"
+            opacity="0.9"
+          />
+          
+          {/* Persian Gulf Coast */}
+          <path 
+            d="M100,25 L110,35 L108,45 L102,55 L90,62" 
+            fill="none" 
+            stroke="hsl(195, 100%, 90%)" 
+            strokeWidth="5"
+            opacity="1"
+          />
+          
+          {/* Red Sea Coast */}
+          <path 
+            d="M15,35 L20,45 L30,55" 
+            fill="none" 
+            stroke="hsl(195, 100%, 90%)" 
+            strokeWidth="5"
+            opacity="1"
+          />
+          
+          {/* Animated Border */}
+          <path 
+            d="M15,35 L25,22 L40,18 L60,15 L80,18 L100,25 L110,35 L108,45 L102,55 L90,62 L70,65 L50,62 L30,55 L20,45 L15,35 Z" 
+            fill="none" 
+            stroke="hsl(180, 100%, 100%)" 
+            strokeWidth="6"
+            strokeDasharray="15,8"
+            strokeDashoffset={animationFrame * 0.4}
             opacity="1"
           >
-            <animate attributeName="stroke-dashoffset" values="0;15" dur="3s" repeatCount="indefinite"/>
+            <animate attributeName="stroke-dashoffset" values="0;23" dur="5s" repeatCount="indefinite"/>
           </path>
         </svg>
       </div>
