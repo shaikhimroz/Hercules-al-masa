@@ -60,111 +60,137 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
           key="saudi-arabia-svg"
         >
           <defs>
-            <linearGradient id="networkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="hsl(180, 100%, 50%)" stopOpacity="0.3"/>
-              <stop offset="50%" stopColor="hsl(195, 100%, 60%)" stopOpacity="0.2"/>
-              <stop offset="100%" stopColor="hsl(212, 100%, 50%)" stopOpacity="0.1"/>
+            <linearGradient id="networkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="hsl(180, 100%, 20%)" stopOpacity="0.1"/>
+              <stop offset="100%" stopColor="hsl(195, 100%, 30%)" stopOpacity="0.05"/>
             </linearGradient>
             
-            <filter id="holographicGlow">
-              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <filter id="nodeGlow">
+              <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
               <feMerge>
                 <feMergeNode in="coloredBlur"/>
                 <feMergeNode in="SourceGraphic"/>
               </feMerge>
             </filter>
             
-            <filter id="dataFlow">
-              <feGaussianBlur stdDeviation="1" result="softGlow"/>
-              <feMerge>
-                <feMergeNode in="softGlow"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                    refX="0" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="hsl(180, 100%, 60%)" opacity="0.8"/>
+            </marker>
           </defs>
           
-          {/* Holographic Grid Pattern */}
-          <pattern id="cyberGrid" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
-            <path d="M 10 0 L 0 0 0 10" fill="none" stroke="hsl(180, 100%, 40%)" strokeWidth="0.3" opacity="0.5"/>
-          </pattern>
-          <rect width="100%" height="100%" fill="url(#cyberGrid)" opacity="0.3"/>
+          {/* Network Topology Background */}
+          <rect width="100%" height="100%" fill="url(#networkBg)"/>
           
-          {/* Central Network Hub */}
-          <circle 
-            cx="60" cy="40" r="15" 
-            fill="url(#networkGradient)" 
-            stroke="hsl(180, 100%, 70%)" 
-            strokeWidth="2"
-            filter="url(#holographicGlow)"
-            opacity="0.7"
-          >
-            <animate attributeName="r" values="12;18;12" dur="3s" repeatCount="indefinite"/>
-          </circle>
-          
-          {/* Network Connection Lines */}
-          <g stroke="hsl(180, 100%, 60%)" strokeWidth="1.5" opacity="0.6" filter="url(#dataFlow)">
-            <line x1="60" y1="40" x2="20" y2="20">
-              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="2s" repeatCount="indefinite"/>
-            </line>
-            <line x1="60" y1="40" x2="100" y2="25">
-              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="2.5s" repeatCount="indefinite"/>
-            </line>
-            <line x1="60" y1="40" x2="30" y2="65">
-              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="1.8s" repeatCount="indefinite"/>
-            </line>
-            <line x1="60" y1="40" x2="90" y2="55">
-              <animate attributeName="stroke-dasharray" values="0,100;50,50;100,0" dur="2.2s" repeatCount="indefinite"/>
-            </line>
-          </g>
-          
-          {/* Data Flow Particles */}
-          <g fill="hsl(195, 100%, 80%)" opacity="0.8">
-            <circle r="1.5">
-              <animateMotion dur="3s" repeatCount="indefinite">
-                <path d="M60,40 L20,20"/>
-              </animateMotion>
-            </circle>
-            <circle r="1.5">
-              <animateMotion dur="4s" repeatCount="indefinite">
-                <path d="M60,40 L100,25"/>
-              </animateMotion>
-            </circle>
-            <circle r="1.5">
-              <animateMotion dur="2.5s" repeatCount="indefinite">
-                <path d="M60,40 L30,65"/>
-              </animateMotion>
-            </circle>
-          </g>
-          
-          {/* Holographic Scanner Sweep */}
-          <line 
-            x1="0" y1={Math.sin(animationFrame * 0.05) * 40 + 40} 
-            x2="120" y2={Math.sin(animationFrame * 0.05) * 40 + 40}
-            stroke="hsl(180, 100%, 80%)" 
-            strokeWidth="0.5" 
-            opacity={Math.abs(Math.sin(animationFrame * 0.05)) * 0.7}
-          />
-          
-          {/* Network Status Indicators */}
-          <g opacity="0.9">
-            <rect x="5" y="5" width="15" height="8" rx="2" fill="hsl(180, 100%, 30%)" stroke="hsl(180, 100%, 70%)"/>
-            <text x="12.5" y="10" textAnchor="middle" fill="hsl(180, 100%, 90%)" fontSize="3">NET</text>
+          {/* Facility Network Nodes positioned at real coordinates */}
+          {facilities.map((facility, index) => {
+            const position = getFacilityPosition(facility);
+            const x = (parseFloat(position.left) / 100) * 120;
+            const y = (parseFloat(position.top) / 100) * 80;
             
-            <rect x="100" y="5" width="15" height="8" rx="2" fill="hsl(120, 100%, 30%)" stroke="hsl(120, 100%, 70%)"/>
-            <text x="107.5" y="10" textAnchor="middle" fill="hsl(120, 100%, 90%)" fontSize="3">SYNC</text>
+            return (
+              <g key={facility.id}>
+                {/* Network Node */}
+                <circle 
+                  cx={x} cy={y} r="4" 
+                  fill={getStatusColor(facility.status)} 
+                  stroke="hsl(180, 100%, 70%)" 
+                  strokeWidth="1.5"
+                  filter="url(#nodeGlow)"
+                  opacity="0.9"
+                >
+                  <animate attributeName="r" values="3;5;3" dur={`${2 + index * 0.3}s`} repeatCount="indefinite"/>
+                </circle>
+                
+                {/* Facility Label */}
+                <text 
+                  x={x} y={y - 8} 
+                  textAnchor="middle" 
+                  fill="hsl(180, 100%, 90%)" 
+                  fontSize="2.5"
+                  opacity="0.8"
+                >
+                  {facility.name.split(' ')[0]}
+                </text>
+                
+                {/* Data Transfer Indicator */}
+                <circle 
+                  cx={x} cy={y} r="6" 
+                  fill="none" 
+                  stroke="hsl(195, 100%, 60%)" 
+                  strokeWidth="0.5"
+                  opacity="0.6"
+                >
+                  <animate attributeName="r" values="6;12;6" dur="4s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="0.6;0;0.6" dur="4s" repeatCount="indefinite"/>
+                </circle>
+              </g>
+            );
+          })}
+          
+          {/* Primary Network Backbone - Riyadh as Central Hub */}
+          <g stroke="hsl(180, 100%, 50%)" strokeWidth="1" opacity="0.7">
+            {/* Central Hub Ring */}
+            <circle cx="60" cy="40" r="25" fill="none" strokeDasharray="3,2">
+              <animate attributeName="stroke-dashoffset" values="0;5" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            
+            {/* Primary Connections from Riyadh */}
+            <line x1="60" y1="40" x2="85" y2="35" markerEnd="url(#arrowhead)">
+              <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3s" repeatCount="indefinite"/>
+            </line>
+            <line x1="60" y1="40" x2="25" y2="55" markerEnd="url(#arrowhead)">
+              <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="2.5s" repeatCount="indefinite"/>
+            </line>
+            <line x1="60" y1="40" x2="95" y2="60" markerEnd="url(#arrowhead)">
+              <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3.5s" repeatCount="indefinite"/>
+            </line>
           </g>
           
-          {/* 3D Holographic Border */}
-          <rect 
-            x="2" y="2" width="116" height="76" 
-            fill="none" 
-            stroke="hsl(180, 100%, 50%)" 
-            strokeWidth="1"
-            strokeDasharray="5,5"
-            opacity="0.6"
-          >
-            <animate attributeName="stroke-dashoffset" values="0;10" dur="1s" repeatCount="indefinite"/>
-          </rect>
+          {/* Secondary Network Mesh */}
+          <g stroke="hsl(195, 100%, 40%)" strokeWidth="0.8" opacity="0.5">
+            {/* Regional Interconnections */}
+            <line x1="25" y1="55" x2="85" y2="35">
+              <animate attributeName="stroke-dasharray" values="0,40;20,20;40,0" dur="4s" repeatCount="indefinite"/>
+            </line>
+            <line x1="85" y1="35" x2="95" y2="60">
+              <animate attributeName="stroke-dasharray" values="0,40;20,20;40,0" dur="3s" repeatCount="indefinite"/>
+            </line>
+          </g>
+          
+          {/* Data Flow Streams */}
+          <g fill="hsl(195, 100%, 80%)" opacity="0.9">
+            {[1,2,3,4,5].map((i) => (
+              <circle key={i} r="1">
+                <animateMotion dur={`${2 + i * 0.5}s`} repeatCount="indefinite">
+                  <path d={`M60,40 Q${40 + i * 10},${20 + i * 5} ${20 + i * 15},${50 + i * 2}`}/>
+                </animateMotion>
+              </circle>
+            ))}
+          </g>
+          
+          {/* Network Performance Indicators */}
+          <g opacity="0.8">
+            {/* Bandwidth Usage */}
+            <rect x="5" y="65" width="20" height="3" fill="hsl(180, 100%, 20%)" stroke="hsl(180, 100%, 60%)"/>
+            <rect x="5" y="65" width={15 + Math.sin(animationFrame * 0.1) * 3} height="3" fill="hsl(120, 100%, 50%)"/>
+            <text x="5" y="62" fill="hsl(180, 100%, 80%)" fontSize="2">BW</text>
+            
+            {/* Latency Indicator */}
+            <rect x="95" y="65" width="20" height="3" fill="hsl(180, 100%, 20%)" stroke="hsl(180, 100%, 60%)"/>
+            <rect x="95" y="65" width={8 + Math.cos(animationFrame * 0.08) * 2} height="3" fill="hsl(60, 100%, 50%)"/>
+            <text x="95" y="62" fill="hsl(180, 100%, 80%)" fontSize="2">LAT</text>
+          </g>
+          
+          {/* Network Topology Grid */}
+          <g stroke="hsl(180, 100%, 30%)" strokeWidth="0.2" opacity="0.3">
+            {[10,20,30,40,50,60,70,80,90,100,110].map(x => (
+              <line key={x} x1={x} y1="0" x2={x} y2="80"/>
+            ))}
+            {[10,20,30,40,50,60,70].map(y => (
+              <line key={y} x1="0" y1={y} x2="120" y2={y}/>
+            ))}
+          </g>
         </svg>
       </div>
       
