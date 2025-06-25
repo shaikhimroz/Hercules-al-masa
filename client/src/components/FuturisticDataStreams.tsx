@@ -181,29 +181,29 @@ export function FuturisticDataStreams() {
   ];
 
   return (
-    <div className="cyberpunk-card rounded-lg p-4 h-full">
-      <div className="text-sm text-[hsl(180,100%,50%)] mb-4 text-glow font-mono tracking-wider">
+    <div className="cyberpunk-card rounded-lg p-2 h-full">
+      <div className="text-xs text-[hsl(180,100%,50%)] mb-2 text-glow font-mono tracking-wider">
         REAL-TIME DATA STREAMS
       </div>
-      <div className="grid grid-cols-3 gap-4 h-full">
+      <div className="grid grid-cols-6 gap-2 h-full">
         {dataStreams.map((stream, index) => (
-          <div key={index} className="cyberpunk-card rounded-lg p-4 text-center flex flex-col justify-center relative overflow-hidden group hover:scale-105 transition-all duration-300">
+          <div key={index} className="cyberpunk-card rounded-lg p-2 text-center flex flex-col justify-center relative overflow-hidden group hover:scale-105 transition-all duration-300">
             <div className="absolute inset-0 bg-gradient-to-br from-transparent to-black/20 opacity-50"></div>
-            <div className="absolute top-2 right-2 w-6 h-6 border border-current rounded-full flex items-center justify-center animate-rotate-3d" style={{ color: stream.color }}>
-              <div className="w-1 h-1 rounded-full animate-glow-pulse" style={{ backgroundColor: stream.color }}></div>
+            <div className="absolute top-1 right-1 w-3 h-3 border border-current rounded-full flex items-center justify-center animate-rotate-3d" style={{ color: stream.color }}>
+              <div className="w-0.5 h-0.5 rounded-full animate-glow-pulse" style={{ backgroundColor: stream.color }}></div>
             </div>
             <div className="relative z-10">
-              <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-2 tracking-wider">{stream.title}</div>
-              <div className={`text-2xl font-mono text-glow font-bold mb-1`} style={{ color: stream.color }}>
+              <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1 tracking-wider">{stream.title}</div>
+              <div className={`text-lg font-mono text-glow font-bold mb-1`} style={{ color: stream.color }}>
                 {stream.value}
               </div>
-              <div className="text-xs text-gray-400 font-mono mb-2">{stream.unit}</div>
-              <div className="flex items-center justify-center mb-2">
-                {stream.trend === 'up' && <span className="text-[hsl(158,100%,50%)] text-sm font-bold">↗</span>}
-                {stream.trend === 'down' && <span className="text-[hsl(0,100%,50%)] text-sm font-bold">↘</span>}
-                {stream.trend === 'stable' && <span className="text-[hsl(45,100%,50%)] text-sm font-bold">→</span>}
+              <div className="text-xs text-gray-400 font-mono mb-1">{stream.unit}</div>
+              <div className="flex items-center justify-center mb-1">
+                {stream.trend === 'up' && <span className="text-[hsl(158,100%,50%)] text-xs font-bold">↗</span>}
+                {stream.trend === 'down' && <span className="text-[hsl(0,100%,50%)] text-xs font-bold">↘</span>}
+                {stream.trend === 'stable' && <span className="text-[hsl(45,100%,50%)] text-xs font-bold">→</span>}
               </div>
-              <div className="w-full h-1 bg-gray-800 rounded-full overflow-hidden">
+              <div className="w-full h-0.5 bg-gray-800 rounded-full overflow-hidden">
                 <div className="h-full rounded-full animate-data-flow" style={{
                   background: `linear-gradient(90deg, ${stream.color}, ${stream.color}80)`,
                   width: `${Math.random() * 40 + 40}%`

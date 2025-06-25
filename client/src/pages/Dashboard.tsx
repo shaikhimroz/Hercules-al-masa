@@ -141,18 +141,18 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Center Column - Compact Map & Enhanced KPIs */}
+          {/* Center Column - Larger Map & Compact Data Streams */}
           <div className="flex-1 flex flex-col gap-2">
-            {/* Smaller Global Network Visualization */}
-            <div className="h-64">
+            {/* Expanded Global Network Visualization */}
+            <div className="flex-1">
               <HolographicMap 
                 facilities={mockFacilities}
                 onFacilityClick={handleFacilityClick}
               />
             </div>
             
-            {/* Real-time Data Streams - Main Display */}
-            <div className="flex-1">
+            {/* Real-time Data Streams - Compact Display */}
+            <div className="h-40">
               <FuturisticDataStreams />
             </div>
           </div>
