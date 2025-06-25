@@ -1,0 +1,68 @@
+🧭 MAIN DASHBOARD: All Facilities Overview (Page 1)
+🎯 Purpose:
+High-level view of all 10 facilities for centralized operations or executive monitoring.
+Key Sections:
+•	Facility Summary Tiles (Grid View x10)
+o	Status: ✅ Operational / ⚠ Alert / ❌ Down
+o	Daily water treated (m³)
+o	KPI Alerts count
+o	Health score (0–100)
+o	Last updated timestamp
+•	Interactive Map View
+o	Geolocation of facilities with color-coded status
+•	Aggregate KPIs
+o	Total water produced
+o	Total downtime hours
+o	Compliance average (%)
+•	Quick Filters
+o	Region / Status / Critical Alerts
+•	Navigation Buttons
+o	Click to drill into Facility Pages 2–11
+________________________________________
+🏭 PER FACILITY: Detailed Dashboard Pages (Pages 2–11)
+Page 1: Facility Overview
+•	Plant layout graphic with interactive hotspots
+•	Overall KPIs
+o	Daily/weekly production
+o	Energy & chemical consumption
+o	Downtime & alarm trends
+•	Shift summary
+•	Environmental impact (e.g., CO₂ eq)
+________________________________________
+Page 2: Process Flow View
+•	Animated PFD (Pretreatment → RO → Storage)
+•	Live tags: flow, pressure, conductivity
+•	Pump/motor statuses
+•	Process bottlenecks/alerts
+________________________________________
+Page 3: Machine-Level Monitoring
+•	Equipment list (sortable: critical, online, faulty)
+•	Real-time readings
+•	Maintenance status
+•	Energy and runtime trends
+•	Vibration/condition monitoring
+________________________________________
+Page 4: Water Quality & Compliance
+•	Lab and inline sensors comparison
+•	pH, turbidity, TDS, chlorine, etc.
+•	Regulatory thresholds
+•	Compliance % (daily, monthly)
+•	Auto-generated lab report exports
+________________________________________
+Page 5: Energy & Utility Monitoring
+•	kWh/m³ vs benchmark
+•	Power breakdown by unit
+•	Generator fuel usage
+•	Power quality (if monitored)
+________________________________________
+Page 6: Maintenance & Alarms
+•	CMMS integration
+•	Active alarms by severity
+•	Planned vs unplanned maintenance
+•	Mean time between failures (MTBF)
+________________________________________
+Page 7: Chemical Dosing Monitoring
+•	Real-time dosing rates
+•	Usage per m³
+•	Forecast vs actual
+•	Tank levels & refill alerts
