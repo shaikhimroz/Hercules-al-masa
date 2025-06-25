@@ -1,11 +1,25 @@
 import { useState } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { mockFacilities } from "@/lib/mockData";
+
+const navigationItems = [
+  { id: "overview", label: "Overview", path: "/facility/%id/overview" },
+  { id: "process", label: "Process Flow", path: "/facility/%id/process" },
+  { id: "quality", label: "Water Quality", path: "/facility/%id/quality" },
+  { id: "energy", label: "Energy", path: "/facility/%id/energy" },
+  { id: "maintenance", label: "Maintenance", path: "/facility/%id/maintenance" },
+  { id: "chemical", label: "Chemical", path: "/facility/%id/chemical" },
+];
 
 export default function FacilityOverview() {
   const [, params] = useRoute("/facility/:id/overview");
+  const [, setLocation] = useLocation();
   const facilityId = params?.id ? parseInt(params.id) : 1;
   const facility = mockFacilities.find(f => f.id === facilityId) || mockFacilities[0];
+
+  const handleNavigation = (path: string) => {
+    setLocation(path.replace('%id', facilityId.toString()));
+  };
 
   const kpis = {
     dailyProduction: facility.dailyProduction,
@@ -29,6 +43,14 @@ export default function FacilityOverview() {
       <div className="cyberpunk-card rounded-lg p-4 mb-4">
         <div className="flex items-center justify-between">
           <div>
+            <div className="flex items-center space-x-4 mb-2">
+              <button 
+                onClick={() => setLocation('/')}
+                className="text-[hsl(180,100%,50%)] hover:text-glow transition-all font-mono text-sm"
+              >
+                ← BACK TO MAIN DASHBOARD
+              </button>
+            </div>
             <h1 className="text-xl text-[hsl(180,100%,50%)] font-mono text-glow">
               {facility.name}
             </h1>
@@ -47,6 +69,23 @@ export default function FacilityOverview() {
               </div>
             </div>
           </div>
+        </div>
+        
+        {/* Navigation Tabs */}
+        <div className="flex space-x-2 mt-4 border-t border-[hsl(180,100%,50%)] border-opacity-20 pt-4">
+          {navigationItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => handleNavigation(item.path)}
+              className={`px-3 py-2 rounded text-xs font-mono transition-all ${
+                item.id === 'overview' 
+                  ? 'cyberpunk-card text-[hsl(180,100%,50%)] text-glow' 
+                  : 'text-gray-400 hover:text-white hover:bg-black hover:bg-opacity-30'
+              }`}
+            >
+              {item.label.toUpperCase()}
+            </button>
+          ))}
         </div>
       </div>
 
