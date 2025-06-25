@@ -181,17 +181,21 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
                   <animate attributeName="r" values="3;5;3" dur={`${2 + index * 0.3}s`} repeatCount="indefinite"/>
                 </circle>
                 
-                {/* Facility Label */}
+                {/* Facility Label with better readability */}
                 <text 
                   x={x} y={y - 8} 
                   textAnchor="middle" 
-                  fill="hsl(180, 100%, 90%)" 
-                  fontSize="2.5"
-                  opacity="0.8"
-                  style={{ cursor: 'pointer' }}
+                  fill="hsl(180, 100%, 100%)" 
+                  fontSize="3"
+                  fontWeight="bold"
+                  opacity="1"
+                  style={{ 
+                    cursor: 'pointer',
+                    filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.8)) drop-shadow(0 0 6px hsl(180, 100%, 50%))'
+                  }}
                   onClick={() => onFacilityClick?.(facility)}
                 >
-                  {facility.name.split(' ')[0]}
+                  {facility.location}
                 </text>
                 
                 {/* Data Transfer Indicator */}
@@ -209,52 +213,56 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             );
           })}
           
-          {/* Network Connections between actual facilities */}
-          <g stroke="hsl(180, 100%, 50%)" strokeWidth="1" opacity="0.7">
+          {/* Network Connections - Riyadh as Central Hub */}
+          <g stroke="hsl(180, 100%, 60%)" strokeWidth="1.5" opacity="0.8">
             {(() => {
               const riyadh = facilities.find(f => f.location === "Riyadh");
-              const jeddah = facilities.find(f => f.location === "Jeddah");
-              const dammam = facilities.find(f => f.location === "Dammam");
-              const medina = facilities.find(f => f.location === "Medina");
-              
               if (!riyadh) return null;
+              
               const riyadhPos = getFacilityPosition(riyadh);
               
               return (
                 <>
                   {/* Central Hub Ring around Riyadh */}
-                  <circle cx={riyadhPos.x} cy={riyadhPos.y} r="15" fill="none" strokeDasharray="3,2">
-                    <animate attributeName="stroke-dashoffset" values="0;5" dur="2s" repeatCount="indefinite"/>
+                  <circle cx={riyadhPos.x} cy={riyadhPos.y} r="18" fill="none" strokeDasharray="4,2" stroke="hsl(180, 100%, 70%)" strokeWidth="2">
+                    <animate attributeName="stroke-dashoffset" values="0;6" dur="2s" repeatCount="indefinite"/>
                   </circle>
                   
-                  {/* Primary Connections from Riyadh to major cities */}
-                  {jeddah && (
-                    <line 
-                      x1={riyadhPos.x} y1={riyadhPos.y} 
-                      x2={getFacilityPosition(jeddah).x} y2={getFacilityPosition(jeddah).y} 
-                      markerEnd="url(#arrowhead)"
-                    >
-                      <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3s" repeatCount="indefinite"/>
-                    </line>
-                  )}
-                  {dammam && (
-                    <line 
-                      x1={riyadhPos.x} y1={riyadhPos.y} 
-                      x2={getFacilityPosition(dammam).x} y2={getFacilityPosition(dammam).y} 
-                      markerEnd="url(#arrowhead)"
-                    >
-                      <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="2.5s" repeatCount="indefinite"/>
-                    </line>
-                  )}
-                  {medina && (
-                    <line 
-                      x1={riyadhPos.x} y1={riyadhPos.y} 
-                      x2={getFacilityPosition(medina).x} y2={getFacilityPosition(medina).y} 
-                      markerEnd="url(#arrowhead)"
-                    >
-                      <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3.5s" repeatCount="indefinite"/>
-                    </line>
-                  )}
+                  {/* Hub Label */}
+                  <text 
+                    x={riyadhPos.x} y={riyadhPos.y + 25} 
+                    textAnchor="middle" 
+                    fill="hsl(180, 100%, 90%)" 
+                    fontSize="2.5"
+                    fontWeight="bold"
+                    opacity="0.9"
+                  >
+                    CENTRAL HUB
+                  </text>
+                  
+                  {/* Connections from Riyadh to ALL other cities */}
+                  {facilities
+                    .filter(f => f.location !== "Riyadh")
+                    .map((facility, index) => {
+                      const facilityPos = getFacilityPosition(facility);
+                      return (
+                        <line 
+                          key={facility.id}
+                          x1={riyadhPos.x} y1={riyadhPos.y} 
+                          x2={facilityPos.x} y2={facilityPos.y} 
+                          markerEnd="url(#arrowhead)"
+                          stroke="hsl(180, 100%, 55%)"
+                          strokeWidth="1.2"
+                        >
+                          <animate 
+                            attributeName="stroke-dasharray" 
+                            values="0,60;30,30;60,0" 
+                            dur={`${2.5 + index * 0.3}s`} 
+                            repeatCount="indefinite"
+                          />
+                        </line>
+                      );
+                    })}
                 </>
               );
             })()}
@@ -290,34 +298,36 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             })()}
           </g>
           
-          {/* Data Flow Streams between actual facilities */}
-          <g fill="hsl(195, 100%, 80%)" opacity="0.9">
+          {/* Data Flow Streams from Riyadh Hub to all cities */}
+          <g fill="hsl(195, 100%, 90%)" opacity="1">
             {(() => {
               const riyadh = facilities.find(f => f.location === "Riyadh");
-              const jeddah = facilities.find(f => f.location === "Jeddah");
-              const dammam = facilities.find(f => f.location === "Dammam");
-              
               if (!riyadh) return null;
+              
               const riyadhPos = getFacilityPosition(riyadh);
               
-              return (
-                <>
-                  {jeddah && (
-                    <circle r="1.5">
-                      <animateMotion dur="3s" repeatCount="indefinite">
-                        <path d={`M${riyadhPos.x},${riyadhPos.y} L${getFacilityPosition(jeddah).x},${getFacilityPosition(jeddah).y}`}/>
-                      </animateMotion>
-                    </circle>
-                  )}
-                  {dammam && (
-                    <circle r="1.5">
-                      <animateMotion dur="4s" repeatCount="indefinite">
-                        <path d={`M${riyadhPos.x},${riyadhPos.y} L${getFacilityPosition(dammam).x},${getFacilityPosition(dammam).y}`}/>
-                      </animateMotion>
-                    </circle>
-                  )}
-                </>
-              );
+              return facilities
+                .filter(f => f.location !== "Riyadh")
+                .map((facility, index) => {
+                  const facilityPos = getFacilityPosition(facility);
+                  return (
+                    <g key={facility.id}>
+                      {/* Data packet flowing from Riyadh to facility */}
+                      <circle r="1.5" fill="hsl(120, 100%, 70%)">
+                        <animateMotion dur={`${3 + index * 0.4}s`} repeatCount="indefinite">
+                          <path d={`M${riyadhPos.x},${riyadhPos.y} L${facilityPos.x},${facilityPos.y}`}/>
+                        </animateMotion>
+                      </circle>
+                      
+                      {/* Return data packet flowing from facility to Riyadh */}
+                      <circle r="1" fill="hsl(180, 100%, 80%)">
+                        <animateMotion dur={`${3.5 + index * 0.4}s`} repeatCount="indefinite" begin={`${index * 0.5}s`}>
+                          <path d={`M${facilityPos.x},${facilityPos.y} L${riyadhPos.x},${riyadhPos.y}`}/>
+                        </animateMotion>
+                      </circle>
+                    </g>
+                  );
+                });
             })()}
           </g>
           
