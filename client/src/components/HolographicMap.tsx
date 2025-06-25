@@ -10,6 +10,7 @@ interface HolographicMapProps {
 export function HolographicMap({ facilities, onFacilityClick }: HolographicMapProps) {
   const [hoveredFacility, setHoveredFacility] = useState<Facility | null>(null);
   const [animationFrame, setAnimationFrame] = useState(0);
+  const [forceUpdate, setForceUpdate] = useState(Date.now());
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -47,8 +48,8 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
       {/* Holographic background grid */}
       <div className="absolute inset-4 cyber-grid opacity-30" />
       
-      {/* Saudi Arabia Map - Accurate Geographic Shape */}
-      <div className="absolute inset-4 w-full h-5/6">
+      {/* Saudi Arabia Map - Real Geographic Boundaries */}
+      <div className="absolute inset-4 w-full h-5/6" key={`saudi-map-${animationFrame}`}>
         <svg 
           viewBox="0 0 120 80" 
           className="w-full h-full"
@@ -56,15 +57,15 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             filter: 'drop-shadow(0 0 15px hsl(180, 100%, 50%)) drop-shadow(0 0 25px hsl(180, 100%, 30%))',
             transform: `perspective(1000px) rotateX(${Math.sin(animationFrame * 0.02) * 5}deg)`
           }}
+          key="saudi-arabia-svg"
         >
-          {/* Saudi Arabia Geographic Map */}
           <defs>
-            <linearGradient id="saudiMapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={`saudiGrad-${animationFrame}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="hsl(180, 100%, 50%)" stopOpacity="0.8"/>
               <stop offset="50%" stopColor="hsl(195, 100%, 60%)" stopOpacity="0.6"/>
               <stop offset="100%" stopColor="hsl(212, 100%, 50%)" stopOpacity="0.4"/>
             </linearGradient>
-            <filter id="saudiGlow">
+            <filter id={`saudiFilter-${animationFrame}`}>
               <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
               <feMerge> 
                 <feMergeNode in="coloredBlur"/>
@@ -73,45 +74,49 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             </filter>
           </defs>
           
-          {/* SAUDI ARABIA - Real Geographic Outline */}
+          {/* SAUDI ARABIA GEOGRAPHIC SHAPE - ANGULAR BOUNDARIES */}
           <path 
-            d="M15,35 L25,22 L40,18 L60,15 L80,18 L100,25 L110,35 L108,45 L102,55 L90,62 L70,65 L50,62 L30,55 L20,45 L15,35 Z" 
-            fill="url(#saudiMapGradient)" 
-            stroke="hsl(180, 100%, 70%)" 
-            strokeWidth="4"
-            filter="url(#saudiGlow)"
-            opacity="0.9"
-          />
-          
-          {/* Persian Gulf Coast */}
-          <path 
-            d="M100,25 L110,35 L108,45 L102,55 L90,62" 
-            fill="none" 
-            stroke="hsl(195, 100%, 90%)" 
+            d="M10,40 L20,25 L35,20 L50,18 L65,20 L80,25 L95,30 L105,40 L100,50 L90,58 L75,63 L60,65 L45,63 L30,58 L20,50 L10,40 Z" 
+            fill={`url(#saudiGrad-${animationFrame})`}
+            stroke="hsl(180, 100%, 80%)" 
             strokeWidth="5"
-            opacity="1"
+            filter={`url(#saudiFilter-${animationFrame})`}
+            opacity="0.95"
+            key={`saudi-main-${animationFrame}`}
           />
           
-          {/* Red Sea Coast */}
+          {/* PERSIAN GULF COASTLINE */}
           <path 
-            d="M15,35 L20,45 L30,55" 
+            d="M95,30 L105,40 L100,50 L90,58" 
             fill="none" 
-            stroke="hsl(195, 100%, 90%)" 
-            strokeWidth="5"
+            stroke="hsl(195, 100%, 100%)" 
+            strokeWidth="6"
             opacity="1"
+            key={`persian-gulf-${animationFrame}`}
           />
           
-          {/* Animated Border */}
+          {/* RED SEA COASTLINE */}
           <path 
-            d="M15,35 L25,22 L40,18 L60,15 L80,18 L100,25 L110,35 L108,45 L102,55 L90,62 L70,65 L50,62 L30,55 L20,45 L15,35 Z" 
+            d="M10,40 L20,50 L30,58" 
+            fill="none" 
+            stroke="hsl(195, 100%, 100%)" 
+            strokeWidth="6"
+            opacity="1"
+            key={`red-sea-${animationFrame}`}
+          />
+          
+          {/* ANIMATED SAUDI BORDER */}
+          <path 
+            d="M10,40 L20,25 L35,20 L50,18 L65,20 L80,25 L95,30 L105,40 L100,50 L90,58 L75,63 L60,65 L45,63 L30,58 L20,50 L10,40 Z" 
             fill="none" 
             stroke="hsl(180, 100%, 100%)" 
-            strokeWidth="6"
-            strokeDasharray="15,8"
-            strokeDashoffset={animationFrame * 0.4}
+            strokeWidth="7"
+            strokeDasharray="20,10"
+            strokeDashoffset={animationFrame * 0.5}
             opacity="1"
+            key={`animated-border-${animationFrame}`}
           >
-            <animate attributeName="stroke-dashoffset" values="0;23" dur="5s" repeatCount="indefinite"/>
+            <animate attributeName="stroke-dashoffset" values="0;30" dur="6s" repeatCount="indefinite"/>
           </path>
         </svg>
       </div>
