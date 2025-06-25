@@ -4,6 +4,7 @@ import { FacilityCard } from "@/components/FacilityCard";
 import { NetworkTopology } from "@/components/NetworkTopology";
 import { LeftDashboardPanel } from "@/components/LeftDashboardPanel";
 import { RightDashboardPanel } from "@/components/RightDashboardPanel";
+import { CenterMetricsPanel } from "@/components/CenterMetricsPanel";
 import { mockFacilities, aggregateMetrics } from "@/lib/mockData";
 import { Facility } from "@shared/schema";
 
@@ -122,19 +123,22 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Main Content Area - Three Column Layout with Genius Dashboards */}
+        {/* Main Content Area - Three Column Layout with Center Metrics */}
         <div className="flex-1 flex gap-2 min-h-0">
           {/* Left Dashboard Panel */}
           <div className="w-80">
             <LeftDashboardPanel />
           </div>
 
-          {/* Center - Network Topology */}
-          <div className="flex-1">
-            <NetworkTopology 
-              facilities={mockFacilities}
-              onFacilityClick={handleFacilityClick}
-            />
+          {/* Center - Metrics and Network Topology */}
+          <div className="flex-1 flex flex-col gap-2">
+            <CenterMetricsPanel />
+            <div className="flex-1">
+              <NetworkTopology 
+                facilities={mockFacilities}
+                onFacilityClick={handleFacilityClick}
+              />
+            </div>
           </div>
 
           {/* Right Dashboard Panel */}
