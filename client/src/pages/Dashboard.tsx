@@ -156,26 +156,30 @@ export default function Dashboard() {
             </div>
             
             {/* Additional Real-time Metrics */}
-            <div className="cyberpunk-card rounded-lg p-3 h-32">
-              <div className="text-sm text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
+            <div className="cyberpunk-card rounded-lg p-4 flex-shrink-0" style={{ height: '140px' }}>
+              <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
                 REAL-TIME STATUS
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                <div className="text-center">
-                  <div className="text-[hsl(158,100%,50%)] text-glow font-bold">24.8K</div>
-                  <div className="text-gray-400">Flow Rate L/min</div>
+              <div className="grid grid-cols-2 gap-3 h-full">
+                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">FLOW RATE</div>
+                  <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-bold">24.8K</div>
+                  <div className="text-xs text-gray-400 font-mono">L/min</div>
                 </div>
-                <div className="text-center">
-                  <div className="text-[hsl(45,100%,50%)] text-glow font-bold">4.2</div>
-                  <div className="text-gray-400">Pressure Bar</div>
+                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">PRESSURE</div>
+                  <div className="text-lg text-[hsl(45,100%,50%)] text-glow font-bold">4.2</div>
+                  <div className="text-xs text-gray-400 font-mono">Bar</div>
                 </div>
-                <div className="text-center">
-                  <div className="text-[hsl(158,100%,50%)] text-glow font-bold">22.5°C</div>
-                  <div className="text-gray-400">Temperature</div>
+                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TEMP</div>
+                  <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-bold">22.5°C</div>
+                  <div className="text-xs text-gray-400 font-mono">Optimal</div>
                 </div>
-                <div className="text-center">
-                  <div className="text-white text-glow font-bold">0.3</div>
-                  <div className="text-gray-400">Turbidity NTU</div>
+                <div className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">TURBIDITY</div>
+                  <div className="text-lg text-white text-glow font-bold">0.3</div>
+                  <div className="text-xs text-gray-400 font-mono">NTU</div>
                 </div>
               </div>
             </div>
