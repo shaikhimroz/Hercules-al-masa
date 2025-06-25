@@ -19,15 +19,20 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
   }, []);
 
   const getFacilityPosition = (facility: Facility) => {
-    const indiaLatRange = [8, 37];
-    const indiaLngRange = [68, 97];
+    // Saudi Arabia coordinate ranges
+    const saudiLatRange = [16, 32];  // Southern to Northern Saudi Arabia
+    const saudiLngRange = [34, 55];  // Western to Eastern Saudi Arabia
     
-    const latPercent = ((facility.latitude - indiaLatRange[0]) / (indiaLatRange[1] - indiaLatRange[0])) * 100;
-    const lngPercent = ((facility.longitude - indiaLngRange[0]) / (indiaLngRange[1] - indiaLngRange[0])) * 100;
+    const latPercent = ((facility.latitude - saudiLatRange[0]) / (saudiLatRange[1] - saudiLatRange[0])) * 100;
+    const lngPercent = ((facility.longitude - saudiLngRange[0]) / (saudiLngRange[1] - saudiLngRange[0])) * 100;
+    
+    // Clamp values to ensure they stay within bounds
+    const clampedLatPercent = Math.max(0, Math.min(100, latPercent));
+    const clampedLngPercent = Math.max(0, Math.min(100, lngPercent));
     
     return {
-      top: `${100 - latPercent}%`,
-      left: `${lngPercent}%`,
+      top: `${100 - clampedLatPercent}%`,
+      left: `${clampedLngPercent}%`,
     };
   };
 
@@ -67,18 +72,18 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             </filter>
           </defs>
           
-          {/* Shadow layer */}
+          {/* Shadow layer - Saudi Arabia outline */}
           <path 
-            d="M20,20 L25,15 L35,18 L45,15 L55,20 L65,25 L70,35 L75,45 L70,55 L65,65 L60,75 L50,80 L40,85 L30,80 L25,70 L20,60 L15,50 L18,40 L20,30 Z" 
+            d="M15,25 L25,20 L35,15 L50,18 L65,20 L75,25 L85,30 L90,40 L85,50 L80,60 L85,70 L80,80 L70,85 L60,80 L50,75 L40,70 L30,65 L20,60 L15,50 L10,40 L15,30 Z" 
             fill="none" 
             stroke="rgba(0, 0, 0, 0.5)" 
             strokeWidth="1"
             transform="translate(1, 1)"
           />
           
-          {/* Main outline */}
+          {/* Main outline - Saudi Arabia */}
           <path 
-            d="M20,20 L25,15 L35,18 L45,15 L55,20 L65,25 L70,35 L75,45 L70,55 L65,65 L60,75 L50,80 L40,85 L30,80 L25,70 L20,60 L15,50 L18,40 L20,30 Z" 
+            d="M15,25 L25,20 L35,15 L50,18 L65,20 L75,25 L85,30 L90,40 L85,50 L80,60 L85,70 L80,80 L70,85 L60,80 L50,75 L40,70 L30,65 L20,60 L15,50 L10,40 L15,30 Z" 
             fill="url(#mapGradient)" 
             stroke="hsl(180, 100%, 50%)" 
             strokeWidth="1"
@@ -86,9 +91,9 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             opacity="0.6"
           />
           
-          {/* Animated border */}
+          {/* Animated border - Saudi Arabia */}
           <path 
-            d="M20,20 L25,15 L35,18 L45,15 L55,20 L65,25 L70,35 L75,45 L70,55 L65,65 L60,75 L50,80 L40,85 L30,80 L25,70 L20,60 L15,50 L18,40 L20,30 Z" 
+            d="M15,25 L25,20 L35,15 L50,18 L65,20 L75,25 L85,30 L90,40 L85,50 L80,60 L85,70 L80,80 L70,85 L60,80 L50,75 L40,70 L30,65 L20,60 L15,50 L10,40 L15,30 Z" 
             fill="none" 
             stroke="hsl(180, 100%, 70%)" 
             strokeWidth="2"
