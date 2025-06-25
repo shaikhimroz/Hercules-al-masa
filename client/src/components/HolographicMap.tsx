@@ -20,22 +20,20 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
   }, []);
 
   const getFacilityPosition = (facility: Facility) => {
-    // Precise Saudi Arabia coordinate ranges based on actual geography
-    const saudiLatRange = [16.3, 32.1];  // From southern border to northern tip
-    const saudiLngRange = [34.5, 55.7];  // From Red Sea coast to Persian Gulf
+    // Accurate Saudi Arabia geographic bounds
+    const saudiLatRange = [16.0, 32.5];  // South to North
+    const saudiLngRange = [34.0, 56.0];  // West to East (Red Sea to Persian Gulf)
     
-    // Calculate position within the map bounds
-    const latPercent = ((facility.latitude - saudiLatRange[0]) / (saudiLatRange[1] - saudiLatRange[0])) * 100;
-    const lngPercent = ((facility.longitude - saudiLngRange[0]) / (saudiLngRange[1] - saudiLngRange[0])) * 100;
+    // Calculate normalized position (0-1 range)
+    const latNorm = (facility.latitude - saudiLatRange[0]) / (saudiLatRange[1] - saudiLatRange[0]);
+    const lngNorm = (facility.longitude - saudiLngRange[0]) / (saudiLngRange[1] - saudiLngRange[0]);
     
-    // Apply map-specific adjustments for better positioning within the SVG bounds
-    const adjustedLatPercent = Math.max(5, Math.min(95, latPercent));
-    const adjustedLngPercent = Math.max(10, Math.min(90, lngPercent));
+    // Map to SVG coordinate system with proper bounds
+    // For network topology view, we use the full 120x80 SVG space
+    const x = Math.max(10, Math.min(110, lngNorm * 100 + 10)); // 10-110 range in 120 width
+    const y = Math.max(10, Math.min(70, (1 - latNorm) * 60 + 10)); // 10-70 range in 80 height (inverted for SVG)
     
-    return {
-      top: `${100 - adjustedLatPercent}%`,
-      left: `${adjustedLngPercent}%`,
-    };
+    return { x, y };
   };
 
   return (
@@ -82,11 +80,9 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
           {/* Network Topology Background */}
           <rect width="100%" height="100%" fill="url(#networkBg)"/>
           
-          {/* Facility Network Nodes positioned at real coordinates */}
+          {/* Facility Network Nodes positioned at accurate geographic coordinates */}
           {facilities.map((facility, index) => {
-            const position = getFacilityPosition(facility);
-            const x = (parseFloat(position.left) / 100) * 120;
-            const y = (parseFloat(position.top) / 100) * 80;
+            const { x, y } = getFacilityPosition(facility);
             
             return (
               <g key={facility.id}>
@@ -128,45 +124,117 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             );
           })}
           
-          {/* Primary Network Backbone - Riyadh as Central Hub */}
+          {/* Network Connections between actual facilities */}
           <g stroke="hsl(180, 100%, 50%)" strokeWidth="1" opacity="0.7">
-            {/* Central Hub Ring */}
-            <circle cx="60" cy="40" r="25" fill="none" strokeDasharray="3,2">
-              <animate attributeName="stroke-dashoffset" values="0;5" dur="2s" repeatCount="indefinite"/>
-            </circle>
-            
-            {/* Primary Connections from Riyadh */}
-            <line x1="60" y1="40" x2="85" y2="35" markerEnd="url(#arrowhead)">
-              <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3s" repeatCount="indefinite"/>
-            </line>
-            <line x1="60" y1="40" x2="25" y2="55" markerEnd="url(#arrowhead)">
-              <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="2.5s" repeatCount="indefinite"/>
-            </line>
-            <line x1="60" y1="40" x2="95" y2="60" markerEnd="url(#arrowhead)">
-              <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3.5s" repeatCount="indefinite"/>
-            </line>
+            {/* Get Riyadh position as central hub */}
+            {(() => {
+              const riyadh = facilities.find(f => f.location === "Riyadh");
+              const jeddah = facilities.find(f => f.location === "Jeddah");
+              const dammam = facilities.find(f => f.location === "Dammam");
+              const medina = facilities.find(f => f.location === "Medina");
+              
+              if (!riyadh) return null;
+              const riyadhPos = getFacilityPosition(riyadh);
+              
+              return (
+                <>
+                  {/* Central Hub Ring around Riyadh */}
+                  <circle cx={riyadhPos.x} cy={riyadhPos.y} r="15" fill="none" strokeDasharray="3,2">
+                    <animate attributeName="stroke-dashoffset" values="0;5" dur="2s" repeatCount="indefinite"/>
+                  </circle>
+                  
+                  {/* Primary Connections from Riyadh to major cities */}
+                  {jeddah && (
+                    <line 
+                      x1={riyadhPos.x} y1={riyadhPos.y} 
+                      x2={getFacilityPosition(jeddah).x} y2={getFacilityPosition(jeddah).y} 
+                      markerEnd="url(#arrowhead)"
+                    >
+                      <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3s" repeatCount="indefinite"/>
+                    </line>
+                  )}
+                  {dammam && (
+                    <line 
+                      x1={riyadhPos.x} y1={riyadhPos.y} 
+                      x2={getFacilityPosition(dammam).x} y2={getFacilityPosition(dammam).y} 
+                      markerEnd="url(#arrowhead)"
+                    >
+                      <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="2.5s" repeatCount="indefinite"/>
+                    </line>
+                  )}
+                  {medina && (
+                    <line 
+                      x1={riyadhPos.x} y1={riyadhPos.y} 
+                      x2={getFacilityPosition(medina).x} y2={getFacilityPosition(medina).y} 
+                      markerEnd="url(#arrowhead)"
+                    >
+                      <animate attributeName="stroke-dasharray" values="0,50;25,25;50,0" dur="3.5s" repeatCount="indefinite"/>
+                    </line>
+                  )}
+                </>
+              );
+            })()}
           </g>
           
-          {/* Secondary Network Mesh */}
+          {/* Secondary Network Mesh between coastal cities */}
           <g stroke="hsl(195, 100%, 40%)" strokeWidth="0.8" opacity="0.5">
-            {/* Regional Interconnections */}
-            <line x1="25" y1="55" x2="85" y2="35">
-              <animate attributeName="stroke-dasharray" values="0,40;20,20;40,0" dur="4s" repeatCount="indefinite"/>
-            </line>
-            <line x1="85" y1="35" x2="95" y2="60">
-              <animate attributeName="stroke-dasharray" values="0,40;20,20;40,0" dur="3s" repeatCount="indefinite"/>
-            </line>
+            {(() => {
+              const jeddah = facilities.find(f => f.location === "Jeddah");
+              const dammam = facilities.find(f => f.location === "Dammam");
+              const khobar = facilities.find(f => f.location === "Al-Khobar");
+              
+              return (
+                <>
+                  {jeddah && dammam && (
+                    <line 
+                      x1={getFacilityPosition(jeddah).x} y1={getFacilityPosition(jeddah).y}
+                      x2={getFacilityPosition(dammam).x} y2={getFacilityPosition(dammam).y}
+                    >
+                      <animate attributeName="stroke-dasharray" values="0,40;20,20;40,0" dur="4s" repeatCount="indefinite"/>
+                    </line>
+                  )}
+                  {dammam && khobar && (
+                    <line 
+                      x1={getFacilityPosition(dammam).x} y1={getFacilityPosition(dammam).y}
+                      x2={getFacilityPosition(khobar).x} y2={getFacilityPosition(khobar).y}
+                    >
+                      <animate attributeName="stroke-dasharray" values="0,40;20,20;40,0" dur="3s" repeatCount="indefinite"/>
+                    </line>
+                  )}
+                </>
+              );
+            })()}
           </g>
           
-          {/* Data Flow Streams */}
+          {/* Data Flow Streams between actual facilities */}
           <g fill="hsl(195, 100%, 80%)" opacity="0.9">
-            {[1,2,3,4,5].map((i) => (
-              <circle key={i} r="1">
-                <animateMotion dur={`${2 + i * 0.5}s`} repeatCount="indefinite">
-                  <path d={`M60,40 Q${40 + i * 10},${20 + i * 5} ${20 + i * 15},${50 + i * 2}`}/>
-                </animateMotion>
-              </circle>
-            ))}
+            {(() => {
+              const riyadh = facilities.find(f => f.location === "Riyadh");
+              const jeddah = facilities.find(f => f.location === "Jeddah");
+              const dammam = facilities.find(f => f.location === "Dammam");
+              
+              if (!riyadh) return null;
+              const riyadhPos = getFacilityPosition(riyadh);
+              
+              return (
+                <>
+                  {jeddah && (
+                    <circle r="1.5">
+                      <animateMotion dur="3s" repeatCount="indefinite">
+                        <path d={`M${riyadhPos.x},${riyadhPos.y} L${getFacilityPosition(jeddah).x},${getFacilityPosition(jeddah).y}`}/>
+                      </animateMotion>
+                    </circle>
+                  )}
+                  {dammam && (
+                    <circle r="1.5">
+                      <animateMotion dur="4s" repeatCount="indefinite">
+                        <path d={`M${riyadhPos.x},${riyadhPos.y} L${getFacilityPosition(dammam).x},${getFacilityPosition(dammam).y}`}/>
+                      </animateMotion>
+                    </circle>
+                  )}
+                </>
+              );
+            })()}
           </g>
           
           {/* Network Performance Indicators */}
@@ -194,22 +262,23 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
         </svg>
       </div>
       
-      {/* Facility Markers with 3D enhancement */}
+      {/* Interactive overlay for facility clicks */}
       <div className="absolute inset-4 w-full h-5/6">
-        {facilities.map((facility, index) => {
-          const position = getFacilityPosition(facility);
-          const statusColor = getStatusColor(facility.status);
+        {facilities.map((facility) => {
+          const { x, y } = getFacilityPosition(facility);
           const isHovered = hoveredFacility?.id === facility.id;
           
           return (
             <div
               key={facility.id}
-              className="facility-marker absolute group cursor-pointer"
+              className="facility-click-area absolute cursor-pointer"
               style={{
-                ...position,
-                transform: `${isHovered ? 'scale(1.8)' : 'scale(1)'} perspective(100px) rotateY(${animationFrame}deg)`,
-                zIndex: isHovered ? 20 : 5,
-                transition: 'all 0.3s ease',
+                left: `${(x / 120) * 100}%`,
+                top: `${(y / 80) * 100}%`,
+                width: '20px',
+                height: '20px',
+                transform: 'translate(-50%, -50%)',
+                zIndex: 10,
               }}
               onClick={() => onFacilityClick?.(facility)}
               onMouseEnter={() => setHoveredFacility(facility)}
