@@ -1,5 +1,6 @@
 import { Facility } from "@shared/schema";
-import { getStatusColor, calculateCircularProgress } from "@/lib/mockData";
+import { getStatusColor } from "@/lib/mockData";
+import { calculateCircularProgress } from "@/lib/chartUtils";
 
 interface FacilityCardProps {
   facility: Facility;

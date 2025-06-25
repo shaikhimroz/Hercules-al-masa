@@ -115,13 +115,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const overview = {
         totalFacilities: facilities.length,
-        operationalCount: facilities.filter(f => f.status === 'operational').length,
-        warningCount: facilities.filter(f => f.status === 'warning').length,
-        offlineCount: facilities.filter(f => f.status === 'offline').length,
-        totalProduction: facilities.reduce((sum, f) => sum + f.dailyProduction, 0),
-        averageEfficiency: facilities.reduce((sum, f) => sum + f.efficiency, 0) / facilities.length,
-        activeAlerts: alerts.filter(a => a.isActive).length,
-        criticalAlerts: alerts.filter(a => a.isActive && a.severity === 'critical').length,
+        operationalCount: facilities.filter((f: any) => f.status === 'operational').length,
+        warningCount: facilities.filter((f: any) => f.status === 'warning').length,
+        offlineCount: facilities.filter((f: any) => f.status === 'offline').length,
+        totalProduction: facilities.reduce((sum: number, f: any) => sum + f.dailyProduction, 0),
+        averageEfficiency: facilities.reduce((sum: number, f: any) => sum + f.efficiency, 0) / facilities.length,
+        activeAlerts: alerts.filter((a: any) => a.isActive).length,
+        criticalAlerts: alerts.filter((a: any) => a.isActive && a.severity === 'critical').length,
       };
       
       res.json(overview);
