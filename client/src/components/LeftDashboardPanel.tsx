@@ -1,4 +1,4 @@
-import { TrendingUp, Zap, Droplets, AlertTriangle, Activity, Shield } from "lucide-react";
+import { TrendingUp, Zap, Droplets, Activity, Shield } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 // Mini chart component for sparklines
@@ -212,30 +212,6 @@ export function LeftDashboardPanel() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Critical Alerts Console */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50">
-        <div className="flex items-center gap-2 mb-3">
-          <AlertTriangle className="w-5 h-5 text-amber-400" />
-          <h3 className="text-amber-400 font-semibold">Alert Console</h3>
-        </div>
-        
-        <div className="space-y-2">
-          {[
-            { facility: "Jeddah", message: "High pressure detected", severity: "warning", time: "2m ago" },
-            { facility: "Al-Khobar", message: "Maintenance required", severity: "info", time: "5m ago" },
-            { facility: "Riyadh", message: "Optimal performance", severity: "success", time: "1m ago" }
-          ].map((alert, index) => (
-            <div key={index} className="bg-slate-800/50 rounded-lg p-2 border-l-2 border-amber-400/50">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-200 text-xs font-medium">{alert.facility}</span>
-                <span className="text-slate-400 text-xs">{alert.time}</span>
-              </div>
-              <p className="text-slate-300 text-xs mt-1">{alert.message}</p>
-            </div>
-          ))}
         </div>
       </div>
 
