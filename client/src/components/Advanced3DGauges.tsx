@@ -105,18 +105,35 @@ function Advanced3DGauge({ value, max, label, unit, color, size = 'md' }: Advanc
           className="animate-cyber-breathe"
         />
         
-        {/* Center text overlay */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center z-20">
+        {/* Center text overlay - positioned above canvas */}
+        <div 
+          className="absolute flex flex-col items-center justify-center pointer-events-none"
+          style={{
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 30
+          }}
+        >
           <div 
-            className="text-lg font-bold text-glow text-center font-mono drop-shadow-lg"
+            className="text-xl font-bold text-center font-mono"
             style={{ 
-              color, 
-              textShadow: `0 0 10px ${color}, 0 0 20px ${color}40, 0 2px 4px rgba(0,0,0,0.8)` 
+              color: '#ffffff',
+              textShadow: `0 0 15px ${color}, 0 0 30px ${color}, 0 0 5px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,0.8)`,
+              filter: `drop-shadow(0 0 8px ${color})`,
+              WebkitTextStroke: `1px ${color}40`
             }}
           >
             {typeof value === 'number' ? value.toLocaleString() : value}
           </div>
-          <div className="text-xs font-mono text-gray-300 drop-shadow-md" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.8)' }}>
+          <div 
+            className="text-xs font-mono text-center mt-1"
+            style={{ 
+              color: '#cccccc',
+              textShadow: '0 0 8px rgba(255,255,255,0.8), 0 2px 4px rgba(0,0,0,1)',
+              filter: 'drop-shadow(0 0 4px rgba(255,255,255,0.5))'
+            }}
+          >
             {unit}
           </div>
         </div>
