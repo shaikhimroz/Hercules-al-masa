@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { FacilityCard } from "@/components/FacilityCard";
 import { HolographicMap } from "@/components/HolographicMap";
 import { Advanced3DGauges } from "@/components/Advanced3DGauges";
@@ -9,11 +10,11 @@ import { Facility } from "@shared/schema";
 
 export default function Dashboard() {
   const [selectedFacility, setSelectedFacility] = useState<Facility | null>(null);
+  const [, setLocation] = useLocation();
 
   const handleFacilityClick = (facility: Facility) => {
     setSelectedFacility(facility);
-    // TODO: Navigate to facility detail page
-    console.log('Selected facility:', facility);
+    setLocation(`/facility/${facility.id}/overview`);
   };
 
   return (
