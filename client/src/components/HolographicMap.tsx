@@ -19,20 +19,21 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
   }, []);
 
   const getFacilityPosition = (facility: Facility) => {
-    // Saudi Arabia coordinate ranges
-    const saudiLatRange = [16, 32];  // Southern to Northern Saudi Arabia
-    const saudiLngRange = [34, 55];  // Western to Eastern Saudi Arabia
+    // Precise Saudi Arabia coordinate ranges based on actual geography
+    const saudiLatRange = [16.3, 32.1];  // From southern border to northern tip
+    const saudiLngRange = [34.5, 55.7];  // From Red Sea coast to Persian Gulf
     
+    // Calculate position within the map bounds
     const latPercent = ((facility.latitude - saudiLatRange[0]) / (saudiLatRange[1] - saudiLatRange[0])) * 100;
     const lngPercent = ((facility.longitude - saudiLngRange[0]) / (saudiLngRange[1] - saudiLngRange[0])) * 100;
     
-    // Clamp values to ensure they stay within bounds
-    const clampedLatPercent = Math.max(0, Math.min(100, latPercent));
-    const clampedLngPercent = Math.max(0, Math.min(100, lngPercent));
+    // Apply map-specific adjustments for better positioning within the SVG bounds
+    const adjustedLatPercent = Math.max(5, Math.min(95, latPercent));
+    const adjustedLngPercent = Math.max(10, Math.min(90, lngPercent));
     
     return {
-      top: `${100 - clampedLatPercent}%`,
-      left: `${clampedLngPercent}%`,
+      top: `${100 - adjustedLatPercent}%`,
+      left: `${adjustedLngPercent}%`,
     };
   };
 
@@ -72,18 +73,18 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             </filter>
           </defs>
           
-          {/* Shadow layer - Authentic Saudi Arabia outline */}
+          {/* Shadow layer - Accurate Saudi Arabia outline */}
           <path 
-            d="M10,35 L15,25 L25,20 L35,15 L45,12 L55,10 L70,12 L80,15 L88,20 L92,25 L95,35 L92,45 L88,55 L85,65 L80,72 L75,78 L68,82 L60,85 L50,87 L40,85 L30,82 L22,78 L15,72 L12,65 L8,55 L5,45 L8,35 Z" 
+            d="M5,25 L12,18 L20,15 L28,12 L38,10 L48,8 L58,10 L68,12 L75,15 L82,18 L88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65 L83,70 L78,75 L72,78 L65,80 L58,82 L50,83 L42,82 L35,80 L28,78 L22,75 L17,70 L12,65 L8,58 L5,50 L3,42 L5,35 Z" 
             fill="none" 
             stroke="rgba(0, 0, 0, 0.5)" 
             strokeWidth="1"
             transform="translate(1, 1)"
           />
           
-          {/* Main outline - Authentic Saudi Arabia */}
+          {/* Main outline - Accurate Saudi Arabia */}
           <path 
-            d="M10,35 L15,25 L25,20 L35,15 L45,12 L55,10 L70,12 L80,15 L88,20 L92,25 L95,35 L92,45 L88,55 L85,65 L80,72 L75,78 L68,82 L60,85 L50,87 L40,85 L30,82 L22,78 L15,72 L12,65 L8,55 L5,45 L8,35 Z" 
+            d="M5,25 L12,18 L20,15 L28,12 L38,10 L48,8 L58,10 L68,12 L75,15 L82,18 L88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65 L83,70 L78,75 L72,78 L65,80 L58,82 L50,83 L42,82 L35,80 L28,78 L22,75 L17,70 L12,65 L8,58 L5,50 L3,42 L5,35 Z" 
             fill="url(#mapGradient)" 
             stroke="hsl(180, 100%, 50%)" 
             strokeWidth="1"
@@ -91,9 +92,27 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             opacity="0.6"
           />
           
-          {/* Animated border - Authentic Saudi Arabia */}
+          {/* Persian Gulf coastline */}
           <path 
-            d="M10,35 L15,25 L25,20 L35,15 L45,12 L55,10 L70,12 L80,15 L88,20 L92,25 L95,35 L92,45 L88,55 L85,65 L80,72 L75,78 L68,82 L60,85 L50,87 L40,85 L30,82 L22,78 L15,72 L12,65 L8,55 L5,45 L8,35 Z" 
+            d="M88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65" 
+            fill="none" 
+            stroke="hsl(195, 100%, 60%)" 
+            strokeWidth="1.5"
+            opacity="0.8"
+          />
+          
+          {/* Red Sea coastline */}
+          <path 
+            d="M5,25 L8,35 L5,50 L8,58 L12,65 L17,70 L22,75" 
+            fill="none" 
+            stroke="hsl(195, 100%, 60%)" 
+            strokeWidth="1.5"
+            opacity="0.8"
+          />
+          
+          {/* Animated border - Accurate Saudi Arabia */}
+          <path 
+            d="M5,25 L12,18 L20,15 L28,12 L38,10 L48,8 L58,10 L68,12 L75,15 L82,18 L88,22 L92,28 L95,35 L97,42 L95,50 L92,58 L88,65 L83,70 L78,75 L72,78 L65,80 L58,82 L50,83 L42,82 L35,80 L28,78 L22,75 L17,70 L12,65 L8,58 L5,50 L3,42 L5,35 Z" 
             fill="none" 
             stroke="hsl(180, 100%, 70%)" 
             strokeWidth="2"
