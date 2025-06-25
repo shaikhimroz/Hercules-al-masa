@@ -159,37 +159,7 @@ export default function Dashboard() {
 
           {/* Right Column - System Status & Gauges */}
           <div className="w-72 flex flex-col gap-2">
-            {/* System Status Panel - Compact */}
-            <div className="cyberpunk-card rounded-lg p-3" style={{ height: '160px' }}>
-              <div className="text-sm text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
-                SYSTEM STATUS
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300 font-mono">Network Sync</span>
-                  <div className="flex items-center">
-                    <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full mr-2 animate-pulse" />
-                    <span className="text-xs text-[hsl(158,100%,50%)] font-mono">ONLINE</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300 font-mono">Data Integrity</span>
-                  <span className="text-xs text-[hsl(158,100%,50%)] font-mono">99.7%</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300 font-mono">Security Status</span>
-                  <span className="text-xs text-[hsl(158,100%,50%)] font-mono">SECURE</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300 font-mono">Backup Systems</span>
-                  <span className="text-xs text-[hsl(45,100%,50%)] font-mono">STANDBY</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-300 font-mono">Maintenance Mode</span>
-                  <span className="text-xs text-gray-400 font-mono">INACTIVE</span>
-                </div>
-              </div>
-            </div>
+
 
             {/* 3D Gauges - Compact */}
             <div className="flex-1">
@@ -197,29 +167,36 @@ export default function Dashboard() {
             </div>
             
             {/* Enhanced Network Status Panel */}
-            <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden" style={{ height: '120px' }}>
+            <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden" style={{ height: '160px' }}>
               <div className="absolute inset-0 bg-gradient-to-br from-[hsl(180,100%,10%)] to-transparent opacity-50"></div>
               <div className="absolute top-0 right-0 w-16 h-16 border border-[hsl(180,100%,50%)] rounded-full opacity-20 animate-rotate-3d"></div>
               <div className="relative z-10">
-                <div className="text-xs text-[hsl(180,100%,50%)] mb-2 text-glow font-mono tracking-wider">
+                <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono tracking-wider">
                   NETWORK STATUS
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="flex flex-col items-center">
-                    <div className="w-3 h-3 bg-[hsl(158,100%,50%)] rounded-full animate-glow-pulse mb-1" />
-                    <span className="text-xs text-[hsl(158,100%,50%)] font-mono font-bold">ONLINE</span>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-300 font-mono">Network Sync</span>
+                    <div className="flex items-center">
+                      <div className="w-3 h-3 bg-[hsl(158,100%,50%)] rounded-full mr-2 animate-glow-pulse" />
+                      <span className="text-xs text-[hsl(158,100%,50%)] font-mono font-bold">ONLINE</span>
+                    </div>
                   </div>
-                  <div className="flex flex-col items-center">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-300 font-mono">Data Integrity</span>
                     <span className="text-sm text-[hsl(158,100%,50%)] font-mono font-bold text-glow">99.7%</span>
-                    <span className="text-xs text-gray-400 font-mono">Integrity</span>
                   </div>
-                  <div className="flex flex-col items-center">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-300 font-mono">Security Status</span>
                     <span className="text-xs text-[hsl(158,100%,50%)] font-mono font-bold">SECURE</span>
-                    <span className="text-xs text-gray-400 font-mono">Security</span>
                   </div>
-                  <div className="flex flex-col items-center">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-300 font-mono">Backup Systems</span>
                     <span className="text-xs text-[hsl(45,100%,50%)] font-mono font-bold">STANDBY</span>
-                    <span className="text-xs text-gray-400 font-mono">Backup</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-gray-300 font-mono">Maintenance Mode</span>
+                    <span className="text-xs text-gray-400 font-mono">INACTIVE</span>
                   </div>
                 </div>
               </div>
