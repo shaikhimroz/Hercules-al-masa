@@ -40,7 +40,7 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
     <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden h-full">
       {/* Header */}
       <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
-        GLOBAL NETWORK VISUALIZATION
+        SAUDI ARABIA NETWORK MAP
       </div>
       
       {/* Holographic background grid */}
@@ -72,18 +72,18 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             </filter>
           </defs>
           
-          {/* Shadow layer - Saudi Arabia outline */}
+          {/* Shadow layer - Authentic Saudi Arabia outline */}
           <path 
-            d="M15,25 L25,20 L35,15 L50,18 L65,20 L75,25 L85,30 L90,40 L85,50 L80,60 L85,70 L80,80 L70,85 L60,80 L50,75 L40,70 L30,65 L20,60 L15,50 L10,40 L15,30 Z" 
+            d="M10,35 L15,25 L25,20 L35,15 L45,12 L55,10 L70,12 L80,15 L88,20 L92,25 L95,35 L92,45 L88,55 L85,65 L80,72 L75,78 L68,82 L60,85 L50,87 L40,85 L30,82 L22,78 L15,72 L12,65 L8,55 L5,45 L8,35 Z" 
             fill="none" 
             stroke="rgba(0, 0, 0, 0.5)" 
             strokeWidth="1"
             transform="translate(1, 1)"
           />
           
-          {/* Main outline - Saudi Arabia */}
+          {/* Main outline - Authentic Saudi Arabia */}
           <path 
-            d="M15,25 L25,20 L35,15 L50,18 L65,20 L75,25 L85,30 L90,40 L85,50 L80,60 L85,70 L80,80 L70,85 L60,80 L50,75 L40,70 L30,65 L20,60 L15,50 L10,40 L15,30 Z" 
+            d="M10,35 L15,25 L25,20 L35,15 L45,12 L55,10 L70,12 L80,15 L88,20 L92,25 L95,35 L92,45 L88,55 L85,65 L80,72 L75,78 L68,82 L60,85 L50,87 L40,85 L30,82 L22,78 L15,72 L12,65 L8,55 L5,45 L8,35 Z" 
             fill="url(#mapGradient)" 
             stroke="hsl(180, 100%, 50%)" 
             strokeWidth="1"
@@ -91,9 +91,9 @@ export function HolographicMap({ facilities, onFacilityClick }: HolographicMapPr
             opacity="0.6"
           />
           
-          {/* Animated border - Saudi Arabia */}
+          {/* Animated border - Authentic Saudi Arabia */}
           <path 
-            d="M15,25 L25,20 L35,15 L50,18 L65,20 L75,25 L85,30 L90,40 L85,50 L80,60 L85,70 L80,80 L70,85 L60,80 L50,75 L40,70 L30,65 L20,60 L15,50 L10,40 L15,30 Z" 
+            d="M10,35 L15,25 L25,20 L35,15 L45,12 L55,10 L70,12 L80,15 L88,20 L92,25 L95,35 L92,45 L88,55 L85,65 L80,72 L75,78 L68,82 L60,85 L50,87 L40,85 L30,82 L22,78 L15,72 L12,65 L8,55 L5,45 L8,35 Z" 
             fill="none" 
             stroke="hsl(180, 100%, 70%)" 
             strokeWidth="2"
