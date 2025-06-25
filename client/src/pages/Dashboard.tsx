@@ -141,16 +141,85 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Center Column - Map */}
-          <div className="flex-1 flex flex-col">
-            <div className="flex-1">
+          {/* Center Column - Compact Map & Enhanced KPIs */}
+          <div className="flex-1 flex flex-col gap-2">
+            {/* Smaller Global Network Visualization */}
+            <div className="h-64">
               <HolographicMap 
                 facilities={mockFacilities}
                 onFacilityClick={handleFacilityClick}
               />
             </div>
-            {/* Bottom Data Streams - Integrated */}
-            <div className="h-28 mt-2">
+            
+            {/* Enhanced 3D KPI Cards */}
+            <div className="flex-1 grid grid-cols-2 gap-2">
+              {/* Flow Rate 3D KPI */}
+              <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden group hover:scale-105 transition-all duration-500">
+                <div className="absolute inset-0 bg-gradient-to-br from-[hsl(180,100%,20%)] to-transparent opacity-30"></div>
+                <div className="absolute top-2 right-2 w-12 h-12 border-2 border-[hsl(180,100%,50%)] rounded-full flex items-center justify-center text-xs font-mono animate-rotate-3d">
+                  <div className="w-2 h-2 bg-[hsl(180,100%,50%)] rounded-full animate-glow-pulse"></div>
+                </div>
+                <div className="relative z-10">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-2 tracking-wider">FLOW RATE</div>
+                  <div className="text-3xl text-[hsl(180,100%,50%)] font-mono text-glow font-bold mb-1">24.8K</div>
+                  <div className="text-sm text-gray-400 font-mono">L/min</div>
+                  <div className="mt-2 w-full h-1 bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[hsl(180,100%,50%)] to-[hsl(180,100%,70%)] rounded-full animate-data-flow" style={{width: '87%'}}></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Pressure 3D KPI */}
+              <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden group hover:scale-105 transition-all duration-500">
+                <div className="absolute inset-0 bg-gradient-to-br from-[hsl(45,100%,20%)] to-transparent opacity-30"></div>
+                <div className="absolute top-2 right-2 w-12 h-12 border-2 border-[hsl(45,100%,50%)] rounded-full flex items-center justify-center text-xs font-mono animate-rotate-3d">
+                  <div className="w-2 h-2 bg-[hsl(45,100%,50%)] rounded-full animate-glow-pulse"></div>
+                </div>
+                <div className="relative z-10">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-2 tracking-wider">PRESSURE</div>
+                  <div className="text-3xl text-[hsl(45,100%,50%)] font-mono text-glow font-bold mb-1">4.2</div>
+                  <div className="text-sm text-gray-400 font-mono">Bar</div>
+                  <div className="mt-2 w-full h-1 bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[hsl(45,100%,50%)] to-[hsl(45,100%,70%)] rounded-full animate-data-flow" style={{width: '72%'}}></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Temperature 3D KPI */}
+              <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden group hover:scale-105 transition-all duration-500">
+                <div className="absolute inset-0 bg-gradient-to-br from-[hsl(158,100%,20%)] to-transparent opacity-30"></div>
+                <div className="absolute top-2 right-2 w-12 h-12 border-2 border-[hsl(158,100%,50%)] rounded-full flex items-center justify-center text-xs font-mono animate-rotate-3d">
+                  <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full animate-glow-pulse"></div>
+                </div>
+                <div className="relative z-10">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-2 tracking-wider">TEMPERATURE</div>
+                  <div className="text-3xl text-[hsl(158,100%,50%)] font-mono text-glow font-bold mb-1">22.5°C</div>
+                  <div className="text-sm text-gray-400 font-mono">Optimal</div>
+                  <div className="mt-2 w-full h-1 bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[hsl(158,100%,50%)] to-[hsl(158,100%,70%)] rounded-full animate-data-flow" style={{width: '94%'}}></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Turbidity 3D KPI */}
+              <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden group hover:scale-105 transition-all duration-500">
+                <div className="absolute inset-0 bg-gradient-to-br from-[hsl(280,100%,20%)] to-transparent opacity-30"></div>
+                <div className="absolute top-2 right-2 w-12 h-12 border-2 border-[hsl(280,100%,50%)] rounded-full flex items-center justify-center text-xs font-mono animate-rotate-3d">
+                  <div className="w-2 h-2 bg-[hsl(280,100%,50%)] rounded-full animate-glow-pulse"></div>
+                </div>
+                <div className="relative z-10">
+                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-2 tracking-wider">TURBIDITY</div>
+                  <div className="text-3xl text-[hsl(280,100%,50%)] font-mono text-glow font-bold mb-1">0.3</div>
+                  <div className="text-sm text-gray-400 font-mono">NTU</div>
+                  <div className="mt-2 w-full h-1 bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-[hsl(280,100%,50%)] to-[hsl(280,100%,70%)] rounded-full animate-data-flow" style={{width: '15%'}}></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Bottom Data Streams - Compact */}
+            <div className="h-20">
               <FuturisticDataStreams />
             </div>
           </div>
@@ -194,31 +263,31 @@ export default function Dashboard() {
               <Advanced3DGauges />
             </div>
             
-            {/* Real-time Metrics - Compact */}
-            <div className="cyberpunk-card rounded-lg p-3" style={{ height: '120px' }}>
-              <div className="text-sm text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
-                REAL-TIME METRICS
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">FLOW RATE</div>
-                  <div className="text-sm text-[hsl(158,100%,50%)] text-glow font-bold">24.8K</div>
-                  <div className="text-xs text-gray-400 font-mono">L/min</div>
+            {/* Enhanced Network Status Panel */}
+            <div className="cyberpunk-card rounded-lg p-4 relative overflow-hidden" style={{ height: '120px' }}>
+              <div className="absolute inset-0 bg-gradient-to-br from-[hsl(180,100%,10%)] to-transparent opacity-50"></div>
+              <div className="absolute top-0 right-0 w-16 h-16 border border-[hsl(180,100%,50%)] rounded-full opacity-20 animate-rotate-3d"></div>
+              <div className="relative z-10">
+                <div className="text-xs text-[hsl(180,100%,50%)] mb-2 text-glow font-mono tracking-wider">
+                  NETWORK STATUS
                 </div>
-                <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">PRESSURE</div>
-                  <div className="text-sm text-[hsl(45,100%,50%)] text-glow font-bold">4.2</div>
-                  <div className="text-xs text-gray-400 font-mono">Bar</div>
-                </div>
-                <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">TEMP</div>
-                  <div className="text-sm text-[hsl(158,100%,50%)] text-glow font-bold">22.5°C</div>
-                  <div className="text-xs text-gray-400 font-mono">Optimal</div>
-                </div>
-                <div className="cyberpunk-card rounded p-2 text-center">
-                  <div className="text-xs text-[hsl(180,100%,50%)] font-mono">TURBIDITY</div>
-                  <div className="text-sm text-white text-glow font-bold">0.3</div>
-                  <div className="text-xs text-gray-400 font-mono">NTU</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-col items-center">
+                    <div className="w-3 h-3 bg-[hsl(158,100%,50%)] rounded-full animate-glow-pulse mb-1" />
+                    <span className="text-xs text-[hsl(158,100%,50%)] font-mono font-bold">ONLINE</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-sm text-[hsl(158,100%,50%)] font-mono font-bold text-glow">99.7%</span>
+                    <span className="text-xs text-gray-400 font-mono">Integrity</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-xs text-[hsl(158,100%,50%)] font-mono font-bold">SECURE</span>
+                    <span className="text-xs text-gray-400 font-mono">Security</span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-xs text-[hsl(45,100%,50%)] font-mono font-bold">STANDBY</span>
+                    <span className="text-xs text-gray-400 font-mono">Backup</span>
+                  </div>
                 </div>
               </div>
             </div>
