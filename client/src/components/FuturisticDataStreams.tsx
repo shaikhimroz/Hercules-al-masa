@@ -181,13 +181,24 @@ export function FuturisticDataStreams() {
   ];
 
   return (
-    <div className="cyberpunk-card rounded-lg p-4">
-      <div className="text-sm text-[hsl(180,100%,50%)] mb-3 text-glow font-mono">
+    <div className="cyberpunk-card rounded-lg p-3 h-full">
+      <div className="text-sm text-[hsl(180,100%,50%)] mb-2 text-glow font-mono">
         REAL-TIME DATA STREAMS
       </div>
-      <div className="grid grid-cols-3 grid-rows-2 gap-3">
+      <div className="grid grid-cols-6 gap-2 h-full">
         {dataStreams.map((stream, index) => (
-          <DataStreamCard key={index} {...stream} />
+          <div key={index} className="cyberpunk-card rounded p-2 text-center flex flex-col justify-center">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono mb-1">{stream.title}</div>
+            <div className={`text-lg font-mono text-glow`} style={{ color: stream.color }}>
+              {stream.value}
+            </div>
+            <div className="text-xs text-gray-400 font-mono">{stream.unit}</div>
+            <div className="flex items-center justify-center mt-1">
+              {stream.trend === 'up' && <span className="text-[hsl(158,100%,50%)] text-xs">↗</span>}
+              {stream.trend === 'down' && <span className="text-[hsl(0,100%,50%)] text-xs">↘</span>}
+              {stream.trend === 'stable' && <span className="text-[hsl(45,100%,50%)] text-xs">→</span>}
+            </div>
+          </div>
         ))}
       </div>
     </div>
