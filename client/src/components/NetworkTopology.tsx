@@ -10,18 +10,18 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
   // Simple, clean coordinate mapping for Saudi Arabia
   const getFacilityPosition = (facility: Facility) => {
     const positions: Record<string, { x: number; y: number }> = {
-      "Riyadh": { x: 50, y: 40 }, // Center hub
-      "Jeddah": { x: 20, y: 50 }, // West coast
-      "Mecca": { x: 22, y: 58 }, // Southwest of Jeddah
-      "Medina": { x: 24, y: 35 }, // Northwest of Riyadh
-      "Dammam": { x: 85, y: 45 }, // East coast
-      "Al-Khobar": { x: 88, y: 52 }, // Southeast coast
-      "Jubail": { x: 82, y: 38 }, // Northeast coast
-      "Tabuk": { x: 15, y: 20 }, // Northwest
-      "Ha'il": { x: 35, y: 25 }, // North-central
-      "Abha": { x: 35, y: 75 }, // South
+      "Riyadh": { x: 50, y: 50 }, // Center hub - moved down
+      "Jeddah": { x: 20, y: 60 }, // West coast
+      "Mecca": { x: 22, y: 68 }, // Southwest of Jeddah
+      "Medina": { x: 24, y: 45 }, // Northwest of Riyadh
+      "Dammam": { x: 85, y: 55 }, // East coast
+      "Al-Khobar": { x: 88, y: 62 }, // Southeast coast
+      "Jubail": { x: 82, y: 48 }, // Northeast coast
+      "Tabuk": { x: 15, y: 30 }, // Northwest
+      "Ha'il": { x: 35, y: 35 }, // North-central
+      "Abha": { x: 35, y: 85 }, // South
     };
-    return positions[facility.location] || { x: 50, y: 50 };
+    return positions[facility.location] || { x: 50, y: 60 };
   };
 
   const getStatusColor = (status: string) => {
@@ -34,7 +34,7 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
   };
 
   const riyadh = facilities.find(f => f.location === "Riyadh");
-  const riyadhPos = riyadh ? getFacilityPosition(riyadh) : { x: 50, y: 40 };
+  const riyadhPos = riyadh ? getFacilityPosition(riyadh) : { x: 50, y: 50 };
 
   return (
     <div className="relative w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl overflow-hidden">
