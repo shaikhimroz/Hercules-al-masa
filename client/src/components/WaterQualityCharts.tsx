@@ -132,122 +132,177 @@ export function WaterQualityCharts() {
 
   return (
     <>
-      {/* Water Quality Monitoring - Top Left */}
-      <div className="absolute top-16 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-blue-500/30 w-80">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-          <h3 className="text-blue-400 text-sm font-semibold">Water Quality Trends</h3>
-        </div>
-        
-        <div className="space-y-3">
-          <div className="bg-slate-800/50 rounded-lg p-2">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-slate-300 text-xs">pH Level</span>
-              <span className="text-blue-400 text-xs font-mono">7.3</span>
-            </div>
-            <WaterQualityTrend data={phData} color="#3b82f6" width={260} height={35} />
-          </div>
-          
-          <div className="bg-slate-800/50 rounded-lg p-2">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-slate-300 text-xs">Turbidity</span>
-              <span className="text-emerald-400 text-xs font-mono">0.9 NTU</span>
-            </div>
-            <WaterQualityTrend data={turbidityData} color="#10b981" width={260} height={35} />
-          </div>
-        </div>
-      </div>
-
-      {/* Treatment Efficiency - Top Right */}
-      <div className="absolute top-16 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-emerald-500/30 w-72">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
-          <h3 className="text-emerald-400 text-sm font-semibold">Treatment Efficiency</h3>
-        </div>
-        
-        <div className="grid grid-cols-2 gap-3">
-          <div className="text-center">
-            <QualityRadial value={96.8} max={100} color="#10b981" size={48} />
-            <div className="text-xs text-slate-300 mt-1">Filtration</div>
-          </div>
-          <div className="text-center">
-            <QualityRadial value={94.2} max={100} color="#06b6d4" size={48} />
-            <div className="text-xs text-slate-300 mt-1">Purification</div>
-          </div>
-          <div className="text-center">
-            <QualityRadial value={98.5} max={100} color="#8b5cf6" size={48} />
-            <div className="text-xs text-slate-300 mt-1">Disinfection</div>
-          </div>
-          <div className="text-center">
-            <QualityRadial value={97.1} max={100} color="#f59e0b" size={48} />
-            <div className="text-xs text-slate-300 mt-1">Conditioning</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Chemical Dosing - Bottom Left */}
-      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-purple-500/30 w-80">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
-          <h3 className="text-purple-400 text-sm font-semibold">Chemical Dosing</h3>
-        </div>
-        
-        <div className="space-y-2">
-          {[
-            { name: "Chlorine", level: 85, color: "#06b6d4", unit: "ppm" },
-            { name: "Coagulant", level: 72, color: "#8b5cf6", unit: "mg/L" },
-            { name: "pH Adjuster", level: 91, color: "#f59e0b", unit: "mg/L" }
-          ].map((chemical, index) => (
-            <div key={index} className="bg-slate-800/50 rounded-lg p-2">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-slate-300 text-xs">{chemical.name}</span>
-                <span className="text-xs font-mono" style={{ color: chemical.color }}>
-                  {chemical.level}% {chemical.unit}
-                </span>
+      {/* Water Quality Monitoring - Redesigned */}
+      <div className="absolute top-24 left-4 z-20 w-80">
+        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-5 border border-blue-500/25 shadow-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                <div className="w-3 h-3 bg-blue-400 rounded-full animate-pulse"></div>
               </div>
-              <div className="w-full bg-slate-700 rounded-full h-1.5">
-                <div 
-                  className="h-1.5 rounded-full transition-all duration-1000"
-                  style={{ 
-                    width: `${chemical.level}%`,
-                    backgroundColor: chemical.color,
-                    boxShadow: `0 0 6px ${chemical.color}40`
-                  }}
-                ></div>
+              <div>
+                <h3 className="text-blue-400 text-sm font-bold">Water Quality</h3>
+                <p className="text-slate-400 text-xs">Real-time Monitoring</p>
               </div>
             </div>
-          ))}
+            <div className="text-blue-400 text-xs font-mono bg-blue-500/10 px-2 py-1 rounded-lg">LIVE</div>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="bg-gradient-to-r from-slate-800/60 to-slate-800/30 rounded-xl p-3 border border-slate-700/30">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-slate-200 text-sm font-medium">pH Level</span>
+                <span className="text-blue-400 text-sm font-bold font-mono">7.3</span>
+              </div>
+              <WaterQualityTrend data={phData} color="#3b82f6" width={280} height={40} />
+              <div className="text-slate-400 text-xs mt-1">Optimal range: 6.5 - 8.5</div>
+            </div>
+            
+            <div className="bg-gradient-to-r from-slate-800/60 to-slate-800/30 rounded-xl p-3 border border-slate-700/30">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-slate-200 text-sm font-medium">Turbidity</span>
+                <span className="text-emerald-400 text-sm font-bold font-mono">0.9 NTU</span>
+              </div>
+              <WaterQualityTrend data={turbidityData} color="#10b981" width={280} height={40} />
+              <div className="text-slate-400 text-xs mt-1">Target: &lt; 1.0 NTU</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Production Analytics - Bottom Right */}
-      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-cyan-500/30 w-72">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
-          <h3 className="text-cyan-400 text-sm font-semibold">Production Analytics</h3>
-        </div>
-        
-        <div className="space-y-3">
-          <div className="bg-slate-800/50 rounded-lg p-2">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-slate-300 text-xs">Daily Output</span>
-              <span className="text-cyan-400 text-xs font-mono">18.4M L</span>
+      {/* Treatment Efficiency - Redesigned */}
+      <div className="absolute top-24 right-4 z-20 w-72">
+        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-5 border border-emerald-500/25 shadow-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+                <div className="w-3 h-3 bg-emerald-400 rounded-full animate-pulse"></div>
+              </div>
+              <div>
+                <h3 className="text-emerald-400 text-sm font-bold">Treatment Efficiency</h3>
+                <p className="text-slate-400 text-xs">Process Performance</p>
+              </div>
             </div>
-            <WaterQualityTrend data={chlorineData} color="#06b6d4" width={240} height={30} />
+            <div className="text-emerald-400 text-xs font-mono bg-emerald-500/10 px-2 py-1 rounded-lg">97.1%</div>
           </div>
           
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div>
-              <div className="text-green-400 text-sm font-bold font-mono">94.2%</div>
-              <div className="text-slate-400 text-xs">Efficiency</div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-xl p-3 text-center border border-slate-700/30">
+              <QualityRadial value={96.8} max={100} color="#10b981" size={50} />
+              <div className="text-slate-200 text-xs font-medium mt-2">Filtration</div>
+              <div className="text-emerald-400 text-xs font-bold">96.8%</div>
             </div>
-            <div>
-              <div className="text-blue-400 text-sm font-bold font-mono">2.1k</div>
-              <div className="text-slate-400 text-xs">L/min</div>
+            <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-xl p-3 text-center border border-slate-700/30">
+              <QualityRadial value={94.2} max={100} color="#06b6d4" size={50} />
+              <div className="text-slate-200 text-xs font-medium mt-2">Purification</div>
+              <div className="text-cyan-400 text-xs font-bold">94.2%</div>
             </div>
-            <div>
-              <div className="text-purple-400 text-sm font-bold font-mono">99.8%</div>
-              <div className="text-slate-400 text-xs">Uptime</div>
+            <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-xl p-3 text-center border border-slate-700/30">
+              <QualityRadial value={98.5} max={100} color="#8b5cf6" size={50} />
+              <div className="text-slate-200 text-xs font-medium mt-2">Disinfection</div>
+              <div className="text-purple-400 text-xs font-bold">98.5%</div>
+            </div>
+            <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-xl p-3 text-center border border-slate-700/30">
+              <QualityRadial value={97.1} max={100} color="#f59e0b" size={50} />
+              <div className="text-slate-200 text-xs font-medium mt-2">Conditioning</div>
+              <div className="text-amber-400 text-xs font-bold">97.1%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Chemical Dosing - Redesigned */}
+      <div className="absolute bottom-4 left-4 z-20 w-80">
+        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-5 border border-purple-500/25 shadow-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-purple-500/20 rounded-xl flex items-center justify-center">
+                <div className="w-3 h-3 bg-purple-400 rounded-full animate-pulse"></div>
+              </div>
+              <div>
+                <h3 className="text-purple-400 text-sm font-bold">Chemical Dosing</h3>
+                <p className="text-slate-400 text-xs">Automated Control</p>
+              </div>
+            </div>
+            <div className="text-purple-400 text-xs font-mono bg-purple-500/10 px-2 py-1 rounded-lg">AUTO</div>
+          </div>
+          
+          <div className="space-y-3">
+            {[
+              { name: "Chlorine", level: 85, color: "#06b6d4", unit: "ppm", target: "1.0-2.0" },
+              { name: "Coagulant", level: 72, color: "#8b5cf6", unit: "mg/L", target: "15-25" },
+              { name: "pH Adjuster", level: 91, color: "#f59e0b", unit: "mg/L", target: "5-15" }
+            ].map((chemical, index) => (
+              <div key={index} className="bg-gradient-to-r from-slate-800/60 to-slate-800/30 rounded-xl p-3 border border-slate-700/30">
+                <div className="flex items-center justify-between mb-2">
+                  <div>
+                    <span className="text-slate-200 text-sm font-medium">{chemical.name}</span>
+                    <div className="text-slate-400 text-xs">Target: {chemical.target} {chemical.unit}</div>
+                  </div>
+                  <span className="text-sm font-bold font-mono" style={{ color: chemical.color }}>
+                    {chemical.level}%
+                  </span>
+                </div>
+                <div className="w-full bg-slate-700/50 rounded-full h-2 overflow-hidden">
+                  <div 
+                    className="h-2 rounded-full transition-all duration-1000 relative"
+                    style={{ 
+                      width: `${chemical.level}%`,
+                      backgroundColor: chemical.color,
+                      boxShadow: `0 0 8px ${chemical.color}60`
+                    }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/20"></div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Production Analytics - Redesigned */}
+      <div className="absolute bottom-4 right-4 z-20 w-72">
+        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-5 border border-cyan-500/25 shadow-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-cyan-500/20 rounded-xl flex items-center justify-center">
+                <div className="w-3 h-3 bg-cyan-400 rounded-full animate-pulse"></div>
+              </div>
+              <div>
+                <h3 className="text-cyan-400 text-sm font-bold">Production Analytics</h3>
+                <p className="text-slate-400 text-xs">Performance Metrics</p>
+              </div>
+            </div>
+            <div className="text-cyan-400 text-xs font-mono bg-cyan-500/10 px-2 py-1 rounded-lg">LIVE</div>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="bg-gradient-to-r from-slate-800/60 to-slate-800/30 rounded-xl p-3 border border-slate-700/30">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-slate-200 text-sm font-medium">Daily Output</span>
+                <span className="text-cyan-400 text-sm font-bold font-mono">18.4M L</span>
+              </div>
+              <WaterQualityTrend data={chlorineData} color="#06b6d4" width={250} height={35} />
+              <div className="text-slate-400 text-xs mt-1">Target: 20.0M L/day</div>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-3">
+              <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-xl p-3 text-center border border-slate-700/30">
+                <div className="text-emerald-400 text-lg font-bold font-mono">94.2%</div>
+                <div className="text-slate-200 text-xs font-medium">Efficiency</div>
+                <div className="text-slate-400 text-xs">Target: 95%</div>
+              </div>
+              <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-xl p-3 text-center border border-slate-700/30">
+                <div className="text-blue-400 text-lg font-bold font-mono">2.1k</div>
+                <div className="text-slate-200 text-xs font-medium">L/min</div>
+                <div className="text-slate-400 text-xs">Current Rate</div>
+              </div>
+              <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-xl p-3 text-center border border-slate-700/30">
+                <div className="text-purple-400 text-lg font-bold font-mono">99.8%</div>
+                <div className="text-slate-200 text-xs font-medium">Uptime</div>
+                <div className="text-slate-400 text-xs">24h Average</div>
+              </div>
             </div>
           </div>
         </div>
