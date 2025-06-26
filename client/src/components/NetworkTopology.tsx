@@ -280,6 +280,30 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
           })}
       </svg>
 
+      {/* Compact Network Status Indicator - Center */}
+      <div className="absolute top-20 right-6 z-20 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2 border border-emerald-500/30 w-32">
+        <div className="text-center">
+          <div className="flex items-center justify-center gap-1 mb-1">
+            <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></div>
+            <span className="text-emerald-400 text-xs font-semibold">Network</span>
+          </div>
+          <div className="space-y-1">
+            <div className="flex justify-between items-center">
+              <span className="text-slate-400 text-xs">Latency</span>
+              <span className="text-emerald-400 text-xs font-mono">12ms</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-slate-400 text-xs">Uptime</span>
+              <span className="text-cyan-400 text-xs font-mono">99.9%</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-slate-400 text-xs">Sync</span>
+              <span className="text-blue-400 text-xs font-mono">Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Water Quality Charts Integration */}
       <WaterQualityCharts />
     </div>
