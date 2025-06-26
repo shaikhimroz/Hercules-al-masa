@@ -133,7 +133,7 @@ export function WaterQualityCharts() {
   return (
     <>
       {/* Water Quality Monitoring - Top Left */}
-      <div className="absolute top-4 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-blue-500/30 w-80">
+      <div className="absolute top-4 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-blue-500/30 w-64">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
           <h3 className="text-blue-400 text-sm font-semibold">Water Quality Trends</h3>
@@ -145,7 +145,7 @@ export function WaterQualityCharts() {
               <span className="text-slate-300 text-xs">pH Level</span>
               <span className="text-blue-400 text-xs font-mono">7.3</span>
             </div>
-            <WaterQualityTrend data={phData} color="#3b82f6" width={260} height={35} />
+            <WaterQualityTrend data={phData} color="#3b82f6" width={220} height={35} />
           </div>
           
           <div className="bg-slate-800/50 rounded-lg p-2">
@@ -153,7 +153,7 @@ export function WaterQualityCharts() {
               <span className="text-slate-300 text-xs">Turbidity</span>
               <span className="text-emerald-400 text-xs font-mono">0.9 NTU</span>
             </div>
-            <WaterQualityTrend data={turbidityData} color="#10b981" width={260} height={35} />
+            <WaterQualityTrend data={turbidityData} color="#10b981" width={220} height={35} />
           </div>
         </div>
       </div>
