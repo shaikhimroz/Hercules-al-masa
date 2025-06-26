@@ -87,7 +87,7 @@ export function RightDashboardPanel() {
   return (
     <div className="flex flex-col gap-4 h-full">
       {/* Live Production Stats with Charts */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50">
+      <div className="holographic-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <BarChart3 className="w-5 h-5 text-blue-400" />
           <h3 className="text-blue-400 font-semibold">Production Stats</h3>
@@ -134,7 +134,7 @@ export function RightDashboardPanel() {
       </div>
 
       {/* Regional Status Matrix with Visual Charts */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50">
+      <div className="geometric-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <MapPin className="w-5 h-5 text-emerald-400" />
           <h3 className="text-emerald-400 font-semibold">Regional Status</h3>
