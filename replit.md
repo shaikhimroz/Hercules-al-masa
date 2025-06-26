@@ -154,6 +154,9 @@ alerts: {
   - Smart status-based coloring: Warning facilities send orange packets, offline send red packets
   - Added reverse data flow with status report packets from cities back to Riyadh
   - 27 outbound + 9 inbound packets creating realistic network monitoring visualization
+  - Implemented intelligent packet routing: green packets only to green nodes, orange to orange, red to red
+  - Reduced packet frequency from 3-4s to 6-8s timing for more realistic industrial monitoring pace
+  - Single targeted packet per facility instead of multiple random packets
 
 ## User Preferences
 

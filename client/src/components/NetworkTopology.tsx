@@ -193,48 +193,46 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
           );
         })}
 
-        {/* Data Flow Particles - From Riyadh to All Cities */}
+        {/* Data Flow Particles - Smart Routing Based on Facility Status */}
         {facilities
           .filter(f => f.location !== "Riyadh")
           .map((facility, index) => {
             const pos = getFacilityPosition(facility);
             
-            // Dynamic packet colors based on facility status and data type
-            const getPacketColor = (facilityStatus: string, packetIndex: number) => {
-              const dataTypes = [
-                { color: "#00ff88", type: "quality" },      // Green - Water Quality
-                { color: "#00ccff", type: "flow" },         // Blue - Flow Data
-                { color: "#ffaa00", type: "pressure" },     // Orange - Pressure
-                { color: "#ff6b6b", type: "alerts" },       // Red - Alert Data
-                { color: "#a855f7", type: "energy" }        // Purple - Energy Data
-              ];
-              
-              // Override color for facility status
-              if (facilityStatus === "warning") return "#ffaa00";
-              if (facilityStatus === "offline") return "#ff4444";
-              
-              return dataTypes[packetIndex % dataTypes.length].color;
+            // Smart packet routing - only send relevant packets to each facility
+            const getPacketsForFacility = (facilityStatus: string) => {
+              switch (facilityStatus) {
+                case "operational":
+                  return [{ color: "#00ff88", delay: 0, type: "routine" }]; // Green nodes get green packets
+                case "warning": 
+                  return [{ color: "#ffaa00", delay: 0, type: "diagnostic" }]; // Orange nodes get orange packets
+                case "offline":
+                  return [{ color: "#ff4444", delay: 0, type: "emergency" }]; // Red nodes get red packets
+                default:
+                  return [{ color: "#00ccff", delay: 0, type: "status" }]; // Default blue
+              }
             };
 
-            // Create multiple packet types per facility
-            return Array.from({ length: 3 }, (_, packetIndex) => (
+            const packets = getPacketsForFacility(facility.status);
+            
+            return packets.map((packet, packetIndex) => (
               <circle
                 key={`packet-${facility.id}-${packetIndex}`}
-                r="0.8"
-                fill={getPacketColor(facility.status, packetIndex)}
-                opacity="0.9"
+                r="0.6"
+                fill={packet.color}
+                opacity="0.8"
                 filter="url(#glow)"
               >
                 <animateMotion
-                  dur={`${3 + (index * 0.5) + (packetIndex * 0.8)}s`}
+                  dur={`${6 + (index * 0.8)}s`} // Slower, more realistic timing
                   repeatCount="indefinite"
                   path={`M${riyadhPos.x},${riyadhPos.y} L${pos.x},${pos.y}`}
-                  begin={`${packetIndex * 1.2}s`}
+                  begin={`${index * 2 + packet.delay}s`} // More spaced out timing
                 />
                 <animate
                   attributeName="opacity"
-                  values="0.3;0.9;0.3"
-                  dur="2s"
+                  values="0.2;0.8;0.2"
+                  dur="4s"
                   repeatCount="indefinite"
                 />
               </circle>
@@ -247,34 +245,34 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
           .map((facility, index) => {
             const pos = getFacilityPosition(facility);
             
-            // Status report packets - smaller and different colors
+            // Status report packets - matching facility status color
             const getStatusPacketColor = (facilityStatus: string) => {
               switch (facilityStatus) {
-                case "operational": return "#22c55e";
-                case "warning": return "#f59e0b";
-                case "offline": return "#ef4444";
-                default: return "#06b6d4";
+                case "operational": return "#00ff88"; // Same green as outbound
+                case "warning": return "#ffaa00";     // Same orange as outbound
+                case "offline": return "#ff4444";     // Same red as outbound
+                default: return "#00ccff";            // Same blue as outbound
               }
             };
 
             return (
               <circle
                 key={`status-${facility.id}`}
-                r="0.6"
+                r="0.4"
                 fill={getStatusPacketColor(facility.status)}
-                opacity="0.7"
+                opacity="0.6"
                 filter="url(#glow)"
               >
                 <animateMotion
-                  dur={`${4 + (index * 0.3)}s`}
+                  dur={`${8 + (index * 0.5)}s`} // Much slower return packets
                   repeatCount="indefinite"
                   path={`M${pos.x},${pos.y} L${riyadhPos.x},${riyadhPos.y}`}
-                  begin={`${index * 0.8 + 2}s`}
+                  begin={`${index * 3 + 4}s`} // More spaced out, delayed start
                 />
                 <animate
                   attributeName="opacity"
-                  values="0.2;0.7;0.2"
-                  dur="3s"
+                  values="0.1;0.6;0.1"
+                  dur="5s"
                   repeatCount="indefinite"
                 />
               </circle>
