@@ -83,15 +83,10 @@ export function LeftDashboardPanel() {
   return (
     <div className="flex flex-col gap-4 h-full">
       {/* Advanced System Health Monitor */}
-      <div className="holographic-panel p-4 relative">
-        {/* 3D Grid Lines */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-1/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent"></div>
-          <div className="absolute top-2/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent"></div>
-          <div className="absolute top-3/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent"></div>
-          <div className="absolute left-1/4 top-0 h-full w-px bg-gradient-to-b from-transparent via-cyan-400/30 to-transparent"></div>
-          <div className="absolute left-3/4 top-0 h-full w-px bg-gradient-to-b from-transparent via-cyan-400/20 to-transparent"></div>
-        </div>
+      <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-4 border border-emerald-500/20 relative overflow-hidden">
+        {/* Background Effects */}
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-cyan-500/5"></div>
+        <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-pulse"></div>
         
         <div className="relative z-10">
           <div className="flex items-center justify-between mb-4">
@@ -221,7 +216,7 @@ export function LeftDashboardPanel() {
       </div>
 
       {/* Performance Metrics with Circular Progress */}
-      <div className="geometric-panel p-4 flex-1 relative">
+      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50 flex-1">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp className="w-5 h-5 text-cyan-400" />
           <h3 className="text-cyan-400 font-semibold">Performance</h3>

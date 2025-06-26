@@ -90,37 +90,37 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* KPI Overview Row - 3D Holographic Panels */}
+        {/* KPI Overview Row - Perfectly Aligned */}
         <div className="h-16 flex-shrink-0 grid grid-cols-6 gap-2 items-stretch">
-          <div className="geometric-panel px-2 py-1 text-center flex flex-col justify-center items-center">
-            <div className="text-xs text-cyan-400 font-mono tracking-wider leading-none">TOTAL OUTPUT</div>
-            <div className="text-xl text-white font-mono font-bold leading-none my-1">{(aggregateMetrics.totalProduction / 1000).toFixed(1)}K</div>
-            <div className="text-xs text-slate-400 font-mono leading-none">m³/day</div>
+          <div className="cyberpunk-card rounded-lg px-2 py-1 text-center flex flex-col justify-center items-center border border-[hsl(180,100%,50%,0.3)] hover:border-[hsl(180,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(180,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none">TOTAL OUTPUT</div>
+            <div className="text-xl text-white font-mono text-glow font-bold leading-none my-1">{(aggregateMetrics.totalProduction / 1000).toFixed(1)}K</div>
+            <div className="text-xs text-gray-400 font-mono leading-none">m³/day</div>
           </div>
-          <div className="geometric-panel px-2 py-1 text-center flex flex-col justify-center items-center">
-            <div className="text-xs text-cyan-400 font-mono tracking-wider leading-none">AVG EFFICIENCY</div>
-            <div className="text-xl text-emerald-400 font-mono font-bold leading-none my-1">{aggregateMetrics.averageEfficiency}%</div>
-            <div className="text-xs text-slate-400 font-mono leading-none">Target: 95%</div>
+          <div className="cyberpunk-card rounded-lg px-2 py-1 text-center flex flex-col justify-center items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none">AVG EFFICIENCY</div>
+            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow font-bold leading-none my-1">{aggregateMetrics.averageEfficiency}%</div>
+            <div className="text-xs text-gray-400 font-mono leading-none">Target: 95%</div>
           </div>
-          <div className="geometric-panel px-2 py-1 text-center flex flex-col justify-center items-center">
-            <div className="text-xs text-cyan-400 font-mono tracking-wider leading-none">ENERGY USAGE</div>
-            <div className="text-xl text-amber-400 font-mono font-bold leading-none my-1">2.4</div>
-            <div className="text-xs text-slate-400 font-mono leading-none">kWh/m³</div>
+          <div className="cyberpunk-card rounded-lg px-2 py-1 text-center flex flex-col justify-center items-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none">ENERGY USAGE</div>
+            <div className="text-xl text-[hsl(45,100%,50%)] font-mono text-glow font-bold leading-none my-1">2.4</div>
+            <div className="text-xs text-gray-400 font-mono leading-none">kWh/m³</div>
           </div>
-          <div className="geometric-panel px-2 py-1 text-center flex flex-col justify-center items-center">
-            <div className="text-xs text-cyan-400 font-mono tracking-wider leading-none">FACILITIES</div>
-            <div className="text-xl text-emerald-400 font-mono font-bold leading-none my-1">{aggregateMetrics.operationalCount}</div>
-            <div className="text-xs text-slate-400 font-mono leading-none">Online</div>
+          <div className="cyberpunk-card rounded-lg px-2 py-1 text-center flex flex-col justify-center items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none">FACILITIES</div>
+            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow font-bold leading-none my-1">{aggregateMetrics.operationalCount}</div>
+            <div className="text-xs text-gray-400 font-mono leading-none">Online</div>
           </div>
-          <div className="geometric-panel px-2 py-1 text-center flex flex-col justify-center items-center">
-            <div className="text-xs text-cyan-400 font-mono tracking-wider leading-none">ALERTS</div>
-            <div className="text-xl text-amber-400 font-mono font-bold leading-none my-1">{aggregateMetrics.warningCount}</div>
-            <div className="text-xs text-slate-400 font-mono leading-none">Active</div>
+          <div className="cyberpunk-card rounded-lg px-2 py-1 text-center flex flex-col justify-center items-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none">ALERTS</div>
+            <div className="text-xl text-[hsl(45,100%,50%)] font-mono text-glow font-bold leading-none my-1">{aggregateMetrics.warningCount}</div>
+            <div className="text-xs text-gray-400 font-mono leading-none">Active</div>
           </div>
-          <div className="geometric-panel px-2 py-1 text-center flex flex-col justify-center items-center">
-            <div className="text-xs text-cyan-400 font-mono tracking-wider leading-none">QUALITY SCORE</div>
-            <div className="text-xl text-emerald-400 font-mono font-bold leading-none my-1">97.3</div>
-            <div className="text-xs text-slate-400 font-mono leading-none">Excellent</div>
+          <div className="cyberpunk-card rounded-lg px-2 py-1 text-center flex flex-col justify-center items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+            <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none">QUALITY SCORE</div>
+            <div className="text-xl text-[hsl(158,100%,50%)] font-mono text-glow font-bold leading-none my-1">97.3</div>
+            <div className="text-xs text-gray-400 font-mono leading-none">Excellent</div>
           </div>
         </div>
 
