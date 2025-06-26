@@ -47,7 +47,7 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
       </div>
 
       {/* Legend - Below Header */}
-      <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg px-4 py-2 border border-slate-700/50">
+      <div className="absolute top-16 left-1/2 transform -translate-x-1/2 translate-x-8 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg px-4 py-2 border border-slate-700/50">
         <div className="flex gap-6 text-xs">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-green-400 rounded-full"></div>
