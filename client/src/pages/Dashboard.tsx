@@ -72,44 +72,36 @@ export default function Dashboard() {
           </div>
           
           <div className="flex items-center justify-between w-full bg-gradient-to-r from-slate-900/90 via-slate-800/70 to-slate-900/90 backdrop-blur-md rounded-lg px-6 py-3 border border-cyan-500/20 shadow-lg shadow-cyan-500/10 z-10">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-3">
-                <img 
-                  src={herculesLogo} 
-                  alt="Hercules v2.0" 
-                  className="h-8 w-auto object-contain"
-                  style={{ 
-                    filter: 'brightness(0) invert(1)',
-                    opacity: 0.95,
-                    imageRendering: 'crisp-edges'
-                  }}
-                />
-                <div className="h-6 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
-                <div className="text-sm text-slate-300 font-bold tracking-wider uppercase" style={{ fontFamily: 'system-ui, -apple-system, sans-serif', letterSpacing: '0.1em' }}>Water Monitor Module</div>
+            {/* Left side - Logo and branding */}
+            <div className="flex items-center space-x-3">
+              <img 
+                src={herculesLogo} 
+                alt="Hercules v2.0" 
+                className="h-8 w-auto object-contain"
+                style={{ 
+                  filter: 'brightness(0) invert(1)',
+                  opacity: 0.95,
+                  imageRendering: 'crisp-edges'
+                }}
+              />
+              <div className="h-6 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
+              <div className="text-sm text-slate-300 font-bold tracking-wider uppercase" style={{ fontFamily: 'system-ui, -apple-system, sans-serif', letterSpacing: '0.1em' }}>
+                Water Management System
               </div>
             </div>
             
-            <div className="flex items-center space-x-4 text-xs text-[hsl(158,100%,50%)] font-mono">
+            {/* Right side - Status and system info */}
+            <div className="flex items-center space-x-6 text-xs font-mono">
               <div className="flex items-center space-x-2">
                 <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full animate-pulse"></div>
-                <span>NEURAL LINK ACTIVE</span>
+                <span className="text-[hsl(158,100%,50%)]">NEURAL LINK ACTIVE</span>
               </div>
               <div className="text-slate-400">|</div>
-              <div>{new Date().toLocaleString()}</div>
+              <div className="text-slate-300">{new Date().toLocaleString()}</div>
               <div className="text-slate-400">|</div>
-              <div className="px-2 py-1 bg-cyan-500/10 rounded text-cyan-400 border border-cyan-500/20">
+              <div className="px-3 py-1 bg-cyan-500/15 rounded-md text-cyan-300 border border-cyan-500/30 font-semibold">
                 SECTOR 7-G
               </div>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-4 z-10">
-            <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full animate-glow-pulse" />
-              <span className="text-sm font-mono text-matrix">NEURAL LINK ACTIVE</span>
-            </div>
-            <div className="cyberpunk-card px-2 py-1 rounded">
-              <span className="text-xs text-[hsl(45,100%,50%)] font-mono">QUANTUM SECURE</span>
             </div>
           </div>
         </div>
