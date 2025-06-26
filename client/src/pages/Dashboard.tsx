@@ -74,11 +74,11 @@ export default function Dashboard() {
           
           <div className="flex items-center justify-between w-full z-10">
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-3 bg-gradient-to-r from-slate-900/80 to-slate-800/60 backdrop-blur-md rounded-lg px-5 py-3 border border-cyan-500/20 shadow-lg shadow-cyan-500/10">
+              <div className="flex items-center space-x-3 bg-gradient-to-r from-slate-900/80 to-slate-800/60 backdrop-blur-md rounded-lg px-6 py-4 border border-cyan-500/20 shadow-lg shadow-cyan-500/10 h-16">
                 <img 
                   src={herculesLogo} 
                   alt="Hercules v2.0" 
-                  className="h-8 w-auto object-contain"
+                  className="h-12 w-auto object-contain"
                   style={{ 
                     filter: 'brightness(0) invert(1)',
                     opacity: 0.95,
