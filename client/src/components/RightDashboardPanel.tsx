@@ -172,7 +172,205 @@ export function RightDashboardPanel() {
         </div>
       </div>
 
+      {/* Advanced 3D Analytics Charts */}
+      <div className="space-y-3">
+        {/* Treatment Efficiency 3D Radar */}
+        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5"></div>
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <Gauge className="w-4 h-4 text-emerald-400" />
+              <h4 className="text-emerald-400 font-semibold text-sm">Treatment Efficiency</h4>
+            </div>
+            
+            <div className="relative h-20 flex items-center justify-between">
+              {/* 3D Hexagonal Radar Chart */}
+              <svg className="w-16 h-16" viewBox="0 0 100 100">
+                {/* Hexagon Grid */}
+                {[1, 0.75, 0.5, 0.25].map((scale, index) => (
+                  <polygon
+                    key={index}
+                    points="50,10 85,32.5 85,67.5 50,90 15,67.5 15,32.5"
+                    fill="none"
+                    stroke="rgba(148, 163, 184, 0.1)"
+                    strokeWidth="0.5"
+                    transform={`scale(${scale}) translate(${50 * (1 - scale)}, ${50 * (1 - scale)})`}
+                  />
+                ))}
+                
+                {/* Radar Lines */}
+                {Array.from({ length: 6 }, (_, i) => {
+                  const angle = (i * 60) - 90;
+                  const radian = (angle * Math.PI) / 180;
+                  const x = 50 + 35 * Math.cos(radian);
+                  const y = 50 + 35 * Math.sin(radian);
+                  return (
+                    <line
+                      key={i}
+                      x1="50"
+                      y1="50"
+                      x2={x}
+                      y2={y}
+                      stroke="rgba(148, 163, 184, 0.1)"
+                      strokeWidth="0.5"
+                    />
+                  );
+                })}
+                
+                {/* Data Polygon */}
+                <polygon
+                  points="50,17 72,34 68,63 50,77 32,63 28,34"
+                  fill="rgba(16, 185, 129, 0.2)"
+                  stroke="rgb(16, 185, 129)"
+                  strokeWidth="1.5"
+                  className="animate-pulse"
+                />
+                
+                {/* Data Points */}
+                {[[50,17], [72,34], [68,63], [50,77], [32,63], [28,34]].map((point, i) => (
+                  <circle
+                    key={i}
+                    cx={point[0]}
+                    cy={point[1]}
+                    r="1"
+                    fill="rgb(16, 185, 129)"
+                    className="animate-ping"
+                    style={{ animationDelay: `${i * 0.2}s` }}
+                  />
+                ))}
+              </svg>
+              
+              {/* Stats */}
+              <div className="flex-1 space-y-1 ml-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-slate-400">Filtration</span>
+                  <span className="text-xs text-emerald-400 font-mono font-bold">96.7%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-slate-400">Purification</span>
+                  <span className="text-xs text-cyan-400 font-mono font-bold">94.2%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-xs text-slate-400">Disinfection</span>
+                  <span className="text-xs text-blue-400 font-mono font-bold">98.1%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
+        {/* Chemical Dosing Status */}
+        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 to-orange-500/5"></div>
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <Database className="w-4 h-4 text-yellow-400" />
+              <h4 className="text-yellow-400 font-semibold text-sm">Chemical Dosing</h4>
+            </div>
+            
+            <div className="space-y-2">
+              {[
+                { name: 'Chlorine', level: 85, color: '#22c55e', rate: '0.5 ppm' },
+                { name: 'Coagulant', level: 72, color: '#a855f7', rate: '1.2 mg/L' },
+                { name: 'pH Adjuster', level: 91, color: '#f59e0b', rate: '0.8 mg/L' }
+              ].map((chemical, index) => (
+                <div key={index} className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2 flex-1">
+                    <div className="text-xs text-slate-300 font-mono w-16">{chemical.name}</div>
+                    <div className="w-12 h-1 bg-slate-700 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full rounded-full transition-all duration-1000"
+                        style={{ 
+                          width: `${chemical.level}%`,
+                          backgroundColor: chemical.color,
+                          boxShadow: `0 0 4px ${chemical.color}60`
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                  <div 
+                    className="text-xs font-mono font-bold"
+                    style={{ color: chemical.color }}
+                  >
+                    {chemical.rate}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* System Performance Matrix */}
+        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 to-pink-500/5"></div>
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <Clock className="w-4 h-4 text-red-400" />
+              <h4 className="text-red-400 font-semibold text-sm">System Performance</h4>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { metric: 'MTBF', value: '2.4k', unit: 'h', color: '#10b981' },
+                { metric: 'Uptime', value: '99.8', unit: '%', color: '#3b82f6' },
+                { metric: 'Alerts', value: '3', unit: 'active', color: '#f59e0b' },
+                { metric: 'Energy', value: '847', unit: 'kWh', color: '#a855f7' }
+              ].map((item, index) => (
+                <div key={index} className="bg-slate-800/50 rounded-lg p-2 border border-slate-600/30">
+                  <div className="text-center">
+                    <div 
+                      className="text-sm font-mono font-bold"
+                      style={{ color: item.color }}
+                    >
+                      {item.value}
+                    </div>
+                    <div className="text-xs text-slate-400">{item.unit}</div>
+                    <div className="text-xs text-slate-500 font-mono">{item.metric}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Network Connectivity Status */}
+        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5"></div>
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <Wifi className="w-4 h-4 text-blue-400" />
+              <h4 className="text-blue-400 font-semibold text-sm">Network Status</h4>
+            </div>
+            
+            <div className="space-y-2">
+              {[
+                { node: 'Riyadh Hub', status: 'Online', latency: '12ms', color: '#22c55e' },
+                { node: 'Remote Sites', status: 'Stable', latency: '28ms', color: '#3b82f6' },
+                { node: 'Data Sync', status: 'Active', latency: '5ms', color: '#10b981' }
+              ].map((network, index) => (
+                <div key={index} className="flex items-center justify-between bg-slate-800/30 rounded-lg p-2">
+                  <div className="flex items-center space-x-2">
+                    <div 
+                      className="w-2 h-2 rounded-full animate-pulse"
+                      style={{ backgroundColor: network.color }}
+                    ></div>
+                    <div className="text-xs text-slate-300 font-mono">{network.node}</div>
+                  </div>
+                  <div className="text-right">
+                    <div 
+                      className="text-xs font-mono font-bold"
+                      style={{ color: network.color }}
+                    >
+                      {network.status}
+                    </div>
+                    <div className="text-xs text-slate-400">{network.latency}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
 
     </div>
   );
