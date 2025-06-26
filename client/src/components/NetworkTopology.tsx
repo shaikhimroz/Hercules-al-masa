@@ -38,18 +38,12 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
 
   return (
     <div className="relative w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl overflow-hidden">
-      {/* Header */}
-      <div className="absolute top-4 left-4 z-20">
+      {/* Header - Centered */}
+      <div className="absolute top-4 left-1/2 transform -translate-x-1/2 z-20 text-center">
         <h3 className="text-cyan-400 text-lg font-semibold tracking-wide">
-          Network Topology
+          Live Network Monitoring
         </h3>
         <p className="text-slate-400 text-sm">Saudi Arabia Water Facilities</p>
-      </div>
-
-      {/* Status Indicator */}
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-        <span className="text-green-400 text-sm font-medium">Network Online</span>
       </div>
 
       {/* SVG Network Visualization */}
