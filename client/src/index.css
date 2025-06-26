@@ -835,6 +835,173 @@
   animation: liquid-wave 3s ease-in-out infinite;
 }
 
+/* Energy Particle Animations for 3D Gauges */
+@keyframes energy-particle-0 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(40px, -40px) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(80px, -80px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes energy-particle-1 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(0, -60px) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(0, -120px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes energy-particle-2 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(-40px, -40px) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(-80px, -80px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes energy-particle-3 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(-60px, 0) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(-120px, 0) rotate(360deg); opacity: 0; }
+}
+
+@keyframes energy-particle-4 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(-40px, 40px) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(-80px, 80px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes energy-particle-5 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(0, 60px) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(0, 120px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes energy-particle-6 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(40px, 40px) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(80px, 80px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes energy-particle-7 {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate(60px, 0) rotate(180deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate(120px, 0) rotate(360deg); opacity: 0; }
+}
+
+/* Enhanced Holographic Gauge Effects */
+.holographic-gauge {
+  position: relative;
+  background: linear-gradient(135deg, 
+    rgba(0, 255, 255, 0.1) 0%, 
+    rgba(170, 0, 255, 0.1) 25%, 
+    rgba(0, 255, 136, 0.1) 50%, 
+    rgba(255, 170, 0, 0.1) 75%, 
+    rgba(255, 0, 170, 0.1) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  box-shadow: 
+    0 0 20px rgba(0, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.holographic-gauge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(0, 255, 255, 0.15), 
+    transparent);
+  animation: holographic-scan 3s infinite;
+}
+
+.gauge-glow {
+  filter: drop-shadow(0 0 10px currentColor);
+  animation: gauge-pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes gauge-pulse {
+  0% {
+    filter: drop-shadow(0 0 8px currentColor);
+    transform: scale(1);
+  }
+  100% {
+    filter: drop-shadow(0 0 15px currentColor);
+    transform: scale(1.02);
+  }
+}
+
+/* 3D Power Hub Enhancements */
+.power-hub-3d {
+  transform-style: preserve-3d;
+  animation: hub-float 6s ease-in-out infinite;
+}
+
+@keyframes hub-float {
+  0%, 100% {
+    transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1000px) rotateX(-2deg) rotateY(2deg) translateY(-5px);
+  }
+}
+
+/* Enhanced Connection Lines */
+.connection-line-3d {
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    currentColor 20%, 
+    currentColor 80%, 
+    transparent 100%);
+  animation: connection-pulse 3s ease-in-out infinite;
+}
+
+@keyframes connection-pulse {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.1);
+  }
+}
+
+/* Status Indicator Enhancements */
+.status-indicator-3d {
+  background: radial-gradient(circle at 30% 30%, 
+    rgba(255, 255, 255, 0.8), 
+    currentColor 40%, 
+    transparent 70%);
+  animation: status-blink 2s ease-in-out infinite;
+}
+
+@keyframes status-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+
 /* Responsive 3D Effects */
 @media (max-width: 768px) {
   .holographic-enhanced,
@@ -844,5 +1011,9 @@
   
   .interactive-3d:hover {
     transform: translateY(-1px);
+  }
+  
+  .power-hub-3d {
+    animation-duration: 8s;
   }
 }

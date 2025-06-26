@@ -314,22 +314,36 @@ export default function EnergyMonitoring() {
               <div className="text-xs text-slate-400 font-mono">Total: {totalPower.toFixed(1)} kW • Peak: {electricalMetrics.peakDemand} kW</div>
             </div>
 
-            <div className="grid grid-cols-3 grid-rows-3 gap-3 h-full">
-              {/* Central Power Hub */}
+            <div className="grid grid-cols-3 grid-rows-3 gap-4 h-full">
+              {/* Central Power Hub - Enhanced 3D Design */}
               <div className="col-start-2 row-start-2 flex items-center justify-center">
                 <div className="relative">
-                  <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-500/40 to-yellow-500/40 backdrop-blur-sm border-2 border-amber-400/60 flex items-center justify-center energy-hub">
-                    <div className="text-center">
-                      <div className="text-xl font-mono font-bold text-amber-400" style={{ textShadow: '0 0 15px #ffaa0060' }}>
+                  <div className="w-32 h-32 rounded-full bg-gradient-to-br from-amber-500/30 to-yellow-500/30 backdrop-blur-md border-2 border-amber-400/50 flex items-center justify-center relative overflow-hidden">
+                    {/* Holographic Ring Animation */}
+                    <div className="absolute inset-0 rounded-full border-2 border-amber-400/30 animate-spin" style={{ animationDuration: '8s' }}></div>
+                    <div className="absolute inset-2 rounded-full border border-yellow-400/20 animate-spin" style={{ animationDuration: '6s', animationDirection: 'reverse' }}></div>
+                    
+                    {/* Scanning Line Effect */}
+                    <div className="absolute inset-0 rounded-full overflow-hidden">
+                      <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-pulse"></div>
+                    </div>
+                    
+                    {/* Central Content */}
+                    <div className="text-center relative z-10">
+                      <div className="text-2xl font-mono font-bold text-amber-400 mb-1" style={{ textShadow: '0 0 20px #ffaa0080' }}>
                         {totalPower.toFixed(0)}
                       </div>
-                      <div className="text-xs text-slate-400 font-mono">kW</div>
+                      <div className="text-xs text-slate-300 font-mono font-semibold">TOTAL kW</div>
+                      <div className="text-xs text-amber-400/80 font-mono">DEMAND</div>
                     </div>
+                    
+                    {/* Holographic Glow Effect */}
+                    <div className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-400/10 via-transparent to-yellow-400/10 animate-pulse"></div>
                   </div>
                 </div>
               </div>
 
-              {/* Power Consumer Nodes */}
+              {/* 3D Holographic Gauge Nodes */}
               {energyConsumers.slice(0, 8).map((consumer, index) => {
                 const positions = [
                   { col: 1, row: 1 }, { col: 2, row: 1 }, { col: 3, row: 1 },
@@ -337,43 +351,102 @@ export default function EnergyMonitoring() {
                   { col: 1, row: 3 }, { col: 1, row: 2 }
                 ];
                 const pos = positions[index];
+                const percentage = (consumer.power / totalPower) * 100;
                 
                 return (
                   <div
                     key={consumer.id}
                     className={`col-start-${pos.col} row-start-${pos.row} flex flex-col items-center justify-center`}
                   >
-                    <div
-                      className="w-16 h-16 rounded-lg bg-gradient-to-br from-slate-800/90 to-slate-700/90 backdrop-blur-sm border flex flex-col items-center justify-center cursor-pointer hover:scale-110 transition-all duration-300"
-                      style={{
-                        borderColor: getStatusColor(consumer.status),
-                        boxShadow: `0 0 12px ${getStatusColor(consumer.status)}30`
-                      }}
-                    >
+                    {/* 3D Holographic Gauge */}
+                    <div className="relative w-20 h-20 cursor-pointer hover:scale-110 transition-all duration-300 group">
+                      {/* Outer Holographic Ring */}
+                      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-slate-800/80 to-slate-900/80 backdrop-blur-md border border-slate-600/40 shadow-lg"></div>
+                      
+                      {/* Progress Ring */}
+                      <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="42"
+                          stroke="rgba(255,255,255,0.1)"
+                          strokeWidth="4"
+                          fill="none"
+                        />
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="42"
+                          stroke={getStatusColor(consumer.status)}
+                          strokeWidth="4"
+                          fill="none"
+                          strokeDasharray={`${2.64 * 42}`}
+                          strokeDashoffset={`${2.64 * 42 * (1 - percentage / 100)}`}
+                          className="transition-all duration-1000"
+                          style={{
+                            filter: `drop-shadow(0 0 8px ${getStatusColor(consumer.status)}60)`,
+                          }}
+                        />
+                      </svg>
+                      
+                      {/* Holographic Center */}
+                      <div className="absolute inset-3 rounded-full bg-gradient-to-br from-slate-700/60 to-slate-800/60 backdrop-blur-sm border border-slate-500/30 flex flex-col items-center justify-center">
+                        <div 
+                          className="text-sm font-mono font-bold leading-none"
+                          style={{ 
+                            color: getStatusColor(consumer.status),
+                            textShadow: `0 0 8px ${getStatusColor(consumer.status)}60`
+                          }}
+                        >
+                          {consumer.power.toFixed(0)}
+                        </div>
+                        <div className="text-xs text-slate-400 font-mono">kW</div>
+                      </div>
+                      
+                      {/* Status Indicator */}
                       <div 
-                        className="text-sm font-mono font-bold"
+                        className="absolute -top-1 -right-1 w-3 h-3 rounded-full animate-pulse"
                         style={{ 
-                          color: getStatusColor(consumer.status),
-                          textShadow: `0 0 6px ${getStatusColor(consumer.status)}50`
+                          backgroundColor: getStatusColor(consumer.status),
+                          boxShadow: `0 0 8px ${getStatusColor(consumer.status)}80`
                         }}
-                      >
-                        {consumer.power.toFixed(0)}
-                      </div>
-                      <div className="text-xs text-slate-400 font-mono text-center leading-tight">
-                        {consumer.name.split(' ')[0]}
-                      </div>
-                      <div className="text-xs text-slate-500 font-mono">
-                        {consumer.percentage.toFixed(1)}%
+                      ></div>
+                      
+                      {/* Holographic Scanning Effect */}
+                      <div className="absolute inset-0 rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div 
+                          className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-current to-transparent animate-pulse"
+                          style={{ color: getStatusColor(consumer.status) }}
+                        ></div>
                       </div>
                     </div>
+                    
+                    {/* Label */}
+                    <div className="text-xs text-slate-300 font-mono text-center leading-tight mt-2 max-w-16">
+                      {consumer.name.split(' ')[0]}
+                    </div>
+                    <div className="text-xs text-slate-500 font-mono">
+                      {consumer.percentage.toFixed(1)}%
+                    </div>
 
-                    {/* Connection Line to Center */}
+                    {/* Enhanced Connection Line to Center */}
                     <div
-                      className="absolute w-0.5 bg-gradient-to-r from-amber-400/60 to-transparent origin-center network-connection"
+                      className="absolute w-0.5 bg-gradient-to-r from-amber-400/40 via-amber-400/80 to-transparent origin-center"
                       style={{
-                        height: '60px',
+                        height: '80px',
                         transform: `rotate(${45 * index}deg)`,
-                        transformOrigin: 'bottom center'
+                        transformOrigin: 'bottom center',
+                        animation: 'power-pulse 3s infinite',
+                        animationDelay: `${index * 0.2}s`
+                      }}
+                    />
+                    
+                    {/* Energy Flow Particles */}
+                    <div
+                      className="absolute w-1 h-1 bg-amber-400 rounded-full opacity-80"
+                      style={{
+                        animation: `energy-particle-${index} 4s linear infinite`,
+                        animationDelay: `${index * 0.5}s`
                       }}
                     />
                   </div>
