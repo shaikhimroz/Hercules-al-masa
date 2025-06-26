@@ -265,43 +265,7 @@ export function RightDashboardPanel() {
 
 
 
-        {/* Network Connectivity Status */}
-        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5"></div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2">
-              <Wifi className="w-4 h-4 text-blue-400" />
-              <h4 className="text-blue-400 font-semibold text-sm">Network Status</h4>
-            </div>
-            
-            <div className="space-y-2">
-              {[
-                { node: 'Riyadh Hub', status: 'Online', latency: '12ms', color: '#22c55e' },
-                { node: 'Remote Sites', status: 'Stable', latency: '28ms', color: '#3b82f6' },
-                { node: 'Data Sync', status: 'Active', latency: '5ms', color: '#10b981' }
-              ].map((network, index) => (
-                <div key={index} className="flex items-center justify-between bg-slate-800/30 rounded-lg p-2">
-                  <div className="flex items-center space-x-2">
-                    <div 
-                      className="w-2 h-2 rounded-full animate-pulse"
-                      style={{ backgroundColor: network.color }}
-                    ></div>
-                    <div className="text-xs text-slate-300 font-mono">{network.node}</div>
-                  </div>
-                  <div className="text-right">
-                    <div 
-                      className="text-xs font-mono font-bold"
-                      style={{ color: network.color }}
-                    >
-                      {network.status}
-                    </div>
-                    <div className="text-xs text-slate-400">{network.latency}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+
       </div>
 
     </div>
