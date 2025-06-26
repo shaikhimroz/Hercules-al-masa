@@ -193,23 +193,89 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
           );
         })}
 
-        {/* Data Flow Particles */}
+        {/* Data Flow Particles - From Riyadh to All Cities */}
         {facilities
           .filter(f => f.location !== "Riyadh")
-          .slice(0, 3)
           .map((facility, index) => {
             const pos = getFacilityPosition(facility);
-            return (
+            
+            // Dynamic packet colors based on facility status and data type
+            const getPacketColor = (facilityStatus: string, packetIndex: number) => {
+              const dataTypes = [
+                { color: "#00ff88", type: "quality" },      // Green - Water Quality
+                { color: "#00ccff", type: "flow" },         // Blue - Flow Data
+                { color: "#ffaa00", type: "pressure" },     // Orange - Pressure
+                { color: "#ff6b6b", type: "alerts" },       // Red - Alert Data
+                { color: "#a855f7", type: "energy" }        // Purple - Energy Data
+              ];
+              
+              // Override color for facility status
+              if (facilityStatus === "warning") return "#ffaa00";
+              if (facilityStatus === "offline") return "#ff4444";
+              
+              return dataTypes[packetIndex % dataTypes.length].color;
+            };
+
+            // Create multiple packet types per facility
+            return Array.from({ length: 3 }, (_, packetIndex) => (
               <circle
-                key={`particle-${facility.id}`}
-                r="0.5"
-                fill="#00ff88"
-                opacity="0.8"
+                key={`packet-${facility.id}-${packetIndex}`}
+                r="0.8"
+                fill={getPacketColor(facility.status, packetIndex)}
+                opacity="0.9"
+                filter="url(#glow)"
               >
                 <animateMotion
-                  dur={`${4 + index}s`}
+                  dur={`${3 + (index * 0.5) + (packetIndex * 0.8)}s`}
                   repeatCount="indefinite"
                   path={`M${riyadhPos.x},${riyadhPos.y} L${pos.x},${pos.y}`}
+                  begin={`${packetIndex * 1.2}s`}
+                />
+                <animate
+                  attributeName="opacity"
+                  values="0.3;0.9;0.3"
+                  dur="2s"
+                  repeatCount="indefinite"
+                />
+              </circle>
+            ));
+          }).flat()}
+
+        {/* Reverse Data Flow - Cities to Riyadh (Status Reports) */}
+        {facilities
+          .filter(f => f.location !== "Riyadh")
+          .map((facility, index) => {
+            const pos = getFacilityPosition(facility);
+            
+            // Status report packets - smaller and different colors
+            const getStatusPacketColor = (facilityStatus: string) => {
+              switch (facilityStatus) {
+                case "operational": return "#22c55e";
+                case "warning": return "#f59e0b";
+                case "offline": return "#ef4444";
+                default: return "#06b6d4";
+              }
+            };
+
+            return (
+              <circle
+                key={`status-${facility.id}`}
+                r="0.6"
+                fill={getStatusPacketColor(facility.status)}
+                opacity="0.7"
+                filter="url(#glow)"
+              >
+                <animateMotion
+                  dur={`${4 + (index * 0.3)}s`}
+                  repeatCount="indefinite"
+                  path={`M${pos.x},${pos.y} L${riyadhPos.x},${riyadhPos.y}`}
+                  begin={`${index * 0.8 + 2}s`}
+                />
+                <animate
+                  attributeName="opacity"
+                  values="0.2;0.7;0.2"
+                  dur="3s"
+                  repeatCount="indefinite"
                 />
               </circle>
             );
