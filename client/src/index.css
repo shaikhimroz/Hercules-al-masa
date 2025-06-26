@@ -97,8 +97,63 @@
   0% {
     background-position: 0% 0%;
   }
+  25% {
+    background-position: 100% 25%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+  75% {
+    background-position: 25% 50%;
+  }
   100% {
-    background-position: 100% 100%;
+    background-position: 0% 0%;
+  }
+}
+
+@keyframes water-current {
+  0% {
+    transform: translateX(-100%) scaleY(1);
+    opacity: 0.1;
+  }
+  25% {
+    transform: translateX(-25%) scaleY(1.2);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateX(25%) scaleY(0.8);
+    opacity: 0.6;
+  }
+  75% {
+    transform: translateX(75%) scaleY(1.1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateX(150%) scaleY(1);
+    opacity: 0.1;
+  }
+}
+
+@keyframes wave-motion {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+    border-radius: 50% 40% 60% 30%;
+  }
+  25% {
+    transform: translateY(-15px) rotate(90deg);
+    border-radius: 40% 60% 30% 50%;
+  }
+  50% {
+    transform: translateY(-5px) rotate(180deg);
+    border-radius: 60% 30% 50% 40%;
+  }
+  75% {
+    transform: translateY(-20px) rotate(270deg);
+    border-radius: 30% 50% 40% 60%;
+  }
+  100% {
+    transform: translateY(0px) rotate(360deg);
+    border-radius: 50% 40% 60% 30%;
   }
 }
 
@@ -110,17 +165,25 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
     background: 
-      /* Flowing water layers */
-      linear-gradient(45deg, transparent 30%, hsla(195, 100%, 50%, 0.08) 50%, transparent 70%),
-      linear-gradient(-45deg, transparent 30%, hsla(180, 100%, 70%, 0.06) 50%, transparent 70%),
-      /* Subtle ripple effects */
-      radial-gradient(circle at 25% 25%, hsla(200, 100%, 60%, 0.04) 0%, transparent 40%),
-      radial-gradient(circle at 75% 75%, hsla(180, 100%, 80%, 0.03) 0%, transparent 40%),
-      /* Base water gradient */
-      linear-gradient(135deg, hsl(240, 25%, 6%) 0%, hsl(220, 30%, 8%) 50%, hsl(240, 25%, 6%) 100%);
-    background-size: 200% 200%, 180% 180%, 300px 300px, 400px 400px, 100% 100%;
-    background-position: 0% 0%, 100% 100%, 0% 0%, 100% 100%, 0% 0%;
-    animation: liquid-flow 20s ease-in-out infinite alternate;
+      /* Dynamic water currents */
+      linear-gradient(25deg, transparent 20%, hsla(195, 100%, 60%, 0.12) 40%, transparent 60%),
+      linear-gradient(-35deg, transparent 25%, hsla(180, 100%, 70%, 0.10) 45%, transparent 65%),
+      linear-gradient(65deg, transparent 30%, hsla(200, 100%, 50%, 0.08) 50%, transparent 70%),
+      /* Moving wave patterns */
+      radial-gradient(ellipse at 20% 30%, hsla(195, 100%, 60%, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, hsla(185, 100%, 70%, 0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 20%, hsla(200, 100%, 80%, 0.04) 0%, transparent 40%),
+      /* Base flowing water gradient */
+      linear-gradient(135deg, hsl(240, 25%, 6%) 0%, hsl(215, 35%, 9%) 30%, hsl(200, 40%, 12%) 70%, hsl(240, 25%, 6%) 100%);
+    background-size: 
+      250% 150%, 220% 180%, 280% 160%, 
+      400px 300px, 350px 400px, 500px 250px, 
+      100% 100%;
+    background-position: 
+      0% 0%, 100% 100%, 50% 0%, 
+      0% 0%, 100% 100%, 50% 100%, 
+      0% 0%;
+    animation: liquid-flow 15s ease-in-out infinite;
     overflow: hidden;
     font-family: 'Orbitron', monospace;
   }
@@ -141,25 +204,27 @@
 
 .water-particles::before {
   background-image: 
-    radial-gradient(2px 2px at 20px 30px, hsla(195, 100%, 70%, 0.3), transparent),
-    radial-gradient(2px 2px at 40px 70px, hsla(180, 100%, 60%, 0.2), transparent),
-    radial-gradient(1px 1px at 90px 40px, hsla(200, 100%, 80%, 0.4), transparent),
-    radial-gradient(1px 1px at 130px 80px, hsla(190, 100%, 70%, 0.3), transparent),
-    radial-gradient(2px 2px at 160px 30px, hsla(185, 100%, 60%, 0.2), transparent);
+    radial-gradient(3px 3px at 25px 35px, hsla(195, 100%, 70%, 0.4), transparent),
+    radial-gradient(2px 2px at 45px 75px, hsla(180, 100%, 60%, 0.3), transparent),
+    radial-gradient(4px 2px at 95px 45px, hsla(200, 100%, 80%, 0.5), transparent),
+    radial-gradient(2px 3px at 135px 85px, hsla(190, 100%, 70%, 0.4), transparent),
+    radial-gradient(3px 2px at 165px 35px, hsla(185, 100%, 60%, 0.3), transparent),
+    radial-gradient(1px 2px at 185px 65px, hsla(175, 100%, 80%, 0.35), transparent);
   background-repeat: repeat;
-  background-size: 200px 100px;
-  animation: water-flow 15s linear infinite;
+  background-size: 250px 120px;
+  animation: water-current 12s ease-in-out infinite;
 }
 
 .water-particles::after {
   background-image: 
-    radial-gradient(1px 1px at 60px 20px, hsla(195, 100%, 80%, 0.2), transparent),
-    radial-gradient(2px 2px at 100px 60px, hsla(180, 100%, 70%, 0.3), transparent),
-    radial-gradient(1px 1px at 140px 10px, hsla(200, 100%, 60%, 0.2), transparent),
-    radial-gradient(1px 1px at 180px 50px, hsla(190, 100%, 90%, 0.25), transparent);
+    radial-gradient(2px 4px at 65px 25px, hsla(195, 100%, 80%, 0.3), transparent),
+    radial-gradient(3px 2px at 105px 65px, hsla(180, 100%, 70%, 0.4), transparent),
+    radial-gradient(2px 3px at 145px 15px, hsla(200, 100%, 60%, 0.3), transparent),
+    radial-gradient(4px 2px at 185px 55px, hsla(190, 100%, 90%, 0.35), transparent),
+    radial-gradient(2px 2px at 205px 85px, hsla(175, 100%, 75%, 0.25), transparent);
   background-repeat: repeat;
-  background-size: 220px 120px;
-  animation: water-flow 18s linear infinite reverse;
+  background-size: 280px 140px;
+  animation: water-current 16s ease-in-out infinite reverse;
 }
 
 @layer components {

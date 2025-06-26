@@ -41,15 +41,51 @@ export default function Dashboard() {
 
         {/* Floating Water Droplets */}
         <div className="absolute inset-0">
-          {[...Array(12)].map((_, i) => (
+          {[...Array(18)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-2 h-2 bg-gradient-to-br from-cyan-400/20 to-blue-500/30 rounded-full"
+              className="absolute bg-gradient-to-br from-cyan-400/25 to-blue-500/35 rounded-full"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
-                animation: `water-wave ${6 + Math.random() * 4}s ease-in-out infinite`,
-                animationDelay: `${Math.random() * 3}s`,
+                width: `${2 + Math.random() * 3}px`,
+                height: `${2 + Math.random() * 3}px`,
+                animation: `wave-motion ${5 + Math.random() * 6}s ease-in-out infinite`,
+                animationDelay: `${Math.random() * 4}s`,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Dynamic Water Currents */}
+        <div className="absolute inset-0">
+          {[...Array(6)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute h-1 bg-gradient-to-r from-transparent via-cyan-400/15 to-transparent"
+              style={{
+                top: `${15 + i * 15}%`,
+                width: '100%',
+                animation: `water-current ${8 + i * 2}s linear infinite`,
+                animationDelay: `${i * 1.2}s`,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Flowing Wave Lines */}
+        <div className="absolute inset-0">
+          {[...Array(4)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-full opacity-10"
+              style={{
+                top: `${25 + i * 20}%`,
+                height: '3px',
+                background: `linear-gradient(90deg, transparent, hsla(195, 100%, 70%, 0.6), transparent)`,
+                borderRadius: '50%',
+                animation: `water-current ${12 + i * 3}s ease-in-out infinite`,
+                animationDelay: `${i * 2}s`,
               }}
             />
           ))}
