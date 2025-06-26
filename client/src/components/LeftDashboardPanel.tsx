@@ -222,7 +222,7 @@ export function LeftDashboardPanel() {
           <h3 className="text-cyan-400 font-semibold">Performance</h3>
         </div>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 mb-4">
           {[
             { icon: Droplets, label: "Flow Rate", value: 85, max: 100, display: "2.4k L/s", color: "#3b82f6" },
             { icon: Zap, label: "Power", value: 68, max: 100, display: "847 kW", color: "#eab308" },
@@ -269,6 +269,36 @@ export function LeftDashboardPanel() {
               </div>
             );
           })}
+        </div>
+
+        {/* System Performance Matrix */}
+        <div className="bg-slate-800/20 rounded-lg p-3 border border-cyan-500/20">
+          <div className="text-cyan-400 font-semibold text-sm mb-3 flex items-center gap-2">
+            <div className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse"></div>
+            System Performance
+          </div>
+          
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { metric: 'MTBF', value: '2.4k', unit: 'h', color: '#10b981' },
+              { metric: 'Uptime', value: '99.8', unit: '%', color: '#3b82f6' },
+              { metric: 'Alerts', value: '3', unit: 'active', color: '#f59e0b' },
+              { metric: 'Energy', value: '847', unit: 'kWh', color: '#a855f7' }
+            ].map((item, index) => (
+              <div key={index} className="bg-slate-800/40 rounded-lg p-2 border border-slate-600/20">
+                <div className="text-center">
+                  <div 
+                    className="text-sm font-mono font-bold"
+                    style={{ color: item.color }}
+                  >
+                    {item.value}
+                  </div>
+                  <div className="text-xs text-slate-400">{item.unit}</div>
+                  <div className="text-xs text-slate-500 font-mono">{item.metric}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

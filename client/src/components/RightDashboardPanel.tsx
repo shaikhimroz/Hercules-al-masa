@@ -263,38 +263,7 @@ export function RightDashboardPanel() {
         </div>
 
 
-        {/* System Performance Matrix */}
-        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 to-pink-500/5"></div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2">
-              <Clock className="w-4 h-4 text-red-400" />
-              <h4 className="text-red-400 font-semibold text-sm">System Performance</h4>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { metric: 'MTBF', value: '2.4k', unit: 'h', color: '#10b981' },
-                { metric: 'Uptime', value: '99.8', unit: '%', color: '#3b82f6' },
-                { metric: 'Alerts', value: '3', unit: 'active', color: '#f59e0b' },
-                { metric: 'Energy', value: '847', unit: 'kWh', color: '#a855f7' }
-              ].map((item, index) => (
-                <div key={index} className="bg-slate-800/50 rounded-lg p-2 border border-slate-600/30">
-                  <div className="text-center">
-                    <div 
-                      className="text-sm font-mono font-bold"
-                      style={{ color: item.color }}
-                    >
-                      {item.value}
-                    </div>
-                    <div className="text-xs text-slate-400">{item.unit}</div>
-                    <div className="text-xs text-slate-500 font-mono">{item.metric}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+
 
         {/* Network Connectivity Status */}
         <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
