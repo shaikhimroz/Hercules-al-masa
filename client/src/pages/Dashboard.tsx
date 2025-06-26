@@ -85,7 +85,7 @@ export default function Dashboard() {
                   }}
                 />
                 <div className="h-4 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
-                <div className="text-sm text-slate-300 font-bold tracking-wider uppercase" style={{ fontFamily: 'system-ui, -apple-system, sans-serif', letterSpacing: '0.1em' }}>Water Management System</div>
+                <div className="text-sm text-slate-300 font-bold tracking-wider uppercase" style={{ fontFamily: 'system-ui, -apple-system, sans-serif', letterSpacing: '0.1em' }}>Water Monitor Module</div>
               </div>
             </div>
             
