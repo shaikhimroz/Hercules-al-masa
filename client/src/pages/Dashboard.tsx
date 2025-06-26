@@ -18,74 +18,39 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="h-screen overflow-hidden relative water-particles">
-      {/* Subtle 3D Water Background Effects */}
+    <div className="h-screen overflow-hidden relative">
+      {/* Enhanced Background with Matrix Effect */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        {/* Gentle Water Ripples */}
+        {/* Animated Grid Background */}
+        <div className="absolute inset-0 cyber-grid opacity-20" />
+        
+        {/* Matrix Rain Effect */}
         <div className="absolute inset-0">
-          {[...Array(8)].map((_, i) => (
+          {[...Array(20)].map((_, i) => (
             <div
               key={i}
-              className="absolute rounded-full border border-cyan-400/10"
+              className="absolute w-px bg-gradient-to-b from-transparent via-[hsl(120,100%,70%)] to-transparent opacity-30"
               style={{
-                left: `${20 + i * 10}%`,
-                top: `${30 + (i % 3) * 20}%`,
-                width: `${80 + i * 20}px`,
-                height: `${80 + i * 20}px`,
-                animation: `water-ripple ${8 + i * 2}s ease-in-out infinite`,
-                animationDelay: `${i * 1.5}s`,
+                left: `${i * 5}%`,
+                height: '100px',
+                animation: `matrix-rain ${3 + Math.random() * 4}s linear infinite`,
+                animationDelay: `${Math.random() * 2}s`,
               }}
             />
           ))}
         </div>
 
-        {/* Floating Water Droplets */}
+        {/* Floating Particles */}
         <div className="absolute inset-0">
-          {[...Array(18)].map((_, i) => (
+          {[...Array(30)].map((_, i) => (
             <div
               key={i}
-              className="absolute bg-gradient-to-br from-cyan-400/25 to-blue-500/35 rounded-full"
+              className="absolute w-1 h-1 bg-[hsl(180,100%,50%)] rounded-full opacity-40 animate-float"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
-                width: `${2 + Math.random() * 3}px`,
-                height: `${2 + Math.random() * 3}px`,
-                animation: `wave-motion ${5 + Math.random() * 6}s ease-in-out infinite`,
-                animationDelay: `${Math.random() * 4}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Dynamic Water Currents */}
-        <div className="absolute inset-0">
-          {[...Array(6)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute h-1 bg-gradient-to-r from-transparent via-cyan-400/15 to-transparent"
-              style={{
-                top: `${15 + i * 15}%`,
-                width: '100%',
-                animation: `water-current ${8 + i * 2}s linear infinite`,
-                animationDelay: `${i * 1.2}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Flowing Wave Lines */}
-        <div className="absolute inset-0">
-          {[...Array(4)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-full opacity-10"
-              style={{
-                top: `${25 + i * 20}%`,
-                height: '3px',
-                background: `linear-gradient(90deg, transparent, hsla(195, 100%, 70%, 0.6), transparent)`,
-                borderRadius: '50%',
-                animation: `water-current ${12 + i * 3}s ease-in-out infinite`,
-                animationDelay: `${i * 2}s`,
+                animation: `data-flow ${4 + Math.random() * 6}s ease-in-out infinite`,
+                animationDelay: `${Math.random() * 2}s`,
               }}
             />
           ))}
@@ -96,7 +61,7 @@ export default function Dashboard() {
       <div className="h-screen p-2 flex flex-col gap-2 relative z-10">
         
         {/* Header Control Panel */}
-        <div className="flex-shrink-0 h-16 holographic-panel p-3 flex items-center justify-between relative">
+        <div className="flex-shrink-0 h-16 holographic rounded-lg p-3 flex items-center justify-between relative overflow-hidden">
           {/* Scanning Line Effect */}
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-[hsl(180,100%,50%)] to-transparent animate-data-flow" />
