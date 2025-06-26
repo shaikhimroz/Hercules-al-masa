@@ -16,7 +16,6 @@ const mainNavItems: NavItem[] = [
 const facilityNavItems: NavItem[] = [
   { id: "overview", label: "Facility Overview", icon: "📊", path: "/facility/%id/overview" },
   { id: "process", label: "Process Flow", icon: "🔄", path: "/facility/%id/process" },
-  { id: "machines", label: "Machine Monitoring", icon: "⚙️", path: "/facility/%id/machines" },
   { id: "quality", label: "Water Quality", icon: "💧", path: "/facility/%id/quality" },
   { id: "energy", label: "Energy Monitoring", icon: "⚡", path: "/facility/%id/energy" },
   { id: "maintenance", label: "Maintenance", icon: "🔧", path: "/facility/%id/maintenance" },
