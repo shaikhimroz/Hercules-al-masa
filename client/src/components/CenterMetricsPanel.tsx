@@ -172,9 +172,7 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Pressure 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-amber-900/20 to-slate-800/80 rounded-xl p-4 border border-amber-500/30 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 via-transparent to-amber-600/5"></div>
-        <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent animate-pulse"></div>
+      <div className="geometric-panel p-4">
         
         <div className="relative z-10 text-center">
           <div className="flex items-center justify-between mb-2">
@@ -201,9 +199,7 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Energy 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-emerald-900/20 to-slate-800/80 rounded-xl p-4 border border-emerald-500/30 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-emerald-600/5"></div>
-        <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent animate-pulse"></div>
+      <div className="holographic-panel p-4">
         
         <div className="relative z-10 text-center">
           <div className="flex items-center justify-between mb-2">
@@ -230,9 +226,7 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Quality 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-cyan-900/20 to-slate-800/80 rounded-xl p-4 border border-cyan-500/30 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-cyan-600/5"></div>
-        <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-cyan-400/80 to-transparent animate-pulse"></div>
+      <div className="geometric-panel p-4">
         
         <div className="relative z-10 text-center">
           <div className="flex items-center justify-between mb-2">
