@@ -58,7 +58,6 @@ export default function Dashboard() {
           ))}
         </div>
       </div>
-
       {/* Main Layout Container - Flexbox Layout */}
       <div className="h-screen p-2 flex flex-col gap-2 relative z-10">
         
@@ -86,9 +85,7 @@ export default function Dashboard() {
                   }}
                 />
                 <div className="h-6 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
-                <div className="text-sm text-slate-300 font-medium tracking-wide">
-                  Water Management System
-                </div>
+                <div className="text-sm text-slate-300 font-medium tracking-wide">Water Monitoring Module</div>
               </div>
             </div>
             
@@ -144,7 +141,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-
       {/* Ambient Glow Effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 left-0 w-64 h-64 bg-[hsl(180,100%,50%)] rounded-full opacity-5 blur-3xl animate-float" />
