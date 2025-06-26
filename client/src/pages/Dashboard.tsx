@@ -73,11 +73,13 @@ export default function Dashboard() {
           </div>
           
           <div className="flex items-center space-x-6 z-10">
-            <img 
-              src={herculesLogo} 
-              alt="Hercules v2.0" 
-              className="h-12 object-contain opacity-90"
-            />
+            <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-slate-600/40">
+              <img 
+                src={herculesLogo} 
+                alt="Hercules v2.0" 
+                className="h-8 object-contain"
+              />
+            </div>
             <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
               Water Management System
             </div>
