@@ -38,30 +38,30 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
 
   return (
     <div className="relative w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl overflow-hidden">
-      {/* Clean Header Design */}
-      <div className="absolute top-3 left-1/2 transform -translate-x-1/2 z-20 text-center">
-        <div className="bg-slate-900/95 backdrop-blur-md rounded-2xl px-6 py-3 border border-cyan-500/20 shadow-2xl">
-          <h3 className="text-cyan-400 text-xl font-bold tracking-wide mb-1">
+      {/* Optimized Header Design */}
+      <div className="absolute top-2 left-1/2 transform -translate-x-1/2 z-20 text-center">
+        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl px-5 py-3 border border-cyan-500/25 shadow-2xl">
+          <h3 className="text-cyan-400 text-lg font-bold tracking-wide mb-1">
             Live Network Monitoring
           </h3>
-          <p className="text-slate-400 text-sm font-medium">Saudi Arabia Water Facilities</p>
+          <p className="text-slate-400 text-xs font-medium mb-3">Saudi Arabia Water Facilities</p>
           
-          {/* Integrated Status Legend */}
-          <div className="flex justify-center gap-4 mt-3 pt-3 border-t border-slate-700/40">
-            <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full shadow-sm"></div>
+          {/* Compact Status Legend */}
+          <div className="flex justify-center gap-3 pt-2 border-t border-slate-700/30">
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-emerald-400 rounded-full shadow-sm"></div>
               <span className="text-slate-300 text-xs font-medium">Operational</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 bg-amber-400 rounded-full shadow-sm"></div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-amber-400 rounded-full shadow-sm"></div>
               <span className="text-slate-300 text-xs font-medium">Warning</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 bg-red-400 rounded-full shadow-sm"></div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-red-400 rounded-full shadow-sm"></div>
               <span className="text-slate-300 text-xs font-medium">Offline</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 bg-yellow-400 rounded-full shadow-sm border border-yellow-500/50"></div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-yellow-400 rounded-full shadow-sm border border-yellow-500/50"></div>
               <span className="text-slate-300 text-xs font-medium">Hub</span>
             </div>
           </div>
