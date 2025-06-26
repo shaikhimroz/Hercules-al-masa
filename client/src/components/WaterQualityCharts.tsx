@@ -133,7 +133,7 @@ export function WaterQualityCharts() {
   return (
     <>
       {/* Water Quality Monitoring - Top Left */}
-      <div className="absolute top-16 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-blue-500/30 w-80">
+      <div className="absolute top-12 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-blue-500/30 w-80">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
           <h3 className="text-blue-400 text-sm font-semibold">Water Quality Trends</h3>
