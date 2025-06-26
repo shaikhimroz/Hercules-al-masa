@@ -8,6 +8,7 @@ import { CenterMetricsPanel } from "@/components/CenterMetricsPanel";
 import { KPIVisualizationCards } from "@/components/KPIVisualizationCards";
 import { mockFacilities, aggregateMetrics } from "@/lib/mockData";
 import { Facility } from "@shared/schema";
+import herculesLogo from "@assets/image_1750924020454.png";
 
 export default function Dashboard() {
   const [selectedFacility, setSelectedFacility] = useState<Facility | null>(null);
@@ -72,8 +73,13 @@ export default function Dashboard() {
           </div>
           
           <div className="flex items-center space-x-6 z-10">
-            <div className="text-xl font-bold hologram-text font-mono">
-              HERCULES - WATER MANAGEMENT SYSTEM
+            <img 
+              src={herculesLogo} 
+              alt="Hercules v2.0" 
+              className="h-8 object-contain"
+            />
+            <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
+              Water Management System
             </div>
             <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
               {new Date().toLocaleString()} | SECTOR 7-G
