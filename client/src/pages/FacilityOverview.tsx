@@ -119,20 +119,29 @@ export default function FacilityOverview() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex space-x-2 mb-4">
-          {navigationItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleNavigation(item.path)}
-              className={`px-4 py-2 rounded-lg font-mono text-xs transition-all duration-300 ${
-                item.id === 'overview' 
-                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-lg shadow-cyan-500/20' 
-                  : 'bg-slate-800/50 text-slate-400 border border-slate-600/30 hover:bg-cyan-500/10 hover:text-cyan-300'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex space-x-2">
+            {navigationItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleNavigation(item.path)}
+                className={`px-4 py-2 rounded-lg font-mono text-xs transition-all duration-300 ${
+                  item.id === 'overview' 
+                    ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-lg shadow-cyan-500/20' 
+                    : 'bg-slate-800/50 text-slate-400 border border-slate-600/30 hover:bg-cyan-500/10 hover:text-cyan-300'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          
+          <button
+            onClick={() => setLocation('/')}
+            className="px-4 py-2 rounded-lg font-mono text-xs transition-all duration-300 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 hover:text-emerald-300 shadow-lg shadow-emerald-500/20"
+          >
+            ← Back to Dashboard
+          </button>
         </div>
 
         {/* Main 3D Dashboard Grid */}

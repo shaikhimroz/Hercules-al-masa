@@ -271,24 +271,33 @@ export default function EnergyMonitoring() {
             ))}
           </div>
 
-          <div className="flex space-x-2">
-            {[
-              { key: 'realtime', label: 'Real-time' },
-              { key: 'trends', label: 'Trends' },
-              { key: 'forecasting', label: 'Forecasting' }
-            ].map((mode) => (
-              <button
-                key={mode.key}
-                onClick={() => setEnergyMode(mode.key as any)}
-                className={`px-3 py-1 rounded font-mono text-xs transition-all duration-300 ${
-                  energyMode === mode.key
-                    ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' 
-                    : 'bg-slate-800/50 text-slate-400 border border-slate-600/30 hover:bg-yellow-500/10'
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
+          <div className="flex items-center space-x-3">
+            <div className="flex space-x-2">
+              {[
+                { key: 'realtime', label: 'Real-time' },
+                { key: 'trends', label: 'Trends' },
+                { key: 'forecasting', label: 'Forecasting' }
+              ].map((mode) => (
+                <button
+                  key={mode.key}
+                  onClick={() => setEnergyMode(mode.key as any)}
+                  className={`px-3 py-1 rounded font-mono text-xs transition-all duration-300 ${
+                    energyMode === mode.key
+                      ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' 
+                      : 'bg-slate-800/50 text-slate-400 border border-slate-600/30 hover:bg-yellow-500/10'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+            
+            <button
+              onClick={() => setLocation('/')}
+              className="px-4 py-2 rounded-lg font-mono text-xs transition-all duration-300 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 hover:text-emerald-300 shadow-lg shadow-emerald-500/20"
+            >
+              ← Back to Dashboard
+            </button>
           </div>
         </div>
 
