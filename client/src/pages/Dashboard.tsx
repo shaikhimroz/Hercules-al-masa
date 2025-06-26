@@ -72,15 +72,12 @@ export default function Dashboard() {
             <div className="data-particle" style={{ top: '70%', animationDelay: '2s' }} />
           </div>
           
-          <div className="flex items-center space-x-4 z-10">
-            <HerculesLogo className="w-10 h-10" />
-            <div className="flex flex-col">
-              <HerculesTextLogo className="text-xl font-bold" />
-              <div className="text-sm text-[hsl(158,100%,50%)] font-mono -mt-1">
-                Water Management System
-              </div>
+          <div className="flex items-center space-x-6 z-10">
+            <HerculesTextLogo className="h-8" />
+            <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
+              Water Management System
             </div>
-            <div className="text-sm text-[hsl(158,100%,50%)] font-mono ml-6">
+            <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
               {new Date().toLocaleString()} | SECTOR 7-G
             </div>
           </div>
