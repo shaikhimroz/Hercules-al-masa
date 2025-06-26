@@ -133,7 +133,7 @@ export function WaterQualityCharts() {
   return (
     <>
       {/* Water Quality Monitoring - Top Left */}
-      <div className="absolute top-20 left-4 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-blue-500/30 w-72">
+      <div className="absolute top-16 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-blue-500/30 w-80">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
           <h3 className="text-blue-400 text-sm font-semibold">Water Quality Trends</h3>
@@ -145,7 +145,7 @@ export function WaterQualityCharts() {
               <span className="text-slate-300 text-xs">pH Level</span>
               <span className="text-blue-400 text-xs font-mono">7.3</span>
             </div>
-            <WaterQualityTrend data={phData} color="#3b82f6" width={240} height={40} />
+            <WaterQualityTrend data={phData} color="#3b82f6" width={260} height={35} />
           </div>
           
           <div className="bg-slate-800/50 rounded-lg p-2">
@@ -153,13 +153,13 @@ export function WaterQualityCharts() {
               <span className="text-slate-300 text-xs">Turbidity</span>
               <span className="text-emerald-400 text-xs font-mono">0.9 NTU</span>
             </div>
-            <WaterQualityTrend data={turbidityData} color="#10b981" width={240} height={40} />
+            <WaterQualityTrend data={turbidityData} color="#10b981" width={260} height={35} />
           </div>
         </div>
       </div>
 
       {/* Treatment Efficiency - Top Right */}
-      <div className="absolute top-20 right-4 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-emerald-500/30 w-64">
+      <div className="absolute top-16 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-emerald-500/30 w-72">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
           <h3 className="text-emerald-400 text-sm font-semibold">Treatment Efficiency</h3>
@@ -167,26 +167,26 @@ export function WaterQualityCharts() {
         
         <div className="grid grid-cols-2 gap-3">
           <div className="text-center">
-            <QualityRadial value={96.8} max={100} color="#10b981" size={50} />
+            <QualityRadial value={96.8} max={100} color="#10b981" size={48} />
             <div className="text-xs text-slate-300 mt-1">Filtration</div>
           </div>
           <div className="text-center">
-            <QualityRadial value={94.2} max={100} color="#06b6d4" size={50} />
+            <QualityRadial value={94.2} max={100} color="#06b6d4" size={48} />
             <div className="text-xs text-slate-300 mt-1">Purification</div>
           </div>
           <div className="text-center">
-            <QualityRadial value={98.5} max={100} color="#8b5cf6" size={50} />
+            <QualityRadial value={98.5} max={100} color="#8b5cf6" size={48} />
             <div className="text-xs text-slate-300 mt-1">Disinfection</div>
           </div>
           <div className="text-center">
-            <QualityRadial value={97.1} max={100} color="#f59e0b" size={50} />
+            <QualityRadial value={97.1} max={100} color="#f59e0b" size={48} />
             <div className="text-xs text-slate-300 mt-1">Conditioning</div>
           </div>
         </div>
       </div>
 
       {/* Chemical Dosing - Bottom Left */}
-      <div className="absolute bottom-4 left-4 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 w-72">
+      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-purple-500/30 w-80">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
           <h3 className="text-purple-400 text-sm font-semibold">Chemical Dosing</h3>
@@ -221,7 +221,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Production Analytics - Bottom Right */}
-      <div className="absolute bottom-4 right-4 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/30 w-64">
+      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-cyan-500/30 w-72">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
           <h3 className="text-cyan-400 text-sm font-semibold">Production Analytics</h3>
@@ -233,7 +233,7 @@ export function WaterQualityCharts() {
               <span className="text-slate-300 text-xs">Daily Output</span>
               <span className="text-cyan-400 text-xs font-mono">18.4M L</span>
             </div>
-            <WaterQualityTrend data={chlorineData} color="#06b6d4" width={220} height={30} />
+            <WaterQualityTrend data={chlorineData} color="#06b6d4" width={240} height={30} />
           </div>
           
           <div className="grid grid-cols-3 gap-2 text-center">

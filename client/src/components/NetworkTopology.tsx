@@ -46,6 +46,28 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
         <p className="text-slate-400 text-sm">Saudi Arabia Water Facilities</p>
       </div>
 
+      {/* Legend - Below Header */}
+      <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg px-4 py-2 border border-slate-700/50">
+        <div className="flex gap-6 text-xs">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-green-400 rounded-full"></div>
+            <span className="text-slate-300">Operational</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-amber-400 rounded-full"></div>
+            <span className="text-slate-300">Warning</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-red-400 rounded-full"></div>
+            <span className="text-slate-300">Offline</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-yellow-400 rounded-full border border-yellow-500"></div>
+            <span className="text-slate-300">Central Hub</span>
+          </div>
+        </div>
+      </div>
+
       {/* SVG Network Visualization */}
       <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
         {/* Background Grid */}
