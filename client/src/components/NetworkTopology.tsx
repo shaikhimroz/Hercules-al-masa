@@ -85,6 +85,17 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
             </feMerge>
           </filter>
 
+          {/* Red Glow Filter for Offline Nodes */}
+          <filter id="redGlow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+            <feFlood floodColor="#ff4444" floodOpacity="0.9"/>
+            <feComposite in2="coloredBlur" operator="in"/>
+            <feMerge> 
+              <feMergeNode/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+
           {/* Arrow Marker */}
           <marker id="arrowhead" markerWidth="10" markerHeight="7" 
                   refX="9" refY="3.5" orient="auto">
@@ -158,7 +169,7 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
                 stroke="white"
                 strokeWidth="0.3"
                 opacity="0.9"
-                filter="url(#glow)"
+                filter={facility.status === "offline" ? "url(#redGlow)" : "url(#glow)"}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
                 onClick={() => onFacilityClick?.(facility)}
               >
