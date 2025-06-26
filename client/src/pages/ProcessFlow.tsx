@@ -1,253 +1,630 @@
 import { useState, useEffect } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { mockFacilities } from "@/lib/mockData";
+
+const navigationItems = [
+  { id: "overview", label: "Overview", path: "/facility/%id/overview" },
+  { id: "process", label: "Process Flow", path: "/facility/%id/process" },
+  { id: "quality", label: "Water Quality", path: "/facility/%id/quality" },
+  { id: "energy", label: "Energy", path: "/facility/%id/energy" },
+  { id: "maintenance", label: "Maintenance", path: "/facility/%id/maintenance" },
+  { id: "chemical", label: "Chemical", path: "/facility/%id/chemical" },
+];
 
 export default function ProcessFlow() {
   const [, params] = useRoute("/facility/:id/process");
+  const [, setLocation] = useLocation();
+  const [selectedEquipment, setSelectedEquipment] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'overview' | 'detailed' | 'simulation'>('overview');
+  
   const facilityId = params?.id ? parseInt(params.id) : 1;
   const facility = mockFacilities.find(f => f.id === facilityId) || mockFacilities[0];
-  const [animationFrame, setAnimationFrame] = useState(0);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAnimationFrame(prev => (prev + 1) % 100);
-    }, 100);
-    return () => clearInterval(interval);
-  }, []);
-
-  const liveData = {
-    pretreatment: { flow: 2847, pressure: 4.2, conductivity: 1456 },
-    ro: { flow: 2234, pressure: 8.7, conductivity: 156 },
-    storage: { level: 78, flow: 2156, pressure: 2.1 },
-    distribution: { flow: 2089, pressure: 3.8, conductivity: 145 }
+  const handleNavigation = (path: string) => {
+    setLocation(path.replace('%id', facilityId.toString()));
   };
 
-  const pumpStatuses = [
-    { id: "P001", name: "Feed Pump 1", status: "online", speed: 87, power: 45.2 },
-    { id: "P002", name: "Feed Pump 2", status: "online", speed: 92, power: 52.1 },
-    { id: "P003", name: "HP Pump 1", status: "online", speed: 95, power: 145.8 },
-    { id: "P004", name: "HP Pump 2", status: "standby", speed: 0, power: 0 },
-    { id: "P005", name: "Distribution", status: "online", speed: 78, power: 32.4 }
+  // Process equipment with live data
+  const processEquipment = [
+    { 
+      id: 'intake-pump', 
+      name: 'Intake Pump A1', 
+      type: 'pump',
+      status: 'operational', 
+      flow: 2450, 
+      pressure: 4.2, 
+      power: 85.5,
+      speed: 1750,
+      efficiency: 94.2,
+      x: 15, 
+      y: 20,
+      connections: ['screen-1']
+    },
+    { 
+      id: 'screen-1', 
+      name: 'Bar Screen #1', 
+      type: 'screen',
+      status: 'operational', 
+      flow: 2450, 
+      pressure: 4.0, 
+      differential: 0.15,
+      cleanCycles: 12,
+      x: 35, 
+      y: 20,
+      connections: ['coag-tank']
+    },
+    { 
+      id: 'coag-tank', 
+      name: 'Coagulation Tank', 
+      type: 'tank',
+      status: 'warning', 
+      flow: 2450, 
+      level: 78.5, 
+      mixerSpeed: 45,
+      chemDose: 12.5,
+      retention: 18.5,
+      x: 55, 
+      y: 25,
+      connections: ['sed-basin']
+    },
+    { 
+      id: 'sed-basin', 
+      name: 'Sedimentation Basin', 
+      type: 'basin',
+      status: 'operational', 
+      flow: 2400, 
+      turbidity: 2.8, 
+      sludgeLevel: 15.2,
+      overflow: 1.2,
+      x: 75, 
+      y: 20,
+      connections: ['filter-bank']
+    },
+    { 
+      id: 'filter-bank', 
+      name: 'Sand Filter Bank', 
+      type: 'filter',
+      status: 'operational', 
+      flow: 2380, 
+      pressure: 2.1, 
+      backwashCycle: 45,
+      turbidityOut: 0.12,
+      x: 85, 
+      y: 40,
+      connections: ['clearwell']
+    },
+    { 
+      id: 'clearwell', 
+      name: 'Clear Well Storage', 
+      type: 'storage',
+      status: 'operational', 
+      level: 85.2, 
+      volume: 5420, 
+      residence: 4.2,
+      chlorineLevel: 0.8,
+      x: 75, 
+      y: 65,
+      connections: ['dist-pump']
+    },
+    { 
+      id: 'dist-pump', 
+      name: 'Distribution Pump', 
+      type: 'pump',
+      status: 'operational', 
+      flow: 2350, 
+      pressure: 6.8, 
+      power: 125.8,
+      speed: 1650,
+      efficiency: 92.1,
+      x: 45, 
+      y: 75,
+      connections: []
+    }
   ];
 
-  const alerts = [
-    { severity: "medium", message: "RO Recovery Rate Below Target", location: "RO System" },
-    { severity: "low", message: "Filter Differential Pressure High", location: "Pretreatment" }
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'operational': return '#00ff88';
+      case 'warning': return '#ffaa00';
+      case 'maintenance': return '#ff8800';
+      case 'offline': return '#ff4444';
+      default: return '#00ccff';
+    }
+  };
+
+  const getEquipmentIcon = (type: string) => {
+    switch (type) {
+      case 'pump': return '⚙';
+      case 'tank': return '🔲';
+      case 'filter': return '▦';
+      case 'basin': return '⬜';
+      case 'screen': return '|||';
+      case 'storage': return '🔳';
+      default: return '⚪';
+    }
+  };
+
+  const bottlenecks = [
+    { equipment: 'Coagulation Tank', issue: 'Chemical dosing variance', severity: 'medium', impact: '2.1% efficiency loss' },
+    { equipment: 'Filter Bank', issue: 'Approaching backwash cycle', severity: 'low', impact: 'Scheduled maintenance' }
   ];
 
   return (
-    <div className="h-screen overflow-hidden p-4">
-      {/* Header */}
-      <div className="cyberpunk-card rounded-lg p-4 mb-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl text-[hsl(180,100%,50%)] font-mono text-glow">
-              Process Flow Diagram - {facility.name}
-            </h1>
-            <div className="text-sm text-gray-400 font-mono">
-              Real-time Process Visualization | Last Updated: {new Date().toLocaleString()}
+    <div className="h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative">
+      {/* Dynamic Process Background */}
+      <div className="absolute inset-0 opacity-20">
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_15%_25%,rgba(0,255,255,0.2)_0%,transparent_50%)]"></div>
+        <div className="absolute center left-0 w-full h-full bg-[radial-gradient(circle_at_85%_45%,rgba(255,170,0,0.15)_0%,transparent_50%)]"></div>
+        <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(circle_at_75%_75%,rgba(170,0,255,0.15)_0%,transparent_50%)]"></div>
+        
+        {/* Animated Flow Grid */}
+        <div className="absolute inset-0" style={{
+          backgroundImage: `
+            linear-gradient(rgba(0,255,255,0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,255,255,0.1) 1px, transparent 1px)
+          `,
+          backgroundSize: '60px 60px',
+          animation: 'grid-flow 20s linear infinite'
+        }}></div>
+        
+        {/* Process Flow Particles */}
+        {[...Array(35)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full opacity-50"
+            style={{
+              width: `${1 + Math.random() * 2}px`,
+              height: `${1 + Math.random() * 2}px`,
+              backgroundColor: ['#00ffff', '#00ff88', '#ffaa00', '#8800ff'][Math.floor(Math.random() * 4)],
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animation: `process-flow ${8 + Math.random() * 12}s ease-in-out infinite`,
+              animationDelay: `${Math.random() * 4}s`,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="relative z-10 h-full p-4">
+        {/* Enhanced Process Header */}
+        <div className="flex items-center justify-between w-full bg-gradient-to-r from-slate-900/90 via-slate-800/70 to-slate-900/90 backdrop-blur-md rounded-lg px-6 py-4 border border-cyan-500/20 shadow-lg shadow-cyan-500/10 mb-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-3 h-3 bg-gradient-to-r from-blue-400 to-cyan-500 rounded-full shadow-lg shadow-blue-400/50 animate-pulse"></div>
+            <div className="h-8 w-px bg-gradient-to-b from-transparent via-blue-400/40 to-transparent"></div>
+            <div>
+              <h1 className="text-lg text-slate-100 font-bold tracking-wider uppercase" style={{ fontFamily: 'system-ui, -apple-system, sans-serif', letterSpacing: '0.1em' }}>
+                {facility.name} - Process Flow Diagram
+              </h1>
+              <div className="text-xs text-blue-400 font-mono">Live Process Data | Equipment Status | Flow Optimization</div>
             </div>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full animate-glow-pulse" />
-            <span className="text-sm font-mono text-[hsl(158,100%,50%)]">LIVE DATA</span>
+          
+          <div className="flex items-center space-x-6 text-xs font-mono">
+            <div className="flex items-center space-x-2">
+              <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+              <span className="text-blue-400">PROCESS ACTIVE</span>
+            </div>
+            <div className="text-slate-400">|</div>
+            <div className="text-slate-300">Flow Rate: 2,350 m³/h</div>
+            <div className="text-slate-400">|</div>
+            <div className="px-3 py-1 bg-orange-500/15 rounded-md text-orange-300 border border-orange-500/30 font-semibold">
+              {bottlenecks.length} ALERTS
+            </div>
           </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex space-x-2 mb-4">
+          {navigationItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => handleNavigation(item.path)}
+              className={`px-4 py-2 rounded-lg font-mono text-xs transition-all duration-300 ${
+                item.id === 'process' 
+                  ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30 shadow-lg shadow-blue-500/20' 
+                  : 'bg-slate-800/50 text-slate-400 border border-slate-600/30 hover:bg-blue-500/10 hover:text-blue-300'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* View Mode Controls */}
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex space-x-2">
+            {[
+              { key: 'overview', label: 'Process Overview' },
+              { key: 'detailed', label: 'Detailed View' },
+              { key: 'simulation', label: 'Flow Simulation' }
+            ].map((mode) => (
+              <button
+                key={mode.key}
+                onClick={() => setViewMode(mode.key as any)}
+                className={`px-4 py-2 rounded-lg font-mono text-xs transition-all duration-300 ${
+                  viewMode === mode.key
+                    ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-lg shadow-cyan-500/20' 
+                    : 'bg-slate-800/50 text-slate-400 border border-slate-600/30 hover:bg-cyan-500/10 hover:text-cyan-300'
+                }`}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
+          
+          <div className="text-xs text-slate-400 font-mono">
+            Last updated: {new Date().toLocaleTimeString()} | Auto-refresh: ON
+          </div>
+        </div>
+
+        {/* Main Process Dashboard */}
+        <div className="grid grid-cols-12 grid-rows-6 gap-4 h-[calc(100vh-220px)]">
+          
+          {/* Interactive Process Flow Diagram */}
+          <div className="col-span-9 row-span-5 bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-md rounded-xl border border-blue-500/20 shadow-lg shadow-blue-500/10 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-cyan-500/5"></div>
+            
+            {/* PFD Header */}
+            <div className="relative z-10 p-4 border-b border-blue-500/20">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                  <h3 className="text-blue-400 font-mono text-sm font-semibold">ANIMATED PROCESS FLOW DIAGRAM</h3>
+                </div>
+                <div className="flex items-center space-x-4 text-xs font-mono">
+                  <div className="text-slate-400">Flow Direction: →</div>
+                  <div className="text-slate-400">Live Tags: Active</div>
+                  <div className="text-slate-400">Process Status: Normal</div>
+                </div>
+              </div>
+            </div>
+
+            {/* 3D Process Visualization */}
+            <div className="relative h-full p-6">
+              <svg viewBox="0 0 100 100" className="w-full h-full">
+                <defs>
+                  {/* Flow Gradients */}
+                  <linearGradient id="waterFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#0080ff" stopOpacity="0.6"/>
+                    <stop offset="50%" stopColor="#00ffff" stopOpacity="0.8"/>
+                    <stop offset="100%" stopColor="#0080ff" stopOpacity="0.6"/>
+                  </linearGradient>
+                  <linearGradient id="processFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#00ff88" stopOpacity="0.4"/>
+                    <stop offset="50%" stopColor="#00ffff" stopOpacity="0.7"/>
+                    <stop offset="100%" stopColor="#00ff88" stopOpacity="0.4"/>
+                  </linearGradient>
+                  
+                  {/* Equipment Shadows */}
+                  <filter id="equipment-glow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                    <feMerge> 
+                      <feMergeNode in="coloredBlur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                {/* Process Flow Lines with Animation */}
+                <g stroke="url(#waterFlow)" strokeWidth="3" fill="none">
+                  {/* Main process line */}
+                  <path 
+                    d="M15,20 L35,20 L55,25 L75,20 L85,40 L75,65 L45,75"
+                    className="animate-pulse"
+                    strokeDasharray="5,5"
+                  >
+                    <animate attributeName="stroke-dashoffset" 
+                             values="0;10" 
+                             dur="2s" 
+                             repeatCount="indefinite"/>
+                  </path>
+                  
+                  {/* Secondary flow lines */}
+                  <path d="M55,35 Q60,50 65,65" stroke="#ffaa00" strokeWidth="2" strokeDasharray="3,3">
+                    <animate attributeName="stroke-dashoffset" values="0;6" dur="1.5s" repeatCount="indefinite"/>
+                  </path>
+                </g>
+
+                {/* Process Equipment with 3D Effects */}
+                {processEquipment.map((equipment) => {
+                  const equipmentColor = getStatusColor(equipment.status);
+                  return (
+                    <g key={equipment.id}>
+                      {/* Equipment Base */}
+                      <circle
+                        cx={equipment.x}
+                        cy={equipment.y}
+                        r="5"
+                        fill={equipmentColor}
+                        filter="url(#equipment-glow)"
+                        className="cursor-pointer transition-all duration-300"
+                        onClick={() => setSelectedEquipment(equipment.id === selectedEquipment ? null : equipment.id)}
+                        style={{
+                          animation: equipment.status === 'warning' ? 'warning-blink 2s infinite' : 
+                                   equipment.status === 'operational' ? 'pulse 3s infinite' : 'none'
+                        }}
+                      />
+                      
+                      {/* Equipment Icon */}
+                      <text
+                        x={equipment.x}
+                        y={equipment.y + 1}
+                        textAnchor="middle"
+                        className="fill-slate-900 font-bold"
+                        style={{ fontSize: '4px' }}
+                      >
+                        {getEquipmentIcon(equipment.type)}
+                      </text>
+                      
+                      {/* Equipment Label */}
+                      <text
+                        x={equipment.x}
+                        y={equipment.y - 7}
+                        textAnchor="middle"
+                        className="fill-slate-300 font-mono"
+                        style={{ fontSize: '2.5px' }}
+                      >
+                        {equipment.name}
+                      </text>
+
+                      {/* Live Data Tags */}
+                      {equipment.status === 'operational' && (
+                        <g>
+                          <rect
+                            x={equipment.x + 6}
+                            y={equipment.y - 3}
+                            width="12"
+                            height="6"
+                            fill="rgba(0,0,0,0.8)"
+                            stroke={equipmentColor}
+                            strokeWidth="0.3"
+                            rx="1"
+                          />
+                          <text
+                            x={equipment.x + 12}
+                            y={equipment.y + 1}
+                            textAnchor="middle"
+                            className="fill-cyan-400 font-mono"
+                            style={{ fontSize: '1.5px' }}
+                          >
+                            {equipment.flow ? `${equipment.flow}m³/h` : 
+                             equipment.level ? `${equipment.level}%` : 
+                             equipment.pressure ? `${equipment.pressure}bar` : ''}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })}
+
+                {/* Animated Flow Particles */}
+                {[...Array(12)].map((_, i) => (
+                  <circle
+                    key={i}
+                    r="0.8"
+                    fill="#00ffff"
+                    className="opacity-80"
+                  >
+                    <animateMotion
+                      dur={`${8 + i * 0.5}s`}
+                      repeatCount="indefinite"
+                      path="M15,20 L35,20 L55,25 L75,20 L85,40 L75,65 L45,75"
+                      begin={`${i * 0.7}s`}
+                    />
+                    <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2s" repeatCount="indefinite"/>
+                  </circle>
+                ))}
+
+                {/* Chemical Injection Points */}
+                <g fill="#ffaa00">
+                  <circle cx="55" cy="35" r="1.5" className="animate-pulse"/>
+                  <text x="55" y="40" textAnchor="middle" className="fill-amber-400 font-mono" style={{ fontSize: '2px' }}>
+                    COAG
+                  </text>
+                </g>
+              </svg>
+
+              {/* Equipment Detail Panel */}
+              {selectedEquipment && (
+                <div className="absolute top-4 right-4 bg-slate-900/95 backdrop-blur-md rounded-lg p-4 border border-blue-500/30 w-80">
+                  {(() => {
+                    const equipment = processEquipment.find(e => e.id === selectedEquipment);
+                    return equipment ? (
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="text-blue-400 font-mono text-sm font-semibold">{equipment.name}</h4>
+                          <button
+                            onClick={() => setSelectedEquipment(null)}
+                            className="text-slate-400 hover:text-white text-xs"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+                          <div className="space-y-2">
+                            <div className="flex justify-between">
+                              <span className="text-slate-400">Status:</span>
+                              <span style={{ color: getStatusColor(equipment.status) }} className="capitalize font-semibold">
+                                {equipment.status}
+                              </span>
+                            </div>
+                            {equipment.flow && (
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">Flow:</span>
+                                <span className="text-cyan-400">{equipment.flow} m³/h</span>
+                              </div>
+                            )}
+                            {equipment.pressure && (
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">Pressure:</span>
+                                <span className="text-cyan-400">{equipment.pressure} bar</span>
+                              </div>
+                            )}
+                            {equipment.level && (
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">Level:</span>
+                                <span className="text-emerald-400">{equipment.level}%</span>
+                              </div>
+                            )}
+                          </div>
+                          
+                          <div className="space-y-2">
+                            {equipment.power && (
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">Power:</span>
+                                <span className="text-amber-400">{equipment.power} kW</span>
+                              </div>
+                            )}
+                            {equipment.efficiency && (
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">Efficiency:</span>
+                                <span className="text-emerald-400">{equipment.efficiency}%</span>
+                              </div>
+                            )}
+                            {equipment.speed && (
+                              <div className="flex justify-between">
+                                <span className="text-slate-400">Speed:</span>
+                                <span className="text-blue-400">{equipment.speed} RPM</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Real-time Trend Miniature */}
+                        <div className="mt-4 p-2 bg-slate-800/50 rounded border border-slate-600/30">
+                          <div className="text-xs text-slate-400 mb-2">Real-time Trend</div>
+                          <div className="h-8 bg-slate-700/50 rounded flex items-end justify-between px-1">
+                            {[...Array(12)].map((_, i) => (
+                              <div
+                                key={i}
+                                className="w-1 bg-cyan-400 rounded-t"
+                                style={{ 
+                                  height: `${20 + Math.sin(i * 0.5) * 10 + Math.random() * 5}%`,
+                                  opacity: 0.7 + (i / 12) * 0.3
+                                }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    ) : null;
+                  })()}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Process Analytics Sidebar */}
+          <div className="col-span-3 row-span-5 space-y-4">
+            {/* Pump Status Panel */}
+            <div className="bg-gradient-to-br from-emerald-900/40 to-emerald-800/40 backdrop-blur-md rounded-xl border border-emerald-500/30 p-4 shadow-lg shadow-emerald-500/10">
+              <div className="flex items-center space-x-2 mb-3">
+                <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                <h3 className="text-emerald-400 font-mono text-sm font-semibold">PUMP STATUS</h3>
+              </div>
+              
+              <div className="space-y-3">
+                {processEquipment.filter(e => e.type === 'pump').map((pump) => (
+                  <div key={pump.id} className="bg-slate-800/50 rounded-lg p-3 border border-slate-600/30">
+                    <div className="flex justify-between items-center mb-2">
+                      <div className="text-xs text-slate-300 font-mono">{pump.name}</div>
+                      <div 
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: getStatusColor(pump.status) }}
+                      ></div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                      <div>
+                        <div className="text-slate-400">Flow</div>
+                        <div className="text-cyan-400">{pump.flow} m³/h</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-400">Power</div>
+                        <div className="text-amber-400">{pump.power} kW</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Process Bottlenecks */}
+            <div className="bg-gradient-to-br from-orange-900/40 to-orange-800/40 backdrop-blur-md rounded-xl border border-orange-500/30 p-4 shadow-lg shadow-orange-500/10">
+              <div className="flex items-center space-x-2 mb-3">
+                <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
+                <h3 className="text-orange-400 font-mono text-sm font-semibold">PROCESS BOTTLENECKS</h3>
+              </div>
+              
+              <div className="space-y-3">
+                {bottlenecks.map((bottleneck, index) => (
+                  <div key={index} className="bg-slate-800/50 rounded-lg p-3 border border-slate-600/30">
+                    <div className="text-xs text-slate-300 font-mono mb-1">{bottleneck.equipment}</div>
+                    <div className="text-xs text-orange-400 mb-2">{bottleneck.issue}</div>
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-slate-400">Impact:</span>
+                      <span className="text-orange-300">{bottleneck.impact}</span>
+                    </div>
+                    <div className="flex justify-between text-xs font-mono">
+                      <span className="text-slate-400">Severity:</span>
+                      <span className={`capitalize ${
+                        bottleneck.severity === 'high' ? 'text-red-400' :
+                        bottleneck.severity === 'medium' ? 'text-orange-400' : 'text-yellow-400'
+                      }`}>
+                        {bottleneck.severity}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Real-time Process Metrics */}
+          <div className="col-span-12 row-span-1 bg-gradient-to-r from-slate-900/90 to-slate-800/90 backdrop-blur-md rounded-xl border border-cyan-500/20 shadow-lg shadow-cyan-500/10 p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
+                <h3 className="text-cyan-400 font-mono text-sm font-semibold">REAL-TIME PROCESS METRICS</h3>
+              </div>
+              
+              <div className="grid grid-cols-8 gap-6 flex-1 ml-8">
+                {[
+                  { label: 'Total Flow', value: '2,350', unit: 'm³/h', color: '#00ffff' },
+                  { label: 'System Pressure', value: '4.2', unit: 'bar', color: '#00ff88' },
+                  { label: 'Power Consumption', value: '211.3', unit: 'kW', color: '#ffaa00' },
+                  { label: 'Process Efficiency', value: '94.8', unit: '%', color: '#00ff88' },
+                  { label: 'Turbidity Removal', value: '99.2', unit: '%', color: '#00ccff' },
+                  { label: 'Chemical Dosing', value: '12.5', unit: 'mg/L', color: '#ff8800' },
+                  { label: 'Residence Time', value: '18.5', unit: 'min', color: '#8800ff' },
+                  { label: 'System Uptime', value: '99.7', unit: '%', color: '#00ff88' }
+                ].map((metric, index) => (
+                  <div key={index} className="text-center">
+                    <div className="text-xs text-slate-400 font-mono mb-1">{metric.label}</div>
+                    <div 
+                      className="text-lg font-mono font-bold"
+                      style={{ 
+                        color: metric.color,
+                        textShadow: `0 0 8px ${metric.color}50`
+                      }}
+                    >
+                      {metric.value}
+                    </div>
+                    <div className="text-xs text-slate-500 font-mono">{metric.unit}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
 
-      <div className="grid grid-cols-12 grid-rows-6 gap-4 h-5/6">
-        {/* Animated PFD */}
-        <div className="col-span-9 row-span-5 cyberpunk-card rounded-lg p-4">
-          <div className="text-sm text-[hsl(180,100%,50%)] mb-4 font-mono text-glow">
-            ANIMATED PROCESS FLOW DIAGRAM
-          </div>
-          <div className="relative h-full bg-gradient-to-br from-[hsl(240,25%,6%)] to-[hsl(240,36%,12%)] rounded-lg overflow-hidden">
-            <svg viewBox="0 0 1000 500" className="w-full h-full">
-              {/* Pretreatment Stage */}
-              <g>
-                <rect x="50" y="180" width="150" height="100" fill="rgba(0,255,255,0.2)" stroke="hsl(180,100%,50%)" strokeWidth="2"/>
-                <text x="125" y="235" textAnchor="middle" fill="hsl(180,100%,50%)" fontSize="14" fontFamily="monospace">PRETREATMENT</text>
-                
-                {/* Live Tags */}
-                <g transform="translate(125, 150)">
-                  <rect x="-40" y="-15" width="80" height="30" fill="rgba(0,0,0,0.8)" stroke="hsl(180,100%,50%)" strokeWidth="1"/>
-                  <text x="0" y="-5" textAnchor="middle" fill="hsl(180,100%,50%)" fontSize="10" fontFamily="monospace">
-                    {liveData.pretreatment.flow} L/min
-                  </text>
-                  <text x="0" y="5" textAnchor="middle" fill="hsl(180,100%,50%)" fontSize="10" fontFamily="monospace">
-                    {liveData.pretreatment.pressure} bar
-                  </text>
-                </g>
-              </g>
-
-              {/* RO System */}
-              <g>
-                <rect x="300" y="150" width="200" height="160" fill="rgba(0,255,136,0.2)" stroke="hsl(158,100%,50%)" strokeWidth="2"/>
-                <text x="400" y="235" textAnchor="middle" fill="hsl(158,100%,50%)" fontSize="14" fontFamily="monospace">RO SYSTEM</text>
-                
-                {/* RO Modules */}
-                <rect x="320" y="170" width="30" height="120" fill="rgba(0,255,136,0.4)" stroke="hsl(158,100%,50%)" strokeWidth="1"/>
-                <rect x="360" y="170" width="30" height="120" fill="rgba(0,255,136,0.4)" stroke="hsl(158,100%,50%)" strokeWidth="1"/>
-                <rect x="400" y="170" width="30" height="120" fill="rgba(0,255,136,0.4)" stroke="hsl(158,100%,50%)" strokeWidth="1"/>
-                <rect x="440" y="170" width="30" height="120" fill="rgba(0,255,136,0.4)" stroke="hsl(158,100%,50%)" strokeWidth="1"/>
-                
-                {/* Live Tags */}
-                <g transform="translate(400, 120)">
-                  <rect x="-40" y="-15" width="80" height="30" fill="rgba(0,0,0,0.8)" stroke="hsl(158,100%,50%)" strokeWidth="1"/>
-                  <text x="0" y="-5" textAnchor="middle" fill="hsl(158,100%,50%)" fontSize="10" fontFamily="monospace">
-                    {liveData.ro.flow} L/min
-                  </text>
-                  <text x="0" y="5" textAnchor="middle" fill="hsl(158,100%,50%)" fontSize="10" fontFamily="monospace">
-                    {liveData.ro.pressure} bar
-                  </text>
-                </g>
-              </g>
-
-              {/* Storage Tank */}
-              <g>
-                <circle cx="650" cy="230" r="80" fill="rgba(255,170,0,0.2)" stroke="hsl(45,100%,50%)" strokeWidth="2"/>
-                <text x="650" y="235" textAnchor="middle" fill="hsl(45,100%,50%)" fontSize="14" fontFamily="monospace">STORAGE</text>
-                
-                {/* Tank Level Indicator */}
-                <rect x="620" y="190" width="60" height="80" fill="none" stroke="hsl(45,100%,50%)" strokeWidth="1"/>
-                <rect x="622" y={190 + (80 * (100 - 78) / 100)} width="56" height={80 * 78 / 100} fill="rgba(255,170,0,0.4)"/>
-                
-                {/* Live Tags */}
-                <g transform="translate(650, 140)">
-                  <rect x="-30" y="-15" width="60" height="30" fill="rgba(0,0,0,0.8)" stroke="hsl(45,100%,50%)" strokeWidth="1"/>
-                  <text x="0" y="-5" textAnchor="middle" fill="hsl(45,100%,50%)" fontSize="10" fontFamily="monospace">
-                    Level: 78%
-                  </text>
-                  <text x="0" y="5" textAnchor="middle" fill="hsl(45,100%,50%)" fontSize="10" fontFamily="monospace">
-                    {liveData.storage.flow} L/min
-                  </text>
-                </g>
-              </g>
-
-              {/* Distribution */}
-              <g>
-                <rect x="800" y="180" width="120" height="100" fill="rgba(255,0,170,0.2)" stroke="hsl(320,100%,60%)" strokeWidth="2"/>
-                <text x="860" y="235" textAnchor="middle" fill="hsl(320,100%,60%)" fontSize="14" fontFamily="monospace">DISTRIBUTION</text>
-                
-                {/* Live Tags */}
-                <g transform="translate(860, 150)">
-                  <rect x="-40" y="-15" width="80" height="30" fill="rgba(0,0,0,0.8)" stroke="hsl(320,100%,60%)" strokeWidth="1"/>
-                  <text x="0" y="-5" textAnchor="middle" fill="hsl(320,100%,60%)" fontSize="10" fontFamily="monospace">
-                    {liveData.distribution.flow} L/min
-                  </text>
-                  <text x="0" y="5" textAnchor="middle" fill="hsl(320,100%,60%)" fontSize="10" fontFamily="monospace">
-                    {liveData.distribution.pressure} bar
-                  </text>
-                </g>
-              </g>
-
-              {/* Animated Flow Lines */}
-              <defs>
-                <marker id="flowArrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-                  <polygon points="0 0, 10 3.5, 0 7" fill="hsl(180,100%,50%)"/>
-                </marker>
-                <pattern id="flowPattern" patternUnits="userSpaceOnUse" width="20" height="4">
-                  <rect width="20" height="4" fill="none"/>
-                  <circle cx={10 + (animationFrame % 20)} cy="2" r="1" fill="hsl(180,100%,50%)"/>
-                </pattern>
-              </defs>
-              
-              <line x1="200" y1="230" x2="300" y2="230" stroke="url(#flowPattern)" strokeWidth="4" markerEnd="url(#flowArrow)"/>
-              <line x1="500" y1="230" x2="570" y2="230" stroke="url(#flowPattern)" strokeWidth="4" markerEnd="url(#flowArrow)"/>
-              <line x1="730" y1="230" x2="800" y2="230" stroke="url(#flowPattern)" strokeWidth="4" markerEnd="url(#flowArrow)"/>
-
-              {/* Pumps */}
-              <g transform="translate(250, 180)">
-                <circle cx="0" cy="25" r="15" fill="rgba(0,255,255,0.3)" stroke="hsl(180,100%,50%)" strokeWidth="2"/>
-                <text x="0" y="29" textAnchor="middle" fill="hsl(180,100%,50%)" fontSize="8" fontFamily="monospace">P1</text>
-                <animateTransform attributeName="transform" type="rotate" values="0 0 25;360 0 25" dur="2s" repeatCount="indefinite"/>
-              </g>
-              
-              <g transform="translate(550, 180)">
-                <circle cx="0" cy="25" r="15" fill="rgba(0,255,136,0.3)" stroke="hsl(158,100%,50%)" strokeWidth="2"/>
-                <text x="0" y="29" textAnchor="middle" fill="hsl(158,100%,50%)" fontSize="8" fontFamily="monospace">P3</text>
-                <animateTransform attributeName="transform" type="rotate" values="0 0 25;360 0 25" dur="1.5s" repeatCount="indefinite"/>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        {/* Process Alerts */}
-        <div className="col-span-3 row-span-2 cyberpunk-card rounded-lg p-4">
-          <div className="text-sm text-[hsl(180,100%,50%)] mb-3 font-mono text-glow">
-            PROCESS ALERTS
-          </div>
-          <div className="space-y-2">
-            {alerts.map((alert, index) => (
-              <div key={index} className="holographic rounded p-2">
-                <div className="flex items-center space-x-2 mb-1">
-                  <div className={`w-2 h-2 rounded-full animate-glow-pulse ${
-                    alert.severity === 'critical' ? 'bg-red-500' :
-                    alert.severity === 'medium' ? 'bg-[hsl(45,100%,50%)]' : 'bg-[hsl(158,100%,50%)]'
-                  }`} />
-                  <span className="text-xs font-mono text-white">{alert.severity.toUpperCase()}</span>
-                </div>
-                <div className="text-xs font-mono text-gray-300 mb-1">{alert.message}</div>
-                <div className="text-xs font-mono text-[hsl(180,100%,50%)]">{alert.location}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Pump Status */}
-        <div className="col-span-3 row-span-3 cyberpunk-card rounded-lg p-4">
-          <div className="text-sm text-[hsl(180,100%,50%)] mb-3 font-mono text-glow">
-            PUMP & MOTOR STATUS
-          </div>
-          <div className="space-y-2 overflow-y-auto">
-            {pumpStatuses.map((pump) => (
-              <div key={pump.id} className="holographic rounded p-2">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-mono text-white">{pump.name}</span>
-                  <div className={`w-2 h-2 rounded-full ${
-                    pump.status === 'online' ? 'bg-[hsl(158,100%,50%)] animate-glow-pulse' :
-                    pump.status === 'standby' ? 'bg-[hsl(45,100%,50%)]' : 'bg-red-500'
-                  }`} />
-                </div>
-                <div className="grid grid-cols-2 gap-1 text-xs font-mono">
-                  <div>
-                    <span className="text-gray-400">Speed:</span>
-                    <span className="text-[hsl(180,100%,50%)]"> {pump.speed}%</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-400">Power:</span>
-                    <span className="text-[hsl(45,100%,50%)]"> {pump.power}kW</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Process Bottlenecks */}
-        <div className="col-span-9 row-span-1 cyberpunk-card rounded-lg p-4">
-          <div className="text-sm text-[hsl(180,100%,50%)] mb-3 font-mono text-glow">
-            PROCESS BOTTLENECKS & OPTIMIZATION
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            <div className="text-center">
-              <div className="text-lg text-[hsl(158,100%,50%)] text-glow font-mono">92.3%</div>
-              <div className="text-xs font-mono text-gray-400">Overall Efficiency</div>
-            </div>
-            <div className="text-center">
-              <div className="text-lg text-[hsl(45,100%,50%)] text-glow font-mono">78.5%</div>
-              <div className="text-xs font-mono text-gray-400">RO Recovery</div>
-            </div>
-            <div className="text-center">
-              <div className="text-lg text-[hsl(180,100%,50%)] text-glow font-mono">2.1 kWh/m³</div>
-              <div className="text-xs font-mono text-gray-400">Energy Intensity</div>
-            </div>
-            <div className="text-center">
-              <div className="text-lg text-[hsl(320,100%,60%)] text-glow font-mono">156 mg/L</div>
-              <div className="text-xs font-mono text-gray-400">Product TDS</div>
-            </div>
-          </div>
-        </div>
+      {/* Enhanced Ambient Effects */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/8 rounded-full opacity-40 blur-3xl animate-float" />
+        <div className="absolute center right-0 w-80 h-80 bg-cyan-500/8 rounded-full opacity-40 blur-3xl animate-float" style={{ animationDelay: '2s' }} />
+        <div className="absolute bottom-0 left-1/2 w-64 h-64 bg-purple-500/8 rounded-full opacity-40 blur-3xl animate-float" style={{ animationDelay: '4s' }} />
       </div>
     </div>
   );
