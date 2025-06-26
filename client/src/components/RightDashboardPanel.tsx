@@ -172,74 +172,8 @@ export function RightDashboardPanel() {
         </div>
       </div>
 
-      {/* System Resources Monitor with Visual Charts */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50 flex-1">
-        <div className="flex items-center gap-2 mb-3">
-          <Database className="w-5 h-5 text-purple-400" />
-          <h3 className="text-purple-400 font-semibold">Resources</h3>
-        </div>
-        
-        <div className="space-y-4">
-          {[
-            { label: "CPU Usage", value: 42, color: "#3b82f6", unit: "%" },
-            { label: "Memory", value: 68, color: "#8b5cf6", unit: "%" },
-            { label: "Storage", value: 23, color: "#22c55e", unit: "%" },
-            { label: "Network", value: 89, color: "#06b6d4", unit: "%" }
-          ].map((resource, index) => (
-            <div key={index} className="bg-slate-800/30 rounded-lg p-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-slate-300 text-sm font-medium">{resource.label}</span>
-                <span className="text-white font-mono text-sm font-bold">
-                  {resource.value}{resource.unit}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <div className="w-full bg-slate-700 rounded-full h-2">
-                    <div 
-                      className="h-2 rounded-full transition-all duration-1000 ease-out"
-                      style={{ 
-                        width: `${resource.value}%`,
-                        backgroundColor: resource.color,
-                        boxShadow: `0 0 8px ${resource.color}40`
-                      }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="w-8">
-                  <DonutChart percentage={resource.value} color={resource.color} size={24} />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
 
-        {/* Connection Status with Visual Indicators */}
-        <div className="mt-4 pt-3 border-t border-slate-700/50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Wifi className="w-4 h-4 text-green-400" />
-              <span className="text-green-400 text-sm font-medium">Connected</span>
-            </div>
-            <div className="flex items-center gap-1">
-              {[1, 2, 3, 4].map((bar) => (
-                <div 
-                  key={bar}
-                  className="w-1 bg-green-400 rounded-full animate-pulse"
-                  style={{ 
-                    height: `${bar * 3 + 6}px`,
-                    animationDelay: `${bar * 0.1}s`
-                  }}
-                ></div>
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center gap-2 mt-1">
-            <Clock className="w-4 h-4 text-slate-400" />
-            <span className="text-slate-400 text-xs">Last sync: 2 seconds ago</span>
-          </div>
-        </div>
-      </div>
+
     </div>
   );
 }
