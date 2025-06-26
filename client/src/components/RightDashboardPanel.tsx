@@ -173,7 +173,10 @@ export function RightDashboardPanel() {
       </div>
 
       {/* Advanced 3D Analytics Charts */}
-      <div className="space-y-3">
+      <div className="space-y-3 flex-1 flex flex-col">
+        {/* Spacer to align Treatment Efficiency with bottom of network */}
+        <div className="flex-1"></div>
+        
         {/* Treatment Efficiency 3D Radar */}
         <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5"></div>
@@ -259,46 +262,6 @@ export function RightDashboardPanel() {
           </div>
         </div>
 
-        {/* Chemical Dosing Status */}
-        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 to-orange-500/5"></div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2">
-              <Database className="w-4 h-4 text-yellow-400" />
-              <h4 className="text-yellow-400 font-semibold text-sm">Chemical Dosing</h4>
-            </div>
-            
-            <div className="space-y-2">
-              {[
-                { name: 'Chlorine', level: 85, color: '#22c55e', rate: '0.5 ppm' },
-                { name: 'Coagulant', level: 72, color: '#a855f7', rate: '1.2 mg/L' },
-                { name: 'pH Adjuster', level: 91, color: '#f59e0b', rate: '0.8 mg/L' }
-              ].map((chemical, index) => (
-                <div key={index} className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2 flex-1">
-                    <div className="text-xs text-slate-300 font-mono w-16">{chemical.name}</div>
-                    <div className="w-12 h-1 bg-slate-700 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full rounded-full transition-all duration-1000"
-                        style={{ 
-                          width: `${chemical.level}%`,
-                          backgroundColor: chemical.color,
-                          boxShadow: `0 0 4px ${chemical.color}60`
-                        }}
-                      ></div>
-                    </div>
-                  </div>
-                  <div 
-                    className="text-xs font-mono font-bold"
-                    style={{ color: chemical.color }}
-                  >
-                    {chemical.rate}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
 
         {/* System Performance Matrix */}
         <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
