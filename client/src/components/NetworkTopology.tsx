@@ -10,18 +10,18 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
   // Simple, clean coordinate mapping for Saudi Arabia
   const getFacilityPosition = (facility: Facility) => {
     const positions: Record<string, { x: number; y: number }> = {
-      "Riyadh": { x: 52, y: 50 }, // Center hub - moved down and right
-      "Jeddah": { x: 25, y: 60 }, // West coast - moved right
-      "Mecca": { x: 27, y: 68 }, // Southwest of Jeddah - moved right
-      "Medina": { x: 29, y: 45 }, // Northwest of Riyadh - moved right
-      "Dammam": { x: 80, y: 55 }, // East coast - moved left for balance
-      "Al-Khobar": { x: 83, y: 62 }, // Southeast coast - moved left
-      "Jubail": { x: 77, y: 48 }, // Northeast coast - moved left
-      "Tabuk": { x: 20, y: 30 }, // Northwest - moved right
-      "Ha'il": { x: 40, y: 35 }, // North-central - moved right
-      "Abha": { x: 40, y: 85 }, // South - moved right
+      "Riyadh": { x: 52, y: 45 }, // Center hub - moved up from legend
+      "Jeddah": { x: 25, y: 55 }, // West coast 
+      "Mecca": { x: 27, y: 63 }, // Southwest of Jeddah
+      "Medina": { x: 29, y: 40 }, // Northwest of Riyadh
+      "Dammam": { x: 80, y: 50 }, // East coast
+      "Al-Khobar": { x: 83, y: 57 }, // Southeast coast
+      "Jubail": { x: 77, y: 43 }, // Northeast coast
+      "Tabuk": { x: 20, y: 25 }, // Northwest
+      "Ha'il": { x: 40, y: 30 }, // North-central
+      "Abha": { x: 40, y: 75 }, // South - moved up from legend
     };
-    return positions[facility.location] || { x: 50, y: 60 };
+    return positions[facility.location] || { x: 50, y: 55 };
   };
 
   const getStatusColor = (status: string) => {
@@ -34,7 +34,7 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
   };
 
   const riyadh = facilities.find(f => f.location === "Riyadh");
-  const riyadhPos = riyadh ? getFacilityPosition(riyadh) : { x: 52, y: 50 };
+  const riyadhPos = riyadh ? getFacilityPosition(riyadh) : { x: 52, y: 45 };
 
   return (
     <div className="relative w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl overflow-hidden">
@@ -46,24 +46,24 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
         <p className="text-slate-400 text-sm">Saudi Arabia Water Facilities</p>
       </div>
 
-      {/* Legend - Below Header */}
-      <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-20 bg-slate-800/90 backdrop-blur-sm rounded-lg px-4 py-2 border border-slate-700/50">
-        <div className="flex gap-6 text-xs">
+      {/* Legend - Bottom Center */}
+      <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-20 bg-slate-900/95 backdrop-blur-sm rounded-lg px-6 py-3 border-2 border-cyan-500/40 shadow-lg shadow-cyan-500/20">
+        <div className="flex gap-8 text-sm">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-green-400 rounded-full"></div>
-            <span className="text-slate-300">Operational</span>
+            <div className="w-4 h-4 bg-green-400 rounded-full shadow-lg shadow-green-400/50"></div>
+            <span className="text-green-300 font-medium">Operational</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-amber-400 rounded-full"></div>
-            <span className="text-slate-300">Warning</span>
+            <div className="w-4 h-4 bg-amber-400 rounded-full shadow-lg shadow-amber-400/50"></div>
+            <span className="text-amber-300 font-medium">Warning</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-red-400 rounded-full"></div>
-            <span className="text-slate-300">Offline</span>
+            <div className="w-4 h-4 bg-red-400 rounded-full shadow-lg shadow-red-400/50"></div>
+            <span className="text-red-300 font-medium">Offline</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 bg-yellow-400 rounded-full border border-yellow-500"></div>
-            <span className="text-slate-300">Central Hub</span>
+            <div className="w-4 h-4 bg-yellow-400 rounded-full border-2 border-yellow-500 shadow-lg shadow-yellow-400/50"></div>
+            <span className="text-yellow-300 font-medium">Central Hub</span>
           </div>
         </div>
       </div>
