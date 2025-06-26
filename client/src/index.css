@@ -548,3 +548,301 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(212, 100%, 50%);
 }
+
+/* Enhanced 3D Animation System for Innovative Futuristic Design */
+@keyframes process-flow {
+  0% {
+    transform: translateY(100vh) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(50vh) rotate(180deg);
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-10vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes alert-pulse {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.3;
+  }
+  25% {
+    transform: translateY(-20vh) scale(1.2);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(-50vh) scale(0.8);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-80vh) scale(1.1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-100vh) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes chemical-flow {
+  0% {
+    transform: translateX(0) translateY(100vh) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+    transform: translateX(20vw) translateY(75vh) rotate(90deg) scale(1);
+  }
+  35% {
+    transform: translateX(-10vw) translateY(50vh) rotate(180deg) scale(1.1);
+    opacity: 1;
+  }
+  65% {
+    transform: translateX(30vw) translateY(25vh) rotate(270deg) scale(0.9);
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.5;
+    transform: translateX(10vw) translateY(5vh) rotate(315deg) scale(1.2);
+  }
+  100% {
+    transform: translateX(50vw) translateY(-20vh) rotate(360deg) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes grid-flow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 60px 60px;
+  }
+}
+
+@keyframes power-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.05);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes warning-blink {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px #ffaa0060);
+  }
+  50% {
+    opacity: 0.4;
+    filter: drop-shadow(0 0 15px #ffaa0080);
+  }
+}
+
+@keyframes liquid-wave {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes holographic-scan {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes equipment-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px currentColor);
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 16px currentColor);
+    transform: scale(1.05);
+  }
+}
+
+/* Enhanced 3D Component Styles */
+.holographic-enhanced {
+  background: linear-gradient(135deg, 
+    rgba(0, 255, 255, 0.2) 0%, 
+    rgba(170, 0, 255, 0.2) 25%, 
+    rgba(0, 255, 136, 0.2) 50%, 
+    rgba(255, 170, 0, 0.2) 75%, 
+    rgba(255, 0, 170, 0.2) 100%);
+  backdrop-filter: blur(30px);
+  border: 2px solid rgba(0, 255, 255, 0.5);
+  box-shadow: 
+    0 0 30px rgba(0, 255, 255, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    0 8px 32px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.holographic-enhanced::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(0, 255, 255, 0.2), 
+    transparent);
+  animation: holographic-scan 4s infinite;
+}
+
+.cyberpunk-enhanced {
+  background: linear-gradient(145deg, 
+    rgba(0, 20, 40, 0.95) 0%, 
+    rgba(20, 0, 40, 0.95) 30%, 
+    rgba(0, 40, 30, 0.95) 70%, 
+    rgba(10, 10, 50, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 255, 255, 0.4);
+  box-shadow: 
+    0 8px 32px rgba(0, 255, 255, 0.15),
+    0 0 0 1px rgba(0, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  position: relative;
+}
+
+.scanning-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(0, 255, 255, 0.8), 
+    transparent);
+  animation: holographic-scan 2s infinite;
+}
+
+/* 3D Gauge Effects */
+.gauge-3d {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.gauge-3d::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, 
+    rgba(255, 255, 255, 0.2), 
+    transparent 50%);
+  z-index: -1;
+}
+
+/* Interactive Hover Effects */
+.interactive-3d {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.interactive-3d:hover {
+  transform: translateY(-2px) rotateX(5deg);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 0 30px rgba(0, 255, 255, 0.2);
+}
+
+/* Enhanced Glass Morphism */
+.glass-morphism-enhanced {
+  background: rgba(0, 20, 40, 0.4);
+  backdrop-filter: blur(25px) saturate(180%);
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  box-shadow: 
+    0 12px 40px rgba(0, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Network Topology Enhancements */
+.network-node {
+  animation: pulse 2s infinite;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.network-connection {
+  animation: power-pulse 3s infinite;
+}
+
+/* Energy Visualization */
+.energy-hub {
+  animation: pulse 4s infinite;
+  filter: drop-shadow(0 0 20px #ffaa0060);
+}
+
+/* Maintenance Alert Styling */
+.alert-card-critical {
+  animation: warning-blink 2s infinite;
+  border-left: 4px solid #ff4444;
+}
+
+.alert-card-high {
+  border-left: 4px solid #ff8800;
+}
+
+.alert-card-medium {
+  border-left: 4px solid #ffaa00;
+}
+
+.alert-card-low {
+  border-left: 4px solid #ffff00;
+}
+
+/* Chemical Tank Animations */
+.tank-level {
+  animation: liquid-wave 3s ease-in-out infinite;
+}
+
+/* Responsive 3D Effects */
+@media (max-width: 768px) {
+  .holographic-enhanced,
+  .cyberpunk-enhanced {
+    backdrop-filter: blur(15px);
+  }
+  
+  .interactive-3d:hover {
+    transform: translateY(-1px);
+  }
+}
