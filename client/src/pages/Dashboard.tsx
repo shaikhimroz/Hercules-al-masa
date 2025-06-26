@@ -77,14 +77,14 @@ export default function Dashboard() {
                 <img 
                   src={herculesLogo} 
                   alt="Hercules v2.0" 
-                  className="h-6 w-auto object-contain"
+                  className="h-8 w-auto object-contain"
                   style={{ 
                     filter: 'brightness(0) invert(1)',
                     opacity: 0.95,
                     imageRendering: 'crisp-edges'
                   }}
                 />
-                <div className="h-4 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
+                <div className="h-6 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
                 <div className="text-sm text-slate-300 font-bold tracking-wider uppercase" style={{ fontFamily: 'system-ui, -apple-system, sans-serif', letterSpacing: '0.1em' }}>Water Monitor Module</div>
               </div>
             </div>
