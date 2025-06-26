@@ -232,30 +232,30 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Quality 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-cyan-900/20 to-slate-800/80 rounded-xl p-4 border border-cyan-500/30 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-cyan-600/5"></div>
-        <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-cyan-400/80 to-transparent animate-pulse"></div>
+      <div className="bg-gradient-to-br from-slate-900/90 via-purple-900/20 to-slate-800/80 rounded-xl p-4 border border-purple-500/30 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-purple-600/5"></div>
+        <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-purple-400/80 to-transparent animate-pulse"></div>
         
         <div className="relative z-10 text-center">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-cyan-400" />
-              <span className="text-cyan-400 text-sm font-semibold">Quality</span>
+              <TrendingUp className="w-4 h-4 text-purple-400" />
+              <span className="text-purple-400 text-sm font-semibold">Quality</span>
             </div>
-            <div className="text-cyan-400 text-xs font-mono bg-cyan-500/20 px-2 py-1 rounded">+0.5%</div>
+            <div className="text-purple-400 text-xs font-mono bg-purple-500/20 px-2 py-1 rounded">+0.5%</div>
           </div>
           
           <Futuristic3DGauge 
             value={94.7} 
             max={100} 
-            color="#06b6d4" 
+            color="#a855f7" 
             label="Score" 
             size={140} 
           />
           
           <div className="mt-2">
             <div className="text-white text-lg font-bold font-mono">94.7</div>
-            <div className="text-cyan-400 text-xs font-medium">EXCELLENT</div>
+            <div className="text-purple-400 text-xs font-medium">EXCELLENT</div>
           </div>
         </div>
       </div>
