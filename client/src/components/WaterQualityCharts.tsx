@@ -132,29 +132,29 @@ export function WaterQualityCharts() {
 
   return (
     <>
-      {/* Water Quality Monitoring - Fixed Positioning */}
-      <div className="absolute top-32 left-4 z-20 w-72">
-        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-4 border border-blue-500/25 shadow-2xl">
-          <div className="flex items-center justify-between mb-3">
+      {/* Water Quality Monitoring - Moved to top right below flow rate */}
+      <div className="absolute top-20 right-4 z-20 w-64">
+        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-3 border border-blue-500/25 shadow-2xl">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-500/20 rounded-lg flex items-center justify-center">
-                <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+              <div className="w-5 h-5 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse"></div>
               </div>
               <div>
                 <h3 className="text-blue-400 text-xs font-bold">Water Quality</h3>
                 <p className="text-slate-400 text-xs">Real-time Monitoring</p>
               </div>
             </div>
-            <div className="text-blue-400 text-xs font-mono bg-blue-500/10 px-2 py-0.5 rounded">LIVE</div>
+            <div className="text-blue-400 text-xs font-mono bg-blue-500/10 px-1.5 py-0.5 rounded">LIVE</div>
           </div>
           
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="bg-gradient-to-r from-slate-800/60 to-slate-800/30 rounded-lg p-2 border border-slate-700/30">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-slate-200 text-xs font-medium">pH Level</span>
                 <span className="text-blue-400 text-xs font-bold font-mono">7.3</span>
               </div>
-              <WaterQualityTrend data={phData} color="#3b82f6" width={240} height={30} />
+              <WaterQualityTrend data={phData} color="#3b82f6" width={210} height={25} />
               <div className="text-slate-400 text-xs mt-1">Range: 6.5 - 8.5</div>
             </div>
             
@@ -163,47 +163,47 @@ export function WaterQualityCharts() {
                 <span className="text-slate-200 text-xs font-medium">Turbidity</span>
                 <span className="text-emerald-400 text-xs font-bold font-mono">0.9 NTU</span>
               </div>
-              <WaterQualityTrend data={turbidityData} color="#10b981" width={240} height={30} />
+              <WaterQualityTrend data={turbidityData} color="#10b981" width={210} height={25} />
               <div className="text-slate-400 text-xs mt-1">Target: &lt; 1.0 NTU</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Treatment Efficiency - Fixed Positioning */}
-      <div className="absolute top-32 right-4 z-20 w-64">
-        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-4 border border-emerald-500/25 shadow-2xl">
-          <div className="flex items-center justify-between mb-3">
+      {/* Treatment Efficiency - Moved below Water Quality */}
+      <div className="absolute top-48 right-4 z-20 w-64">
+        <div className="bg-slate-900/98 backdrop-blur-lg rounded-2xl p-3 border border-emerald-500/25 shadow-2xl">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-emerald-500/20 rounded-lg flex items-center justify-center">
-                <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+              <div className="w-5 h-5 bg-emerald-500/20 rounded-lg flex items-center justify-center">
+                <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></div>
               </div>
               <div>
                 <h3 className="text-emerald-400 text-xs font-bold">Treatment Efficiency</h3>
                 <p className="text-slate-400 text-xs">Process Performance</p>
               </div>
             </div>
-            <div className="text-emerald-400 text-xs font-mono bg-emerald-500/10 px-2 py-0.5 rounded">97.1%</div>
+            <div className="text-emerald-400 text-xs font-mono bg-emerald-500/10 px-1.5 py-0.5 rounded">97.1%</div>
           </div>
           
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-lg p-2 text-center border border-slate-700/30">
-              <QualityRadial value={96.8} max={100} color="#10b981" size={40} />
+              <QualityRadial value={96.8} max={100} color="#10b981" size={35} />
               <div className="text-slate-200 text-xs font-medium mt-1">Filtration</div>
               <div className="text-emerald-400 text-xs font-bold">96.8%</div>
             </div>
             <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-lg p-2 text-center border border-slate-700/30">
-              <QualityRadial value={94.2} max={100} color="#06b6d4" size={40} />
+              <QualityRadial value={94.2} max={100} color="#06b6d4" size={35} />
               <div className="text-slate-200 text-xs font-medium mt-1">Purification</div>
               <div className="text-cyan-400 text-xs font-bold">94.2%</div>
             </div>
             <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-lg p-2 text-center border border-slate-700/30">
-              <QualityRadial value={98.5} max={100} color="#8b5cf6" size={40} />
+              <QualityRadial value={98.5} max={100} color="#8b5cf6" size={35} />
               <div className="text-slate-200 text-xs font-medium mt-1">Disinfection</div>
               <div className="text-purple-400 text-xs font-bold">98.5%</div>
             </div>
             <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 rounded-lg p-2 text-center border border-slate-700/30">
-              <QualityRadial value={97.1} max={100} color="#f59e0b" size={40} />
+              <QualityRadial value={97.1} max={100} color="#f59e0b" size={35} />
               <div className="text-slate-200 text-xs font-medium mt-1">Conditioning</div>
               <div className="text-amber-400 text-xs font-bold">97.1%</div>
             </div>
