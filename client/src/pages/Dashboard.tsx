@@ -72,19 +72,32 @@ export default function Dashboard() {
             <div className="data-particle" style={{ top: '70%', animationDelay: '2s' }} />
           </div>
           
-          <div className="flex items-center space-x-6 z-10">
-            <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg px-3 py-2 border border-slate-600/40">
-              <img 
-                src={herculesLogo} 
-                alt="Hercules v2.0" 
-                className="h-8 object-contain"
-              />
+          <div className="flex items-center justify-between w-full z-10">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-3 bg-gradient-to-r from-slate-900/80 to-slate-800/60 backdrop-blur-md rounded-lg px-4 py-2 border border-cyan-500/20 shadow-lg shadow-cyan-500/10">
+                <img 
+                  src={herculesLogo} 
+                  alt="Hercules v2.0" 
+                  className="h-7 w-auto object-contain filter brightness-110"
+                />
+                <div className="h-6 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
+                <div className="text-sm text-slate-300 font-medium tracking-wide">
+                  Water Management System
+                </div>
+              </div>
             </div>
-            <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
-              Water Management System
-            </div>
-            <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
-              {new Date().toLocaleString()} | SECTOR 7-G
+            
+            <div className="flex items-center space-x-4 text-xs text-[hsl(158,100%,50%)] font-mono">
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full animate-pulse"></div>
+                <span>NEURAL LINK ACTIVE</span>
+              </div>
+              <div className="text-slate-400">|</div>
+              <div>{new Date().toLocaleString()}</div>
+              <div className="text-slate-400">|</div>
+              <div className="px-2 py-1 bg-cyan-500/10 rounded text-cyan-400 border border-cyan-500/20">
+                SECTOR 7-G
+              </div>
             </div>
           </div>
           
