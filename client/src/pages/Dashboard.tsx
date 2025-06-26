@@ -8,7 +8,7 @@ import { CenterMetricsPanel } from "@/components/CenterMetricsPanel";
 import { KPIVisualizationCards } from "@/components/KPIVisualizationCards";
 import { mockFacilities, aggregateMetrics } from "@/lib/mockData";
 import { Facility } from "@shared/schema";
-import herculesLogo from "../assets/hercules-logo-inverted.svg";
+import herculesLogo from "../assets/hercules-logo-final.png";
 
 export default function Dashboard() {
   const [selectedFacility, setSelectedFacility] = useState<Facility | null>(null);
@@ -79,6 +79,10 @@ export default function Dashboard() {
                   src={herculesLogo} 
                   alt="Hercules v2.0" 
                   className="h-6 w-auto object-contain"
+                  style={{ 
+                    filter: 'brightness(0) invert(1)',
+                    opacity: 0.9
+                  }}
                 />
                 <div className="h-6 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent"></div>
                 <div className="text-sm text-slate-300 font-medium tracking-wide">
