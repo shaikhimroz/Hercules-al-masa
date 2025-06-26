@@ -177,85 +177,138 @@ export function RightDashboardPanel() {
         {/* Spacer to align Treatment Efficiency with bottom of network */}
         <div className="flex-1"></div>
         
-        {/* Treatment Efficiency 3D Radar */}
-        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
+        {/* Treatment Efficiency 3D Radar - Extended */}
+        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-4 shadow-2xl relative overflow-hidden flex-1">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5"></div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2">
-              <Gauge className="w-4 h-4 text-emerald-400" />
-              <h4 className="text-emerald-400 font-semibold text-sm">Treatment Efficiency</h4>
+          <div className="relative z-10 h-full flex flex-col">
+            <div className="flex items-center gap-2 mb-4">
+              <Gauge className="w-5 h-5 text-emerald-400" />
+              <h4 className="text-emerald-400 font-semibold">Treatment Efficiency</h4>
             </div>
             
-            <div className="relative h-20 flex items-center justify-between">
-              {/* 3D Hexagonal Radar Chart */}
-              <svg className="w-16 h-16" viewBox="0 0 100 100">
-                {/* Hexagon Grid */}
-                {[1, 0.75, 0.5, 0.25].map((scale, index) => (
-                  <polygon
-                    key={index}
-                    points="50,10 85,32.5 85,67.5 50,90 15,67.5 15,32.5"
-                    fill="none"
-                    stroke="rgba(148, 163, 184, 0.1)"
-                    strokeWidth="0.5"
-                    transform={`scale(${scale}) translate(${50 * (1 - scale)}, ${50 * (1 - scale)})`}
-                  />
-                ))}
-                
-                {/* Radar Lines */}
-                {Array.from({ length: 6 }, (_, i) => {
-                  const angle = (i * 60) - 90;
-                  const radian = (angle * Math.PI) / 180;
-                  const x = 50 + 35 * Math.cos(radian);
-                  const y = 50 + 35 * Math.sin(radian);
-                  return (
-                    <line
-                      key={i}
-                      x1="50"
-                      y1="50"
-                      x2={x}
-                      y2={y}
+            <div className="flex-1 flex flex-col space-y-4">
+              {/* Main Radar Chart */}
+              <div className="relative h-32 flex items-center justify-between">
+                {/* 3D Hexagonal Radar Chart - Larger */}
+                <svg className="w-24 h-24" viewBox="0 0 100 100">
+                  {/* Hexagon Grid */}
+                  {[1, 0.75, 0.5, 0.25].map((scale, index) => (
+                    <polygon
+                      key={index}
+                      points="50,10 85,32.5 85,67.5 50,90 15,67.5 15,32.5"
+                      fill="none"
                       stroke="rgba(148, 163, 184, 0.1)"
                       strokeWidth="0.5"
+                      transform={`scale(${scale}) translate(${50 * (1 - scale)}, ${50 * (1 - scale)})`}
                     />
-                  );
-                })}
-                
-                {/* Data Polygon */}
-                <polygon
-                  points="50,17 72,34 68,63 50,77 32,63 28,34"
-                  fill="rgba(16, 185, 129, 0.2)"
-                  stroke="rgb(16, 185, 129)"
-                  strokeWidth="1.5"
-                  className="animate-pulse"
-                />
-                
-                {/* Data Points */}
-                {[[50,17], [72,34], [68,63], [50,77], [32,63], [28,34]].map((point, i) => (
-                  <circle
-                    key={i}
-                    cx={point[0]}
-                    cy={point[1]}
-                    r="1"
-                    fill="rgb(16, 185, 129)"
-                    className="animate-ping"
-                    style={{ animationDelay: `${i * 0.2}s` }}
+                  ))}
+                  
+                  {/* Radar Lines */}
+                  {Array.from({ length: 6 }, (_, i) => {
+                    const angle = (i * 60) - 90;
+                    const radian = (angle * Math.PI) / 180;
+                    const x = 50 + 35 * Math.cos(radian);
+                    const y = 50 + 35 * Math.sin(radian);
+                    return (
+                      <line
+                        key={i}
+                        x1="50"
+                        y1="50"
+                        x2={x}
+                        y2={y}
+                        stroke="rgba(148, 163, 184, 0.1)"
+                        strokeWidth="0.5"
+                      />
+                    );
+                  })}
+                  
+                  {/* Data Polygon */}
+                  <polygon
+                    points="50,17 72,34 68,63 50,77 32,63 28,34"
+                    fill="rgba(16, 185, 129, 0.2)"
+                    stroke="rgb(16, 185, 129)"
+                    strokeWidth="2"
+                    className="animate-pulse"
                   />
-                ))}
-              </svg>
+                  
+                  {/* Data Points */}
+                  {[[50,17], [72,34], [68,63], [50,77], [32,63], [28,34]].map((point, i) => (
+                    <circle
+                      key={i}
+                      cx={point[0]}
+                      cy={point[1]}
+                      r="1.5"
+                      fill="rgb(16, 185, 129)"
+                      className="animate-ping"
+                      style={{ animationDelay: `${i * 0.2}s` }}
+                    />
+                  ))}
+                </svg>
+                
+                {/* Enhanced Stats */}
+                <div className="flex-1 space-y-2 ml-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-slate-400">Filtration</span>
+                    <span className="text-sm text-emerald-400 font-mono font-bold">96.7%</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-slate-400">Purification</span>
+                    <span className="text-sm text-cyan-400 font-mono font-bold">94.2%</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-slate-400">Disinfection</span>
+                    <span className="text-sm text-blue-400 font-mono font-bold">98.1%</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-slate-400">Conditioning</span>
+                    <span className="text-sm text-purple-400 font-mono font-bold">97.1%</span>
+                  </div>
+                </div>
+              </div>
               
-              {/* Stats */}
-              <div className="flex-1 space-y-1 ml-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-slate-400">Filtration</span>
-                  <span className="text-xs text-emerald-400 font-mono font-bold">96.7%</span>
+              {/* Process Stage Indicators */}
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { stage: 'Pre-Treatment', status: 'Active', efficiency: 98, color: '#10b981' },
+                  { stage: 'Main Process', status: 'Optimal', efficiency: 96, color: '#3b82f6' },
+                  { stage: 'Post-Treatment', status: 'Active', efficiency: 94, color: '#8b5cf6' },
+                  { stage: 'Quality Control', status: 'Monitoring', efficiency: 99, color: '#06b6d4' }
+                ].map((process, index) => (
+                  <div key={index} className="bg-slate-800/30 rounded-lg p-3 border border-slate-600/20">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-slate-300 font-medium">{process.stage}</span>
+                      <div 
+                        className="w-2 h-2 rounded-full animate-pulse"
+                        style={{ backgroundColor: process.color }}
+                      ></div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span 
+                        className="text-xs font-mono font-bold"
+                        style={{ color: process.color }}
+                      >
+                        {process.efficiency}%
+                      </span>
+                      <span className="text-xs text-slate-400">{process.status}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              {/* Overall Performance Bar */}
+              <div className="bg-slate-800/20 rounded-lg p-3 border border-emerald-500/20">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-emerald-400 font-semibold text-sm">Overall Efficiency</span>
+                  <span className="text-emerald-400 font-mono font-bold text-lg">96.3%</span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-slate-400">Purification</span>
-                  <span className="text-xs text-cyan-400 font-mono font-bold">94.2%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-slate-400">Disinfection</span>
-                  <span className="text-xs text-blue-400 font-mono font-bold">98.1%</span>
+                <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-full transition-all duration-1000"
+                    style={{ 
+                      width: '96.3%',
+                      boxShadow: '0 0 8px rgba(16, 185, 129, 0.6)'
+                    }}
+                  ></div>
                 </div>
               </div>
             </div>
