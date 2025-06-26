@@ -18,37 +18,37 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="h-screen overflow-hidden relative">
-      {/* Enhanced Background with Matrix Effect */}
+    <div className="h-screen overflow-hidden relative water-particles">
+      {/* Subtle 3D Water Background Effects */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        {/* Animated Grid Background */}
-        <div className="absolute inset-0 cyber-grid opacity-20" />
-        
-        {/* Matrix Rain Effect */}
+        {/* Gentle Water Ripples */}
         <div className="absolute inset-0">
-          {[...Array(20)].map((_, i) => (
+          {[...Array(8)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-px bg-gradient-to-b from-transparent via-[hsl(120,100%,70%)] to-transparent opacity-30"
+              className="absolute rounded-full border border-cyan-400/10"
               style={{
-                left: `${i * 5}%`,
-                height: '100px',
-                animation: `matrix-rain ${3 + Math.random() * 4}s linear infinite`,
-                animationDelay: `${Math.random() * 2}s`,
+                left: `${20 + i * 10}%`,
+                top: `${30 + (i % 3) * 20}%`,
+                width: `${80 + i * 20}px`,
+                height: `${80 + i * 20}px`,
+                animation: `water-ripple ${8 + i * 2}s ease-in-out infinite`,
+                animationDelay: `${i * 1.5}s`,
               }}
             />
           ))}
         </div>
 
-        {/* Floating Particles */}
+        {/* Floating Water Droplets */}
         <div className="absolute inset-0">
-          {[...Array(30)].map((_, i) => (
+          {[...Array(12)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-1 h-1 bg-[hsl(180,100%,50%)] rounded-full opacity-40 animate-float"
+              className="absolute w-2 h-2 bg-gradient-to-br from-cyan-400/20 to-blue-500/30 rounded-full"
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
+                animation: `water-wave ${6 + Math.random() * 4}s ease-in-out infinite`,
                 animationDelay: `${Math.random() * 3}s`,
               }}
             />
