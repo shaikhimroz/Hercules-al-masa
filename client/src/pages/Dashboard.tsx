@@ -6,6 +6,7 @@ import { LeftDashboardPanel } from "@/components/LeftDashboardPanel";
 import { RightDashboardPanel } from "@/components/RightDashboardPanel";
 import { CenterMetricsPanel } from "@/components/CenterMetricsPanel";
 import { KPIVisualizationCards } from "@/components/KPIVisualizationCards";
+import { HerculesLogo, HerculesTextLogo } from "@/components/HerculesLogo";
 import { mockFacilities, aggregateMetrics } from "@/lib/mockData";
 import { Facility } from "@shared/schema";
 
@@ -71,11 +72,15 @@ export default function Dashboard() {
             <div className="data-particle" style={{ top: '70%', animationDelay: '2s' }} />
           </div>
           
-          <div className="flex items-center space-x-6 z-10">
-            <div className="text-xl font-bold hologram-text font-mono">
-              ⚡ HERCULES - WATER MANAGEMENT SYSTEM
+          <div className="flex items-center space-x-4 z-10">
+            <HerculesLogo className="w-10 h-10" />
+            <div className="flex flex-col">
+              <HerculesTextLogo className="text-xl font-bold" />
+              <div className="text-sm text-[hsl(158,100%,50%)] font-mono -mt-1">
+                Water Management System
+              </div>
             </div>
-            <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
+            <div className="text-sm text-[hsl(158,100%,50%)] font-mono ml-6">
               {new Date().toLocaleString()} | SECTOR 7-G
             </div>
           </div>
