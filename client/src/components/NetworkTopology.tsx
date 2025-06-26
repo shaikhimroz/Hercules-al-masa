@@ -188,23 +188,7 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
                 {facility.location}
               </text>
 
-              {/* Hub Label for Riyadh */}
-              {isHub && (
-                <text
-                  x={pos.x}
-                  y={pos.y + 12}
-                  textAnchor="middle"
-                  fontSize="1.8"
-                  fontWeight="500"
-                  fill="#fbbf24"
-                  className="font-mono"
-                  style={{
-                    textShadow: '0 0 4px rgba(0,0,0,0.8)'
-                  }}
-                >
-                  CENTRAL HUB
-                </text>
-              )}
+
             </g>
           );
         })}
