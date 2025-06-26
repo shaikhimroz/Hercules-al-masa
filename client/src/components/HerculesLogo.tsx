@@ -2,92 +2,79 @@ export function HerculesLogo({ className = "w-8 h-8" }: { className?: string }) 
   return (
     <svg
       className={className}
-      viewBox="0 0 100 100"
+      viewBox="0 0 120 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Hexagonal outer frame */}
+      {/* Outer hexagonal frame */}
       <path
-        d="M50 5 L85 25 L85 75 L50 95 L15 75 L15 25 Z"
-        stroke="url(#logoGradient)"
-        strokeWidth="3"
+        d="M60 10 L95 30 L95 70 L60 90 L25 70 L25 30 Z"
+        stroke="#ffffff"
+        strokeWidth="2"
         fill="none"
         opacity="0.8"
       />
       
-      {/* Inner geometric pattern - representing water flow and industrial strength */}
-      <g transform="translate(50,50)">
-        {/* Central diamond core */}
+      {/* Inner hexagonal structure */}
+      <g transform="translate(60,60)">
+        {/* Central hexagonal core */}
         <path
-          d="M0,-20 L15,0 L0,20 L-15,0 Z"
-          fill="url(#coreGradient)"
+          d="M0,-15 L13,-7.5 L13,7.5 L0,15 L-13,7.5 L-13,-7.5 Z"
+          fill="#ffffff"
           opacity="0.9"
         />
         
-        {/* Water flow lines */}
+        {/* Geometric pattern elements */}
         <path
-          d="M-25,-10 Q0,-15 25,-10"
-          stroke="url(#flowGradient)"
-          strokeWidth="2"
-          fill="none"
-          opacity="0.7"
-        />
-        <path
-          d="M-25,0 Q0,5 25,0"
-          stroke="url(#flowGradient)"
-          strokeWidth="2"
-          fill="none"
-          opacity="0.7"
-        />
-        <path
-          d="M-25,10 Q0,15 25,10"
-          stroke="url(#flowGradient)"
-          strokeWidth="2"
+          d="M-25,-15 L-13,-7.5 L-25,0 L-13,7.5 L-25,15"
+          stroke="#ffffff"
+          strokeWidth="1.5"
           fill="none"
           opacity="0.7"
         />
         
-        {/* Industrial strength elements */}
-        <circle cx="-20" cy="-20" r="2" fill="url(#accentGradient)" opacity="0.8" />
-        <circle cx="20" cy="-20" r="2" fill="url(#accentGradient)" opacity="0.8" />
-        <circle cx="-20" cy="20" r="2" fill="url(#accentGradient)" opacity="0.8" />
-        <circle cx="20" cy="20" r="2" fill="url(#accentGradient)" opacity="0.8" />
+        <path
+          d="M25,-15 L13,-7.5 L25,0 L13,7.5 L25,15"
+          stroke="#ffffff"
+          strokeWidth="1.5"
+          fill="none"
+          opacity="0.7"
+        />
+        
+        {/* Top and bottom connecting lines */}
+        <path
+          d="M-13,-7.5 L0,-15 L13,-7.5"
+          stroke="#ffffff"
+          strokeWidth="1.5"
+          fill="none"
+          opacity="0.7"
+        />
+        
+        <path
+          d="M-13,7.5 L0,15 L13,7.5"
+          stroke="#ffffff"
+          strokeWidth="1.5"
+          fill="none"
+          opacity="0.7"
+        />
+        
+        {/* Corner accent dots */}
+        <circle cx="-20" cy="-12" r="1.5" fill="#ffffff" opacity="0.8" />
+        <circle cx="20" cy="-12" r="1.5" fill="#ffffff" opacity="0.8" />
+        <circle cx="-20" cy="12" r="1.5" fill="#ffffff" opacity="0.8" />
+        <circle cx="20" cy="12" r="1.5" fill="#ffffff" opacity="0.8" />
       </g>
-      
-      {/* Gradient definitions */}
-      <defs>
-        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#00ffff" stopOpacity="0.9" />
-          <stop offset="50%" stopColor="#00ff88" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#0088ff" stopOpacity="0.7" />
-        </linearGradient>
-        
-        <linearGradient id="coreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#00ffff" stopOpacity="0.6" />
-        </linearGradient>
-        
-        <linearGradient id="flowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#00ff88" stopOpacity="0.3" />
-          <stop offset="50%" stopColor="#00ffff" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#00ff88" stopOpacity="0.3" />
-        </linearGradient>
-        
-        <radialGradient id="accentGradient">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-          <stop offset="100%" stopColor="#00ffff" stopOpacity="0.5" />
-        </radialGradient>
-      </defs>
     </svg>
   );
 }
 
 export function HerculesTextLogo({ className = "text-xl font-bold" }: { className?: string }) {
   return (
-    <div className={`${className} font-mono tracking-wider`}>
-      <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-cyan-400">
-        HERCULES
-      </span>
+    <div className={`${className} font-mono tracking-wider text-white`}>
+      <div className="flex items-baseline space-x-2">
+        <span className="text-2xl font-bold tracking-wide">HERCULES</span>
+        <span className="text-sm font-normal tracking-wider opacity-80">v2.0</span>
+      </div>
     </div>
   );
 }
