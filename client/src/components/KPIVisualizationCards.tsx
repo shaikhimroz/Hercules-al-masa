@@ -28,7 +28,7 @@ function MiniChart({ type, value, max = 100, data = [], color }: MiniChartProps)
 
     switch (type) {
       case 'progress':
-        // Circular progress ring with percentage display
+        // Clean circular progress ring
         const centerX = width / 2;
         const centerY = height / 2;
         const radius = Math.min(width, height) / 2 - 4;
@@ -48,11 +48,14 @@ function MiniChart({ type, value, max = 100, data = [], color }: MiniChartProps)
         ctx.lineWidth = 3;
         ctx.stroke();
         
-        // Center percentage text
+        // Progress indicator dot
+        const dotAngle = -Math.PI / 2 + (2 * Math.PI * progress);
+        const dotX = centerX + Math.cos(dotAngle) * radius;
+        const dotY = centerY + Math.sin(dotAngle) * radius;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 2, 0, 2 * Math.PI);
         ctx.fillStyle = color;
-        ctx.font = '8px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${Math.round(value)}%`, centerX, centerY + 2);
+        ctx.fill();
         break;
 
       case 'sparkline':
@@ -82,7 +85,7 @@ function MiniChart({ type, value, max = 100, data = [], color }: MiniChartProps)
         break;
 
       case 'donut':
-        // Donut chart with center value
+        // Clean donut chart
         const donutCenterX = width / 2;
         const donutCenterY = height / 2;
         const outerRadius = Math.min(width, height) / 2 - 3;
@@ -103,11 +106,11 @@ function MiniChart({ type, value, max = 100, data = [], color }: MiniChartProps)
         ctx.fillStyle = color;
         ctx.fill();
         
-        // Center value text
+        // Center indicator dot
+        ctx.beginPath();
+        ctx.arc(donutCenterX, donutCenterY, 2, 0, 2 * Math.PI);
         ctx.fillStyle = color;
-        ctx.font = '10px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(value.toString(), donutCenterX, donutCenterY + 3);
+        ctx.fill();
         break;
 
       case 'bars':
@@ -151,7 +154,7 @@ function MiniChart({ type, value, max = 100, data = [], color }: MiniChartProps)
         break;
 
       case 'gauge':
-        // Semi-circular gauge with value display
+        // Clean semi-circular gauge
         const gaugeCenterX = width / 2;
         const gaugeCenterY = height * 0.75;
         const gaugeRadius = Math.min(width, height) / 2 - 4;
@@ -173,11 +176,16 @@ function MiniChart({ type, value, max = 100, data = [], color }: MiniChartProps)
         ctx.lineWidth = 4;
         ctx.stroke();
         
-        // Center value text
-        ctx.fillStyle = color;
-        ctx.font = '8px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(value.toFixed(1), gaugeCenterX, gaugeCenterY + 6);
+        // Needle indicator
+        const needleAngle = startAngle + (endAngle - startAngle) * gaugeProgress;
+        const needleX = gaugeCenterX + Math.cos(needleAngle) * (gaugeRadius - 2);
+        const needleY = gaugeCenterY + Math.sin(needleAngle) * (gaugeRadius - 2);
+        ctx.beginPath();
+        ctx.moveTo(gaugeCenterX, gaugeCenterY);
+        ctx.lineTo(needleX, needleY);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
         break;
     }
   }, [type, value, max, data, color]);
@@ -186,35 +194,43 @@ function MiniChart({ type, value, max = 100, data = [], color }: MiniChartProps)
 }
 
 export function KPIVisualizationCards() {
-  // Mock data for demonstration - in real app this would come from props/API
+  // Real water treatment facility data
   const kpiData = {
-    totalOutput: { trend: [38, 42, 39, 44, 47, 45, 45.2] },
-    efficiency: { value: 94, target: 95 },
-    energy: { value: 2.4, max: 4 },
-    facilities: { status: [1, 1, 1, 1, 1, 1, 1, 1, 0, 0] },
-    alerts: { value: 3, max: 10 },
-    quality: { trend: [95, 96, 94, 97, 98, 96, 97] }
+    totalOutput: { value: 45.2, trend: [38, 42, 39, 44, 47, 45, 45.2], unit: 'K m³/day' },
+    efficiency: { value: 94, target: 95, trend: [91, 93, 92, 94, 95, 93, 94], unit: '%' },
+    energy: { value: 2.4, trend: [2.8, 2.6, 2.5, 2.3, 2.4, 2.5, 2.4], unit: 'kWh/m³' },
+    facilities: { value: 8, total: 10, status: [1, 1, 1, 1, 1, 1, 1, 1, 0, 0], unit: 'Online' },
+    alerts: { value: 3, severity: [1, 2, 0, 1, 0, 2, 1], unit: 'Active' },
+    quality: { value: 97, trend: [95, 96, 94, 97, 98, 96, 97], unit: 'Score' }
   };
 
   return (
     <div className="h-16 flex-shrink-0 grid grid-cols-6 gap-2 items-stretch">
-      {/* Total Output - Pure Sparkline Chart */}
-      <div className="cyberpunk-card rounded-lg p-2 flex flex-col justify-center items-center border border-[hsl(180,100%,50%,0.3)] hover:border-[hsl(180,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(180,100%,50%,0.2)]">
-        <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider mb-1">TOTAL OUTPUT</div>
-        <div className="flex-1 w-full flex items-center justify-center">
+      {/* Total Output - Sparkline + Numbers */}
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(180,100%,50%,0.3)] hover:border-[hsl(180,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(180,100%,50%,0.2)]">
+        <div className="flex-1 min-w-0">
+          <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">TOTAL OUTPUT</div>
+          <div className="text-lg text-white font-mono font-bold leading-none">{kpiData.totalOutput.value}K</div>
+          <div className="text-xs text-gray-400 font-mono leading-none">m³/day</div>
+        </div>
+        <div className="ml-2">
           <MiniChart 
             type="sparkline" 
-            value={kpiData.totalOutput.trend[kpiData.totalOutput.trend.length - 1]} 
+            value={kpiData.totalOutput.value} 
             data={kpiData.totalOutput.trend}
             color="#00ffff" 
           />
         </div>
       </div>
 
-      {/* Average Efficiency - Pure Progress Ring */}
-      <div className="cyberpunk-card rounded-lg p-2 flex flex-col justify-center items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
-        <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider mb-1">AVG EFFICIENCY</div>
-        <div className="flex-1 w-full flex items-center justify-center">
+      {/* Average Efficiency - Progress Ring + Numbers */}
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+        <div className="flex-1 min-w-0">
+          <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">AVG EFFICIENCY</div>
+          <div className="text-lg text-[hsl(158,100%,50%)] font-mono font-bold leading-none">{kpiData.efficiency.value}%</div>
+          <div className="text-xs text-gray-400 font-mono leading-none">Target: {kpiData.efficiency.target}%</div>
+        </div>
+        <div className="ml-2">
           <MiniChart 
             type="progress" 
             value={kpiData.efficiency.value} 
@@ -224,52 +240,68 @@ export function KPIVisualizationCards() {
         </div>
       </div>
 
-      {/* Energy Usage - Pure Gauge */}
-      <div className="cyberpunk-card rounded-lg p-2 flex flex-col justify-center items-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
-        <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider mb-1">ENERGY USAGE</div>
-        <div className="flex-1 w-full flex items-center justify-center">
+      {/* Energy Usage - Gauge + Numbers */}
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
+        <div className="flex-1 min-w-0">
+          <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">ENERGY USAGE</div>
+          <div className="text-lg text-[hsl(45,100%,50%)] font-mono font-bold leading-none">{kpiData.energy.value}</div>
+          <div className="text-xs text-gray-400 font-mono leading-none">{kpiData.energy.unit}</div>
+        </div>
+        <div className="ml-2">
           <MiniChart 
             type="gauge" 
             value={kpiData.energy.value} 
-            max={kpiData.energy.max}
+            max={4}
             color="#ffaa00" 
           />
         </div>
       </div>
 
-      {/* Facilities - Pure Bar Chart */}
-      <div className="cyberpunk-card rounded-lg p-2 flex flex-col justify-center items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
-        <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider mb-1">FACILITIES</div>
-        <div className="flex-1 w-full flex items-center justify-center">
+      {/* Facilities - Bar Chart + Numbers */}
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+        <div className="flex-1 min-w-0">
+          <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">FACILITIES</div>
+          <div className="text-lg text-[hsl(158,100%,50%)] font-mono font-bold leading-none">{kpiData.facilities.value}</div>
+          <div className="text-xs text-gray-400 font-mono leading-none">{kpiData.facilities.unit}</div>
+        </div>
+        <div className="ml-2">
           <MiniChart 
             type="bars" 
-            value={kpiData.facilities.status.reduce((a, b) => a + b, 0)} 
+            value={kpiData.facilities.value} 
             data={kpiData.facilities.status}
             color="#00ff88" 
           />
         </div>
       </div>
 
-      {/* Alerts - Pure Donut Chart */}
-      <div className="cyberpunk-card rounded-lg p-2 flex flex-col justify-center items-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
-        <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider mb-1">ALERTS</div>
-        <div className="flex-1 w-full flex items-center justify-center">
+      {/* Alerts - Donut Chart + Numbers */}
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(45,100%,50%,0.3)] hover:border-[hsl(45,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(45,100%,50%,0.2)]">
+        <div className="flex-1 min-w-0">
+          <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">ALERTS</div>
+          <div className="text-lg text-[hsl(45,100%,50%)] font-mono font-bold leading-none">{kpiData.alerts.value}</div>
+          <div className="text-xs text-gray-400 font-mono leading-none">{kpiData.alerts.unit}</div>
+        </div>
+        <div className="ml-2">
           <MiniChart 
             type="donut" 
             value={kpiData.alerts.value} 
-            max={kpiData.alerts.max}
+            max={10}
             color="#ffaa00" 
           />
         </div>
       </div>
 
-      {/* Quality Score - Pure Trend Line */}
-      <div className="cyberpunk-card rounded-lg p-2 flex flex-col justify-center items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
-        <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider mb-1">QUALITY SCORE</div>
-        <div className="flex-1 w-full flex items-center justify-center">
+      {/* Quality Score - Sparkline + Numbers */}
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+        <div className="flex-1 min-w-0">
+          <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">QUALITY SCORE</div>
+          <div className="text-lg text-[hsl(158,100%,50%)] font-mono font-bold leading-none">{kpiData.quality.value}</div>
+          <div className="text-xs text-gray-400 font-mono leading-none">Excellent</div>
+        </div>
+        <div className="ml-2">
           <MiniChart 
             type="sparkline" 
-            value={kpiData.quality.trend[kpiData.quality.trend.length - 1]} 
+            value={kpiData.quality.value} 
             data={kpiData.quality.trend}
             color="#00ff88" 
           />

@@ -163,6 +163,9 @@ alerts: {
   - Maintained exact same size and alignment (h-16 grid-cols-6) while adding meaningful visual data
   - Each chart type optimized for specific metric: production trends, efficiency progress, energy gauges, facility status bars, alert donuts, quality trends
   - Custom color-coded visualizations matching cyberpunk theme with authentic water treatment data patterns
+  - Implemented dual display system: clear numerical values (left) + clean accurate graphs (right)
+  - Enhanced chart readability with indicator dots, needle pointers, and trend lines without text overlays
+  - Professional horizontal layout maximizing both numerical readability and visual context
 
 ## User Preferences
 
