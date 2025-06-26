@@ -76,11 +76,7 @@ export default function Dashboard() {
             <img 
               src={herculesLogo} 
               alt="Hercules v2.0" 
-              className="h-12 object-contain"
-              style={{ 
-                filter: 'brightness(0) invert(1)',
-                mixBlendMode: 'screen'
-              }}
+              className="h-12 object-contain opacity-90"
             />
             <div className="text-sm text-[hsl(158,100%,50%)] font-mono">
               Water Management System
