@@ -133,7 +133,7 @@ export function WaterQualityCharts() {
   return (
     <>
       {/* Water Quality Monitoring - Top Left */}
-      <div className="absolute top-4 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-blue-500/30 w-64">
+      <div className="absolute top-2 left-2 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-2 border border-blue-500/30 w-56">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
           <h3 className="text-blue-400 text-sm font-semibold">Water Quality Trends</h3>
@@ -159,7 +159,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Treatment Efficiency - Top Right */}
-      <div className="absolute top-4 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-emerald-500/30 w-72">
+      <div className="absolute top-2 right-2 z-20 bg-slate-800/95 backdrop-blur-sm rounded-lg p-2 border border-emerald-500/30 w-48">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
           <h3 className="text-emerald-400 text-sm font-semibold">Treatment Efficiency</h3>
@@ -186,7 +186,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Chemical Dosing - Bottom Left */}
-      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-purple-500/30 w-80">
+      <div className="absolute bottom-2 left-2 z-20 bg-slate-800/95 backdrop-blur-sm rounded-lg p-2 border border-purple-500/30 w-52">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
           <h3 className="text-purple-400 text-sm font-semibold">Chemical Dosing</h3>
