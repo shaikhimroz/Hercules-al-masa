@@ -7,21 +7,21 @@ interface NetworkTopologyProps {
 }
 
 export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopologyProps) {
-  // Simple, clean coordinate mapping for Saudi Arabia
+  // Expanded coordinate mapping for better space utilization
   const getFacilityPosition = (facility: Facility) => {
     const positions: Record<string, { x: number; y: number }> = {
-      "Riyadh": { x: 52, y: 45 }, // Center hub - moved up from legend
-      "Jeddah": { x: 25, y: 55 }, // West coast 
-      "Mecca": { x: 27, y: 63 }, // Southwest of Jeddah
-      "Medina": { x: 29, y: 40 }, // Northwest of Riyadh
-      "Dammam": { x: 80, y: 50 }, // East coast
-      "Al-Khobar": { x: 83, y: 57 }, // Southeast coast
-      "Jubail": { x: 77, y: 43 }, // Northeast coast
-      "Tabuk": { x: 20, y: 25 }, // Northwest
-      "Ha'il": { x: 40, y: 30 }, // North-central
-      "Abha": { x: 40, y: 75 }, // South - moved up from legend
+      "Riyadh": { x: 50, y: 50 }, // Center hub
+      "Jeddah": { x: 20, y: 60 }, // West coast 
+      "Mecca": { x: 18, y: 70 }, // Southwest of Jeddah
+      "Medina": { x: 25, y: 35 }, // Northwest of Riyadh
+      "Dammam": { x: 85, y: 52 }, // East coast
+      "Al-Khobar": { x: 88, y: 62 }, // Southeast coast
+      "Jubail": { x: 82, y: 38 }, // Northeast coast
+      "Tabuk": { x: 15, y: 20 }, // Northwest
+      "Ha'il": { x: 35, y: 25 }, // North-central
+      "Abha": { x: 35, y: 80 }, // South
     };
-    return positions[facility.location] || { x: 50, y: 55 };
+    return positions[facility.location] || { x: 50, y: 50 };
   };
 
   const getStatusColor = (status: string) => {
@@ -34,7 +34,7 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
   };
 
   const riyadh = facilities.find(f => f.location === "Riyadh");
-  const riyadhPos = riyadh ? getFacilityPosition(riyadh) : { x: 52, y: 45 };
+  const riyadhPos = riyadh ? getFacilityPosition(riyadh) : { x: 50, y: 50 };
 
   return (
     <div className="relative w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl overflow-hidden">
@@ -119,8 +119,8 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
                 x2={pos.x}
                 y2={pos.y}
                 stroke="#00ccff"
-                strokeWidth="0.3"
-                opacity="0.6"
+                strokeWidth="0.6"
+                opacity="0.7"
                 markerEnd="url(#arrowhead)"
                 className="animate-pulse"
                 style={{
@@ -135,11 +135,11 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
         <circle
           cx={riyadhPos.x}
           cy={riyadhPos.y}
-          r="8"
+          r="12"
           fill="none"
           stroke="#fbbf24"
-          strokeWidth="0.5"
-          strokeDasharray="2,1"
+          strokeWidth="0.8"
+          strokeDasharray="3,1.5"
           opacity="0.8"
         >
           <animateTransform
@@ -164,10 +164,10 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
               <circle
                 cx={pos.x}
                 cy={pos.y}
-                r={isHub ? "3" : "2"}
+                r={isHub ? "4.5" : "3"}
                 fill={getStatusColor(facility.status)}
                 stroke="white"
-                strokeWidth="0.3"
+                strokeWidth="0.5"
                 opacity="0.9"
                 filter={facility.status === "offline" ? "url(#redGlow)" : "url(#glow)"}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
@@ -175,7 +175,7 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
               >
                 <animate
                   attributeName="r"
-                  values={isHub ? "3;4;3" : "2;2.5;2"}
+                  values={isHub ? "4.5;5.5;4.5" : "3;3.5;3"}
                   dur="2s"
                   repeatCount="indefinite"
                 />
@@ -184,15 +184,15 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
               {/* City Label */}
               <text
                 x={pos.x}
-                y={pos.y - 4}
+                y={pos.y - 6}
                 textAnchor="middle"
-                fontSize="2.5"
-                fontWeight="600"
+                fontSize="3.5"
+                fontWeight="700"
                 fill="white"
                 className="cursor-pointer font-mono"
                 style={{
-                  textShadow: '0 0 4px rgba(0,0,0,0.8)',
-                  filter: 'drop-shadow(0 0 2px #00ccff)'
+                  textShadow: '0 0 6px rgba(0,0,0,0.9)',
+                  filter: 'drop-shadow(0 0 3px #00ccff)'
                 }}
                 onClick={() => onFacilityClick?.(facility)}
               >
