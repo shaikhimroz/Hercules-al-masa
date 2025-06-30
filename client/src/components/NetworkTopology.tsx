@@ -119,8 +119,8 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
                 x2={pos.x}
                 y2={pos.y}
                 stroke="#00ccff"
-                strokeWidth="0.6"
-                opacity="0.7"
+                strokeWidth="1.0"
+                opacity="0.8"
                 markerEnd="url(#arrowhead)"
                 className="animate-pulse"
                 style={{
@@ -135,11 +135,11 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
         <circle
           cx={riyadhPos.x}
           cy={riyadhPos.y}
-          r="12"
+          r="16"
           fill="none"
           stroke="#fbbf24"
-          strokeWidth="0.8"
-          strokeDasharray="3,1.5"
+          strokeWidth="1.2"
+          strokeDasharray="4,2"
           opacity="0.8"
         >
           <animateTransform
@@ -164,10 +164,10 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
               <circle
                 cx={pos.x}
                 cy={pos.y}
-                r={isHub ? "4.5" : "3"}
+                r={isHub ? "6" : "4"}
                 fill={getStatusColor(facility.status)}
                 stroke="white"
-                strokeWidth="0.5"
+                strokeWidth="0.8"
                 opacity="0.9"
                 filter={facility.status === "offline" ? "url(#redGlow)" : "url(#glow)"}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
