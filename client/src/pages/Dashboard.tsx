@@ -109,17 +109,17 @@ export default function Dashboard() {
         {/* KPI Overview Row - Enhanced with Visualizations */}
         <KPIVisualizationCards />
 
-        {/* Main Content Area - Maximized Center Layout */}
+        {/* Main Content Area - Three Column Layout with Center Metrics */}
         <div className="flex-1 flex gap-2 min-h-0">
-          {/* Left Dashboard Panel - Minimal */}
-          <div className="w-64">
+          {/* Left Dashboard Panel */}
+          <div className="w-80">
             <LeftDashboardPanel />
           </div>
 
-          {/* Center - Maximized Metrics and Network Topology */}
-          <div className="flex-1 flex flex-col gap-2 min-w-0">
+          {/* Center - Metrics and Network Topology */}
+          <div className="flex-1 flex flex-col gap-2">
             <CenterMetricsPanel />
-            <div className="flex-1 min-h-0">
+            <div className="flex-1">
               <NetworkTopology 
                 facilities={mockFacilities}
                 onFacilityClick={handleFacilityClick}
@@ -127,8 +127,8 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Right Dashboard Panel - Minimal */}
-          <div className="w-64">
+          {/* Right Dashboard Panel */}
+          <div className="w-80">
             <RightDashboardPanel />
           </div>
         </div>

@@ -10,18 +10,18 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
   // Simple, clean coordinate mapping for Saudi Arabia
   const getFacilityPosition = (facility: Facility) => {
     const positions: Record<string, { x: number; y: number }> = {
-      "Riyadh": { x: 50, y: 50 }, // Center hub
-      "Jeddah": { x: 15, y: 60 }, // Far west coast 
-      "Mecca": { x: 18, y: 72 }, // Southwest of Jeddah
-      "Medina": { x: 20, y: 35 }, // Northwest of Riyadh
-      "Dammam": { x: 85, y: 55 }, // Far east coast
-      "Al-Khobar": { x: 88, y: 65 }, // Southeast coast
-      "Jubail": { x: 82, y: 40 }, // Northeast coast
-      "Tabuk": { x: 12, y: 15 }, // Far northwest
-      "Ha'il": { x: 35, y: 20 }, // North-central
-      "Abha": { x: 35, y: 85 }, // Far south
+      "Riyadh": { x: 52, y: 45 }, // Center hub - moved up from legend
+      "Jeddah": { x: 25, y: 55 }, // West coast 
+      "Mecca": { x: 27, y: 63 }, // Southwest of Jeddah
+      "Medina": { x: 29, y: 40 }, // Northwest of Riyadh
+      "Dammam": { x: 80, y: 50 }, // East coast
+      "Al-Khobar": { x: 83, y: 57 }, // Southeast coast
+      "Jubail": { x: 77, y: 43 }, // Northeast coast
+      "Tabuk": { x: 20, y: 25 }, // Northwest
+      "Ha'il": { x: 40, y: 30 }, // North-central
+      "Abha": { x: 40, y: 75 }, // South - moved up from legend
     };
-    return positions[facility.location] || { x: 50, y: 50 };
+    return positions[facility.location] || { x: 50, y: 55 };
   };
 
   const getStatusColor = (status: string) => {
@@ -119,8 +119,8 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
                 x2={pos.x}
                 y2={pos.y}
                 stroke="#00ccff"
-                strokeWidth="1.0"
-                opacity="0.8"
+                strokeWidth="0.3"
+                opacity="0.6"
                 markerEnd="url(#arrowhead)"
                 className="animate-pulse"
                 style={{
@@ -135,11 +135,11 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
         <circle
           cx={riyadhPos.x}
           cy={riyadhPos.y}
-          r="16"
+          r="8"
           fill="none"
           stroke="#fbbf24"
-          strokeWidth="1.2"
-          strokeDasharray="4,2"
+          strokeWidth="0.5"
+          strokeDasharray="2,1"
           opacity="0.8"
         >
           <animateTransform
@@ -164,10 +164,10 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
               <circle
                 cx={pos.x}
                 cy={pos.y}
-                r={isHub ? "6" : "4"}
+                r={isHub ? "3" : "2"}
                 fill={getStatusColor(facility.status)}
                 stroke="white"
-                strokeWidth="0.8"
+                strokeWidth="0.3"
                 opacity="0.9"
                 filter={facility.status === "offline" ? "url(#redGlow)" : "url(#glow)"}
                 className="cursor-pointer hover:opacity-100 transition-opacity"
@@ -291,8 +291,8 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
           })}
       </svg>
 
-      {/* Compact Network Status Indicator - Corner */}
-      <div className="absolute top-2 right-2 z-20 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2 border border-emerald-500/30 w-28">
+      {/* Compact Network Status Indicator - Center */}
+      <div className="absolute top-20 right-6 z-20 bg-slate-900/90 backdrop-blur-sm rounded-lg p-2 border border-emerald-500/30 w-32">
         <div className="text-center">
           <div className="flex items-center justify-center gap-1 mb-1">
             <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></div>
