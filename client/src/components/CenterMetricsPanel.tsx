@@ -53,50 +53,24 @@ function Futuristic3DGauge({
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Draw progress arc with enhanced glow when hovered
+    // Draw progress arc with consistent appearance
     const startAngle = -Math.PI * 0.75;
     const endAngle = startAngle + (percentage / 100) * Math.PI * 1.5;
 
-    // Enhanced glow effect when hovered
-    if (isHovered) {
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 30;
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 16;
-      ctx.lineCap = 'round';
-      ctx.stroke();
+    // Standard glow effect (no hover changes)
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 15;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 12;
+    ctx.lineCap = 'round';
+    ctx.stroke();
 
-      // Additional intense glow
-      ctx.shadowBlur = 50;
-      ctx.lineWidth = 12;
-      ctx.globalAlpha = 0.6;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      
-      // Outer halo effect
-      ctx.shadowBlur = 80;
-      ctx.lineWidth = 8;
-      ctx.globalAlpha = 0.3;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    } else {
-      // Normal glow effect
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 15;
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 12;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      // Additional inner glow
-      ctx.shadowBlur = 25;
-      ctx.lineWidth = 8;
-      ctx.stroke();
-    }
+    // Additional inner glow
+    ctx.shadowBlur = 25;
+    ctx.lineWidth = 8;
+    ctx.stroke();
 
     // Reset shadow for other elements
     ctx.shadowColor = 'transparent';
@@ -154,7 +128,7 @@ function Futuristic3DGauge({
     ctx.shadowBlur = 8;
     ctx.stroke();
 
-  }, [value, max, color, size, isHovered]);
+  }, [value, max, color, size]);
 
   return (
     <div className="relative flex items-center justify-center">
