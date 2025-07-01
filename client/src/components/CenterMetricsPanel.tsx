@@ -145,7 +145,7 @@ export function CenterMetricsPanel() {
   return (
     <div className="grid grid-cols-4 gap-6 mb-6">
       {/* Flow Rate 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-blue-900/20 to-slate-800/80 rounded-xl p-6 border border-blue-500/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-blue-900/20 to-slate-800/80 rounded-xl p-6 border border-blue-500/30 relative overflow-hidden chart-3d-hover">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-blue-600/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-blue-400/80 to-transparent animate-pulse"></div>
         
@@ -174,7 +174,7 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Pressure 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-amber-900/20 to-slate-800/80 rounded-xl p-6 border border-amber-500/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-amber-900/20 to-slate-800/80 rounded-xl p-6 border border-amber-500/30 relative overflow-hidden chart-3d-hover">
         <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 via-transparent to-amber-600/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-amber-400/80 to-transparent animate-pulse"></div>
         
@@ -203,7 +203,7 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Energy 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-emerald-900/20 to-slate-800/80 rounded-xl p-6 border border-emerald-500/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-emerald-900/20 to-slate-800/80 rounded-xl p-6 border border-emerald-500/30 relative overflow-hidden chart-3d-hover">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-emerald-600/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent animate-pulse"></div>
         
@@ -232,7 +232,7 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Quality 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-purple-900/20 to-slate-800/80 rounded-xl p-6 border border-purple-500/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-purple-900/20 to-slate-800/80 rounded-xl p-6 border border-purple-500/30 relative overflow-hidden chart-3d-hover">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-purple-600/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-purple-400/80 to-transparent animate-pulse"></div>
         

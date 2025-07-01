@@ -83,7 +83,7 @@ export function LeftDashboardPanel() {
   return (
     <div className="flex flex-col gap-4 h-full">
       {/* Advanced System Health Monitor */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-6 border border-emerald-500/20 relative">
+      <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-6 border border-emerald-500/20 relative chart-3d-hover">
         {/* Background Effects */}
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-cyan-500/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-pulse"></div>
