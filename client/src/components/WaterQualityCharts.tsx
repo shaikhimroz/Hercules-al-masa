@@ -58,7 +58,7 @@ function WaterQualityTrend({
     ctx.fill();
   }, [data, color, width, height]);
 
-  return <canvas ref={canvasRef} width={width} height={height} className="w-full h-full" />;
+  return <canvas ref={canvasRef} width={width} height={height} className="w-full h-full chart-3d-hover" />;
 }
 
 // Radial quality indicator
@@ -80,7 +80,7 @@ function QualityRadial({
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   return (
-    <div className="relative" style={{ width: size, height: size }}>
+    <div className="relative chart-3d-hover" style={{ width: size, height: size }}>
       <svg
         className="transform -rotate-90"
         width={size}
