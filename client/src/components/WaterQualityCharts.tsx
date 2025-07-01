@@ -186,7 +186,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Chemical Dosing - Bottom Left */}
-      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-6 border border-purple-500/30 w-96">
+      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 w-80">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
           <h3 className="text-purple-400 text-sm font-semibold">Chemical Dosing</h3>
@@ -198,7 +198,7 @@ export function WaterQualityCharts() {
             { name: "Coagulant", level: 72, color: "#8b5cf6", unit: "mg/L" },
             { name: "pH Adjuster", level: 91, color: "#f59e0b", unit: "mg/L" }
           ].map((chemical, index) => (
-            <div key={index} className="bg-slate-800/50 rounded-lg p-3">
+            <div key={index} className="bg-slate-800/50 rounded-lg p-2">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-slate-300 text-sm">{chemical.name}</span>
                 <span className="text-sm font-mono" style={{ color: chemical.color }}>
