@@ -81,9 +81,9 @@ export function LeftDashboardPanel() {
   ];
 
   return (
-    <div className="flex flex-col gap-4 h-full">
+    <div className="flex flex-col gap-6 h-full">
       {/* Advanced System Health Monitor */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-4 border border-emerald-500/20 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-6 border border-emerald-500/20 relative overflow-hidden">
         {/* Background Effects */}
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-cyan-500/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-pulse"></div>
@@ -216,7 +216,7 @@ export function LeftDashboardPanel() {
       </div>
 
       {/* Performance Metrics with Circular Progress */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50 flex-1">
+      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-6 border border-slate-700/50 flex-1">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp className="w-5 h-5 text-cyan-400" />
           <h3 className="text-cyan-400 font-semibold">Performance</h3>

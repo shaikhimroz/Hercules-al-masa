@@ -85,9 +85,9 @@ export function RightDashboardPanel() {
   const efficiencyData = [94, 92, 95, 91, 93, 96, 89, 94, 92, 95, 93, 94];
 
   return (
-    <div className="flex flex-col gap-4 h-full">
+    <div className="flex flex-col gap-6 h-full">
       {/* Live Production Stats with Charts */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50">
+      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-6 border border-slate-700/50">
         <div className="flex items-center gap-2 mb-3">
           <BarChart3 className="w-5 h-5 text-blue-400" />
           <h3 className="text-blue-400 font-semibold">Production Stats</h3>
@@ -134,7 +134,7 @@ export function RightDashboardPanel() {
       </div>
 
       {/* Regional Status Matrix with Visual Charts */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-4 border border-slate-700/50">
+      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-6 border border-slate-700/50">
         <div className="flex items-center gap-2 mb-3">
           <MapPin className="w-5 h-5 text-emerald-400" />
           <h3 className="text-emerald-400 font-semibold">Regional Status</h3>
@@ -178,7 +178,7 @@ export function RightDashboardPanel() {
         <div className="flex-1"></div>
         
         {/* Treatment Efficiency 3D Radar */}
-        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-3 shadow-2xl relative overflow-hidden">
+        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-5 shadow-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5"></div>
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-2">

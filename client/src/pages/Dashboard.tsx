@@ -110,14 +110,14 @@ export default function Dashboard() {
         <KPIVisualizationCards />
 
         {/* Main Content Area - Three Column Layout with Center Metrics */}
-        <div className="flex-1 flex gap-2 min-h-0">
+        <div className="flex-1 flex gap-1 min-h-0">
           {/* Left Dashboard Panel */}
-          <div className="w-80">
+          <div className="w-96">
             <LeftDashboardPanel />
           </div>
 
           {/* Center - Metrics and Network Topology */}
-          <div className="flex-1 flex flex-col gap-2">
+          <div className="flex-1 flex flex-col gap-1">
             <CenterMetricsPanel />
             <div className="flex-1">
               <NetworkTopology 
@@ -128,7 +128,7 @@ export default function Dashboard() {
           </div>
 
           {/* Right Dashboard Panel */}
-          <div className="w-80">
+          <div className="w-96">
             <RightDashboardPanel />
           </div>
         </div>
