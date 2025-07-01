@@ -106,7 +106,7 @@ export function RightDashboardPanel() {
               <span className="text-blue-400 text-sm font-bold">87%</span>
             </div>
             <div className="flex items-center gap-3">
-              <DonutChart percentage={87} color="#3b82f6" size={50} />
+              <DonutChart percentage={87} color="#3b82f6" size={60} />
               <div className="flex-1">
                 <div className="text-xs text-slate-400 mb-1">12 hours remaining</div>
                 <MiniBarChart data={dailyProductionData} color="#06b6d4" />
@@ -117,14 +117,14 @@ export function RightDashboardPanel() {
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-slate-800/30 rounded-lg p-3 text-center">
               <div className="flex items-center justify-center mb-1">
-                <DonutChart percentage={85} color="#22c55e" size={40} />
+                <DonutChart percentage={85} color="#22c55e" size={50} />
               </div>
               <div className="text-green-400 font-mono text-sm font-bold">2.1k</div>
               <div className="text-slate-400 text-xs">L/min</div>
             </div>
             <div className="bg-slate-800/30 rounded-lg p-3 text-center">
               <div className="flex items-center justify-center mb-1">
-                <DonutChart percentage={94} color="#f59e0b" size={40} />
+                <DonutChart percentage={94} color="#f59e0b" size={50} />
               </div>
               <div className="text-amber-400 font-mono text-sm font-bold">94.2%</div>
               <div className="text-slate-400 text-xs">Efficiency</div>
@@ -186,9 +186,9 @@ export function RightDashboardPanel() {
               <h4 className="text-emerald-400 font-semibold text-sm">Treatment Efficiency</h4>
             </div>
             
-            <div className="relative h-20 flex items-center justify-between">
+            <div className="relative h-24 flex items-center justify-between">
               {/* 3D Hexagonal Radar Chart */}
-              <svg className="w-16 h-16" viewBox="0 0 100 100">
+              <svg className="w-20 h-20" viewBox="0 0 100 100">
                 {/* Hexagon Grid */}
                 {[1, 0.75, 0.5, 0.25].map((scale, index) => (
                   <polygon
