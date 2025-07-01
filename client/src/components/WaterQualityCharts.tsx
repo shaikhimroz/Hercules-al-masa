@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 function WaterQualityTrend({ 
   data, 
   color, 
-  width = 200, 
-  height = 80 
+  width = 280, 
+  height = 120 
 }: { 
   data: number[]; 
   color: string; 
@@ -186,7 +186,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Chemical Dosing - Bottom Left */}
-      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-purple-500/30 w-80">
+      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-6 border border-purple-500/30 w-96">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
           <h3 className="text-purple-400 text-sm font-semibold">Chemical Dosing</h3>
@@ -198,16 +198,16 @@ export function WaterQualityCharts() {
             { name: "Coagulant", level: 72, color: "#8b5cf6", unit: "mg/L" },
             { name: "pH Adjuster", level: 91, color: "#f59e0b", unit: "mg/L" }
           ].map((chemical, index) => (
-            <div key={index} className="bg-slate-800/50 rounded-lg p-2">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-slate-300 text-xs">{chemical.name}</span>
-                <span className="text-xs font-mono" style={{ color: chemical.color }}>
+            <div key={index} className="bg-slate-800/50 rounded-lg p-3">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-slate-300 text-sm">{chemical.name}</span>
+                <span className="text-sm font-mono" style={{ color: chemical.color }}>
                   {chemical.level}% {chemical.unit}
                 </span>
               </div>
-              <div className="w-full bg-slate-700 rounded-full h-1.5">
+              <div className="w-full bg-slate-700 rounded-full h-2">
                 <div 
-                  className="h-1.5 rounded-full transition-all duration-1000"
+                  className="h-2 rounded-full transition-all duration-1000"
                   style={{ 
                     width: `${chemical.level}%`,
                     backgroundColor: chemical.color,
@@ -221,7 +221,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Production Analytics - Bottom Right */}
-      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-3 border border-cyan-500/30 w-72">
+      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-6 border border-cyan-500/30 w-96">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
           <h3 className="text-cyan-400 text-sm font-semibold">Production Analytics</h3>
