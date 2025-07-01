@@ -134,20 +134,20 @@ export function RightDashboardPanel() {
       </div>
 
       {/* Regional Status Matrix with Visual Charts */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-6 border border-slate-700/50">
+      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-6 border border-slate-700/50 flex-1">
         <div className="flex items-center gap-2 mb-3">
           <MapPin className="w-5 h-5 text-emerald-400" />
           <h3 className="text-emerald-400 font-semibold">Regional Status</h3>
         </div>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           {[
             { region: "Central", status: "optimal", facilities: 3, efficiency: 95, color: "#10b981" },
             { region: "Western", status: "warning", facilities: 3, efficiency: 78, color: "#f59e0b" },
             { region: "Eastern", status: "optimal", facilities: 3, efficiency: 92, color: "#10b981" },
             { region: "Northern", status: "normal", facilities: 1, efficiency: 87, color: "#3b82f6" }
           ].map((region, index) => (
-            <div key={index} className="bg-slate-800/30 rounded-lg p-3 border border-slate-700/30">
+            <div key={index} className="bg-slate-800/30 rounded-lg p-4 border border-slate-700/30">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-slate-200 text-xs font-medium">{region.region}</span>
                 <div className="w-2 h-2 rounded-full animate-pulse" 
@@ -155,7 +155,7 @@ export function RightDashboardPanel() {
               </div>
               
               <div className="flex items-center gap-2 mb-2">
-                <DonutChart percentage={region.efficiency} color={region.color} size={32} />
+                <DonutChart percentage={region.efficiency} color={region.color} size={36} />
                 <div className="flex-1">
                   <div className="text-white text-xs font-bold">{region.efficiency}%</div>
                   <div className="text-slate-400 text-xs">Efficiency</div>
