@@ -228,26 +228,26 @@ export function WaterQualityCharts() {
         </div>
         
         <div className="space-y-3">
-          <div className="bg-slate-800/50 rounded-lg p-2">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-slate-300 text-xs">Daily Output</span>
-              <span className="text-cyan-400 text-xs font-mono">18.4M L</span>
+          <div className="bg-slate-800/50 rounded-lg p-3">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-slate-300 text-sm">Daily Output</span>
+              <span className="text-cyan-400 text-sm font-mono">18.4M L</span>
             </div>
-            <WaterQualityTrend data={chlorineData} color="#06b6d4" width={240} height={30} />
+            <WaterQualityTrend data={chlorineData} color="#06b6d4" width={340} height={50} />
           </div>
           
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div>
-              <div className="text-green-400 text-sm font-bold font-mono">94.2%</div>
-              <div className="text-slate-400 text-xs">Efficiency</div>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="bg-slate-800/30 rounded-lg p-2">
+              <div className="text-green-400 text-lg font-bold font-mono">94.2%</div>
+              <div className="text-slate-400 text-sm">Efficiency</div>
             </div>
-            <div>
-              <div className="text-blue-400 text-sm font-bold font-mono">2.1k</div>
-              <div className="text-slate-400 text-xs">L/min</div>
+            <div className="bg-slate-800/30 rounded-lg p-2">
+              <div className="text-blue-400 text-lg font-bold font-mono">2.1k</div>
+              <div className="text-slate-400 text-sm">L/min</div>
             </div>
-            <div>
-              <div className="text-purple-400 text-sm font-bold font-mono">99.8%</div>
-              <div className="text-slate-400 text-xs">Uptime</div>
+            <div className="bg-slate-800/30 rounded-lg p-2">
+              <div className="text-purple-400 text-lg font-bold font-mono">99.8%</div>
+              <div className="text-slate-400 text-sm">Uptime</div>
             </div>
           </div>
         </div>
