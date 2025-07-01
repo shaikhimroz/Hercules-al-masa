@@ -121,7 +121,8 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
                 stroke="#00ccff"
                 strokeWidth="0.6"
                 opacity="0.7"
-                markerEnd="url(#arrowhead)"
+                strokeDasharray="1,1.5"
+
                 className="animate-pulse"
                 style={{
                   animationDelay: `${index * 0.2}s`,
