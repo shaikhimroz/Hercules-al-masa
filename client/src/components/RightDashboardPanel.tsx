@@ -85,7 +85,7 @@ export function RightDashboardPanel() {
   const efficiencyData = [94, 92, 95, 91, 93, 96, 89, 94, 92, 95, 93, 94];
 
   return (
-    <div className="flex flex-col gap-6 h-full">
+    <div className="flex flex-col gap-4 h-full">
       {/* Live Production Stats with Charts */}
       <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-6 border border-slate-700/50">
         <div className="flex items-center gap-2 mb-3">
@@ -173,12 +173,12 @@ export function RightDashboardPanel() {
       </div>
 
       {/* Advanced 3D Analytics Charts */}
-      <div className="space-y-3 flex-1 flex flex-col">
+      <div className="space-y-2 flex-1 flex flex-col">
         {/* Spacer to align Treatment Efficiency with bottom of network */}
-        <div className="flex-1"></div>
+        <div className="flex-grow min-h-0"></div>
         
         {/* Treatment Efficiency 3D Radar */}
-        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-5 shadow-2xl relative overflow-hidden">
+        <div className="bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-lg border border-slate-700/50 rounded-xl p-4 shadow-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5"></div>
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-2">
@@ -186,7 +186,7 @@ export function RightDashboardPanel() {
               <h4 className="text-emerald-400 font-semibold text-sm">Treatment Efficiency</h4>
             </div>
             
-            <div className="relative h-24 flex items-center justify-between">
+            <div className="relative h-20 flex items-center justify-between">
               {/* 3D Hexagonal Radar Chart */}
               <svg className="w-20 h-20" viewBox="0 0 100 100">
                 {/* Hexagon Grid */}

@@ -81,7 +81,7 @@ export function LeftDashboardPanel() {
   ];
 
   return (
-    <div className="flex flex-col gap-6 h-full">
+    <div className="flex flex-col gap-4 h-full">
       {/* Advanced System Health Monitor */}
       <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-6 border border-emerald-500/20 relative">
         {/* Background Effects */}
@@ -272,7 +272,7 @@ export function LeftDashboardPanel() {
         </div>
 
         {/* System Performance Matrix */}
-        <div className="bg-slate-800/20 rounded-lg p-3 border border-cyan-500/20">
+        <div className="bg-slate-800/20 rounded-lg p-2 border border-cyan-500/20">
           <div className="text-cyan-400 font-semibold text-sm mb-3 flex items-center gap-2">
             <div className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse"></div>
             System Performance
@@ -285,7 +285,7 @@ export function LeftDashboardPanel() {
               { metric: 'Alerts', value: '3', unit: 'active', color: '#f59e0b' },
               { metric: 'Energy', value: '847', unit: 'kWh', color: '#a855f7' }
             ].map((item, index) => (
-              <div key={index} className="bg-slate-800/40 rounded-lg p-2 border border-slate-600/20">
+              <div key={index} className="bg-slate-800/40 rounded-lg p-1.5 border border-slate-600/20">
                 <div className="text-center">
                   <div 
                     className="text-sm font-mono font-bold"
