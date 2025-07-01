@@ -232,7 +232,7 @@ export function CenterMetricsPanel() {
       </div>
 
       {/* Quality 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-purple-900/20 to-slate-800/80 rounded-xl p-4 border border-purple-500/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-purple-900/20 to-slate-800/80 rounded-xl p-6 border border-purple-500/30 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-purple-600/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-purple-400/80 to-transparent animate-pulse"></div>
         
@@ -250,7 +250,7 @@ export function CenterMetricsPanel() {
             max={100} 
             color="#a855f7" 
             label="Score" 
-            size={140} 
+            size={160} 
           />
           
           <div className="mt-2">
