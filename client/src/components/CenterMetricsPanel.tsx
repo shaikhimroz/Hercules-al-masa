@@ -131,7 +131,7 @@ function Futuristic3DGauge({
 
   return (
     <div className="relative flex items-center justify-center">
-      <div className="rounded-full transition-transform duration-300 hover:scale-105">
+      <div className="rounded-full transition-transform duration-300 hover:scale-110">
         <canvas ref={canvasRef} width={size} height={size} />
       </div>
       <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-xs text-slate-400 font-mono">
