@@ -83,7 +83,7 @@ export function LeftDashboardPanel() {
   return (
     <div className="flex flex-col gap-6 h-full">
       {/* Advanced System Health Monitor */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-6 border border-emerald-500/20 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 rounded-xl p-6 border border-emerald-500/20 relative">
         {/* Background Effects */}
         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-transparent to-cyan-500/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-pulse"></div>
@@ -100,7 +100,7 @@ export function LeftDashboardPanel() {
             </div>
           </div>
           
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             {[
               { 
                 label: "Network", 
@@ -141,7 +141,7 @@ export function LeftDashboardPanel() {
               
               return (
                 <div key={index} className="relative group">
-                  <div className="bg-slate-800/40 backdrop-blur-sm rounded-lg p-3 border border-slate-700/30 hover:border-emerald-500/40 transition-all duration-300">
+                  <div className="bg-slate-800/40 backdrop-blur-sm rounded-lg p-4 border border-slate-700/30 hover:border-emerald-500/40 transition-all duration-300">
                     {/* Metric Icon and Value */}
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xl">{metric.icon}</span>
@@ -222,7 +222,7 @@ export function LeftDashboardPanel() {
           <h3 className="text-cyan-400 font-semibold">Performance</h3>
         </div>
         
-        <div className="grid grid-cols-2 gap-3 mb-4">
+        <div className="grid grid-cols-2 gap-4 mb-4">
           {[
             { icon: Droplets, label: "Flow Rate", value: 85, max: 100, display: "2.4k L/s", color: "#3b82f6" },
             { icon: Zap, label: "Power", value: 68, max: 100, display: "847 kW", color: "#eab308" },
@@ -234,7 +234,7 @@ export function LeftDashboardPanel() {
             const strokeDashoffset = circumference - (metric.value / metric.max) * circumference;
             
             return (
-              <div key={index} className="bg-slate-800/30 rounded-lg p-3 text-center relative">
+              <div key={index} className="bg-slate-800/30 rounded-lg p-4 text-center relative">
                 <div className="relative mx-auto w-12 h-12 mb-2">
                   <svg className="w-12 h-12 transform -rotate-90" viewBox="0 0 40 40">
                     <circle
