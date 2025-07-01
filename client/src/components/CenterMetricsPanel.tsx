@@ -27,13 +27,10 @@ function Futuristic3DGauge({
 
     const centerX = size / 2;
     const centerY = size / 2;
-    const radius = size / 2 - 30; // Increased margin to contain glow
+    const radius = size / 2 - 20;
     const percentage = (value / max) * 100;
 
     ctx.clearRect(0, 0, size, size);
-    
-    // Set composite operation to ensure clean rendering
-    ctx.globalCompositeOperation = 'source-over';
 
     // Create gradient for 3D effect
     const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
@@ -60,47 +57,34 @@ function Futuristic3DGauge({
     const startAngle = -Math.PI * 0.75;
     const endAngle = startAngle + (percentage / 100) * Math.PI * 1.5;
 
-    // Save context for glow rendering
-    ctx.save();
-    
-    // Create clipping region to contain glow naturally
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, radius + 25, 0, 2 * Math.PI);
-    ctx.clip();
-
     // Enhanced glow effect when hovered
     if (isHovered) {
-      // Main progress arc
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 30;
       ctx.beginPath();
       ctx.arc(centerX, centerY, radius, startAngle, endAngle);
       ctx.strokeStyle = color;
-      ctx.lineWidth = 14;
+      ctx.lineWidth = 16;
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // Inner intense glow
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 20;
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-      ctx.lineWidth = 14;
-      ctx.stroke();
-      
-      // Outer soft glow
-      ctx.shadowBlur = 35;
-      ctx.lineWidth = 10;
-      ctx.globalAlpha = 0.7;
+      // Additional intense glow
+      ctx.shadowBlur = 50;
+      ctx.lineWidth = 12;
+      ctx.globalAlpha = 0.6;
       ctx.stroke();
       ctx.globalAlpha = 1;
       
-      // Subtle outer halo
-      ctx.shadowBlur = 50;
-      ctx.lineWidth = 6;
-      ctx.globalAlpha = 0.4;
+      // Outer halo effect
+      ctx.shadowBlur = 80;
+      ctx.lineWidth = 8;
+      ctx.globalAlpha = 0.3;
       ctx.stroke();
       ctx.globalAlpha = 1;
     } else {
       // Normal glow effect
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 15;
       ctx.beginPath();
       ctx.arc(centerX, centerY, radius, startAngle, endAngle);
       ctx.strokeStyle = color;
@@ -108,14 +92,11 @@ function Futuristic3DGauge({
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // Subtle glow
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 15;
+      // Additional inner glow
+      ctx.shadowBlur = 25;
+      ctx.lineWidth = 8;
       ctx.stroke();
     }
-    
-    // Restore context to remove clipping
-    ctx.restore();
 
     // Reset shadow for other elements
     ctx.shadowColor = 'transparent';
