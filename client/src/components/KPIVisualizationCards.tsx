@@ -207,7 +207,7 @@ export function KPIVisualizationCards() {
   return (
     <div className="h-16 flex-shrink-0 grid grid-cols-6 gap-2 items-stretch">
       {/* Total Output - Sparkline + Numbers */}
-      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(180,100%,50%,0.3)] kpi-card-3d">
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(180,100%,50%,0.3)]">
         <div className="flex-1 min-w-0">
           <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">TOTAL OUTPUT</div>
           <div className="text-lg text-white font-mono font-bold leading-none">{kpiData.totalOutput.value}K</div>
@@ -241,7 +241,7 @@ export function KPIVisualizationCards() {
       </div>
 
       {/* Energy Usage - Gauge + Numbers */}
-      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(45,100%,50%,0.3)] kpi-card-3d">
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(45,100%,50%,0.3)]">
         <div className="flex-1 min-w-0">
           <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">ENERGY USAGE</div>
           <div className="text-lg text-[hsl(45,100%,50%)] font-mono font-bold leading-none">{kpiData.energy.value}</div>
