@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { TrendingUp, Droplets, Zap, Activity } from "lucide-react";
 
 // Futuristic 3D Gauge component
@@ -16,7 +16,6 @@ function Futuristic3DGauge({
   size?: number; 
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -132,11 +131,7 @@ function Futuristic3DGauge({
 
   return (
     <div className="relative flex items-center justify-center">
-      <div 
-        className="rounded-full transition-transform duration-300 hover:scale-105"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
+      <div className="rounded-full transition-transform duration-300 hover:scale-105">
         <canvas ref={canvasRef} width={size} height={size} />
       </div>
       <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-xs text-slate-400 font-mono">
