@@ -131,7 +131,9 @@ function Futuristic3DGauge({
 
   return (
     <div className="relative flex items-center justify-center">
-      <canvas ref={canvasRef} width={size} height={size} />
+      <div className="chart-3d-hover rounded-full">
+        <canvas ref={canvasRef} width={size} height={size} />
+      </div>
       <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-xs text-slate-400 font-mono">
         {label}
       </div>
