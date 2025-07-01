@@ -186,7 +186,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Chemical Dosing - Bottom Left */}
-      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 w-80 chart-3d-hover">
+      <div className="absolute bottom-3 left-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 w-80">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
           <h3 className="text-purple-400 text-sm font-semibold">Chemical Dosing</h3>
@@ -221,7 +221,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Production Analytics - Bottom Right */}
-      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/30 w-80 chart-3d-hover">
+      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/30 w-80">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
           <h3 className="text-cyan-400 text-sm font-semibold">Production Analytics</h3>
