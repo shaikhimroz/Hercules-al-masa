@@ -278,26 +278,58 @@ export function LeftDashboardPanel() {
             System Performance
           </div>
           
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { metric: 'MTBF', value: '2.4k', unit: 'h', color: '#10b981' },
-              { metric: 'Uptime', value: '99.8', unit: '%', color: '#3b82f6' },
-              { metric: 'Alerts', value: '3', unit: 'active', color: '#f59e0b' },
-              { metric: 'Energy', value: '847', unit: 'kWh', color: '#a855f7' }
-            ].map((item, index) => (
-              <div key={index} className="bg-slate-800/40 rounded-lg p-2 border border-slate-600/20">
+          <div className="space-y-2">
+            {/* Water Quality Trends */}
+            <div className="bg-slate-800/40 rounded-lg p-3 border border-blue-500/20">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse"></div>
+                <h4 className="text-blue-400 text-xs font-semibold">Water Quality</h4>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
                 <div className="text-center">
-                  <div 
-                    className="text-sm font-mono font-bold"
-                    style={{ color: item.color }}
-                  >
-                    {item.value}
-                  </div>
-                  <div className="text-xs text-slate-400">{item.unit}</div>
-                  <div className="text-xs text-slate-500 font-mono">{item.metric}</div>
+                  <div className="text-blue-400 font-mono text-sm font-bold">7.3</div>
+                  <div className="text-slate-400 text-xs">pH Level</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-emerald-400 font-mono text-sm font-bold">0.9</div>
+                  <div className="text-slate-400 text-xs">NTU</div>
                 </div>
               </div>
-            ))}
+            </div>
+
+            {/* Chemical Dosing */}
+            <div className="bg-slate-800/40 rounded-lg p-3 border border-purple-500/20">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-pulse"></div>
+                <h4 className="text-purple-400 text-xs font-semibold">Chemical Dosing</h4>
+              </div>
+              <div className="space-y-1">
+                {[
+                  { name: "Chlorine", level: 85, color: "#06b6d4" },
+                  { name: "Coagulant", level: 72, color: "#8b5cf6" },
+                  { name: "pH Adj.", level: 91, color: "#f59e0b" }
+                ].map((chemical, index) => (
+                  <div key={index} className="flex items-center justify-between">
+                    <span className="text-slate-300 text-xs">{chemical.name}</span>
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 bg-slate-700 rounded-full h-1">
+                        <div 
+                          className="h-1 rounded-full transition-all duration-1000"
+                          style={{ 
+                            width: `${chemical.level}%`,
+                            backgroundColor: chemical.color,
+                            boxShadow: `0 0 4px ${chemical.color}40`
+                          }}
+                        />
+                      </div>
+                      <span className="text-xs font-mono w-8" style={{ color: chemical.color }}>
+                        {chemical.level}%
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
