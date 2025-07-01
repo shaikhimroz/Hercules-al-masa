@@ -145,7 +145,7 @@ export function CenterMetricsPanel() {
   return (
     <div className="grid grid-cols-4 gap-6 mb-6">
       {/* Flow Rate 3D Gauge */}
-      <div className="bg-gradient-to-br from-slate-900/90 via-blue-900/20 to-slate-800/80 rounded-xl p-6 border border-blue-500/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-slate-900/90 via-blue-900/20 to-slate-800/80 rounded-xl p-6 border border-blue-500/30 relative overflow-hidden chart-3d-hover">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-blue-600/5"></div>
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-blue-400/80 to-transparent animate-pulse"></div>
         
