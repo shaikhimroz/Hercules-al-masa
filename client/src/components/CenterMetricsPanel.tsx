@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TrendingUp, Droplets, Zap, Activity } from "lucide-react";
 
 // Futuristic 3D Gauge component
@@ -16,6 +16,7 @@ function Futuristic3DGauge({
   size?: number; 
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -52,24 +53,50 @@ function Futuristic3DGauge({
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Draw progress arc with glow
+    // Draw progress arc with enhanced glow when hovered
     const startAngle = -Math.PI * 0.75;
     const endAngle = startAngle + (percentage / 100) * Math.PI * 1.5;
 
-    // Glow effect
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 15;
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 12;
-    ctx.lineCap = 'round';
-    ctx.stroke();
+    // Enhanced glow effect when hovered
+    if (isHovered) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      ctx.stroke();
 
-    // Additional inner glow
-    ctx.shadowBlur = 25;
-    ctx.lineWidth = 8;
-    ctx.stroke();
+      // Additional intense glow
+      ctx.shadowBlur = 50;
+      ctx.lineWidth = 12;
+      ctx.globalAlpha = 0.6;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      
+      // Outer halo effect
+      ctx.shadowBlur = 80;
+      ctx.lineWidth = 8;
+      ctx.globalAlpha = 0.3;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else {
+      // Normal glow effect
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 15;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Additional inner glow
+      ctx.shadowBlur = 25;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+    }
 
     // Reset shadow for other elements
     ctx.shadowColor = 'transparent';
@@ -127,11 +154,15 @@ function Futuristic3DGauge({
     ctx.shadowBlur = 8;
     ctx.stroke();
 
-  }, [value, max, color, size]);
+  }, [value, max, color, size, isHovered]);
 
   return (
     <div className="relative flex items-center justify-center">
-      <div className="chart-3d-hover rounded-full">
+      <div 
+        className="rounded-full transition-transform duration-300 hover:scale-105"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         <canvas ref={canvasRef} width={size} height={size} />
       </div>
       <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-xs text-slate-400 font-mono">
