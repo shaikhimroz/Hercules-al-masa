@@ -221,7 +221,7 @@ export function WaterQualityCharts() {
       </div>
 
       {/* Production Analytics - Bottom Right */}
-      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-6 border border-cyan-500/30 w-96">
+      <div className="absolute bottom-3 right-3 z-20 bg-slate-800/95 backdrop-blur-sm rounded-xl p-4 border border-cyan-500/30 w-80">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
           <h3 className="text-cyan-400 text-sm font-semibold">Production Analytics</h3>
@@ -233,7 +233,7 @@ export function WaterQualityCharts() {
               <span className="text-slate-300 text-sm">Daily Output</span>
               <span className="text-cyan-400 text-sm font-mono">18.4M L</span>
             </div>
-            <WaterQualityTrend data={chlorineData} color="#06b6d4" width={340} height={50} />
+            <WaterQualityTrend data={chlorineData} color="#06b6d4" width={280} height={45} />
           </div>
           
           <div className="grid grid-cols-3 gap-3 text-center">
