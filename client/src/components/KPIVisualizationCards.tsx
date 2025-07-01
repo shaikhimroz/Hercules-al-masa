@@ -207,13 +207,13 @@ export function KPIVisualizationCards() {
   return (
     <div className="h-16 flex-shrink-0 grid grid-cols-6 gap-2 items-stretch">
       {/* Total Output - Sparkline + Numbers */}
-      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(180,100%,50%,0.3)] kpi-card-3d">
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(180,100%,50%,0.3)]">
         <div className="flex-1 min-w-0">
           <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">TOTAL OUTPUT</div>
           <div className="text-lg text-white font-mono font-bold leading-none">{kpiData.totalOutput.value}K</div>
           <div className="text-xs text-gray-400 font-mono leading-none">m³/day</div>
         </div>
-        <div className="ml-2">
+        <div className="ml-2 chart-3d-hover rounded">
           <MiniChart 
             type="sparkline" 
             value={kpiData.totalOutput.value} 
