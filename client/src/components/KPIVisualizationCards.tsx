@@ -292,13 +292,13 @@ export function KPIVisualizationCards() {
       </div>
 
       {/* Quality Score - Sparkline + Numbers */}
-      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(158,100%,50%,0.3)] hover:border-[hsl(158,100%,50%,0.6)] transition-all duration-300 hover:shadow-lg hover:shadow-[hsl(158,100%,50%,0.2)]">
+      <div className="cyberpunk-card rounded-lg p-2 flex items-center border border-[hsl(158,100%,50%,0.3)]">
         <div className="flex-1 min-w-0">
           <div className="text-xs text-[hsl(180,100%,50%)] font-mono tracking-wider leading-none mb-1">QUALITY SCORE</div>
           <div className="text-lg text-[hsl(158,100%,50%)] font-mono font-bold leading-none">{kpiData.quality.value}</div>
           <div className="text-xs text-gray-400 font-mono leading-none">Excellent</div>
         </div>
-        <div className="ml-2">
+        <div className="ml-2 chart-3d-hover rounded">
           <MiniChart 
             type="sparkline" 
             value={kpiData.quality.value} 
