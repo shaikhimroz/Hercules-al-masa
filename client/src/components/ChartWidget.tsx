@@ -226,14 +226,21 @@ export function ChartWidget({ widget, onEdit, onDelete, isDragging, dragHandlePr
       className={`
         bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 
         rounded-xl p-4 border border-slate-700/50 relative overflow-hidden
-        transition-all duration-300 hover:border-opacity-80 group
+        transition-all duration-500 hover:border-opacity-80 group chart-3d-hover
         ${isDragging ? 'opacity-50 scale-105 z-50' : ''}
+        hover:shadow-2xl hover:shadow-cyan-500/20
+        before:absolute before:inset-0 before:rounded-xl before:bg-gradient-to-br 
+        before:from-cyan-500/5 before:via-purple-500/5 before:to-cyan-500/5 
+        before:opacity-0 before:transition-opacity before:duration-500
+        hover:before:opacity-100
       `}
       style={{
         gridColumn: `span ${widget.width}`,
         gridRow: `span ${widget.height}`,
         borderColor: `${color}30`,
         boxShadow: isDragging ? `0 20px 40px rgba(0,0,0,0.5)` : `0 4px 20px ${color}20`,
+        transformStyle: 'preserve-3d',
+        perspective: '1000px',
       }}
     >
       {/* Background Effects */}

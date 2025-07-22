@@ -1,6 +1,7 @@
 import { EnhancedWidgetDashboard } from '@/components/EnhancedWidgetDashboard';
 import { useQuery } from '@tanstack/react-query';
 import { Facility } from '@shared/schema';
+import herculesLogo from "../assets/hercules-logo-final.png";
 
 export default function WidgetDashboard() {
   // Fetch facilities for the widget configuration
@@ -11,78 +12,58 @@ export default function WidgetDashboard() {
 
   if (isLoading) {
     return (
-      <div className="h-screen overflow-hidden relative">
-        {/* Background Effects */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute inset-0 cyber-grid opacity-20" />
-        </div>
-        
-        <div className="h-full flex items-center justify-center relative z-10">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400 mx-auto mb-4"></div>
-            <p className="text-slate-400">Loading facilities...</p>
-          </div>
+      <div className="h-full flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-400 mx-auto mb-4"></div>
+          <p className="text-slate-400">Loading facilities...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen overflow-hidden relative">
-      {/* Enhanced Background with Matrix Effect */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        {/* Animated Grid Background */}
-        <div className="absolute inset-0 cyber-grid opacity-20" />
-        
-        {/* Matrix Rain Effect */}
-        <div className="absolute inset-0">
-          {[...Array(15)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-px bg-gradient-to-b from-transparent via-[hsl(120,100%,70%)] to-transparent opacity-20"
-              style={{
-                left: `${i * 7}%`,
-                height: '100px',
-                animation: `matrix-rain ${3 + Math.random() * 4}s linear infinite`,
-                animationDelay: `${Math.random() * 2}s`,
+    <div className="h-full flex flex-col">
+      {/* Hercules Header */}
+      <div className="flex-shrink-0 bg-slate-900/95 backdrop-blur-md border-b border-slate-700/50 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <img 
+              src={herculesLogo} 
+              alt="Hercules v2.0" 
+              className="h-12 w-auto object-contain"
+              style={{ 
+                filter: 'brightness(0) invert(1)',
+                opacity: 0.95,
+                imageRendering: 'crisp-edges'
               }}
             />
-          ))}
-        </div>
-
-        {/* Floating Particles */}
-        <div className="absolute inset-0">
-          {[...Array(20)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-[hsl(180,100%,50%)] rounded-full opacity-30"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animation: `data-flow ${4 + Math.random() * 6}s ease-in-out infinite`,
-                animationDelay: `${Math.random() * 2}s`,
-              }}
-            />
-          ))}
+            <div>
+              <h1 className="text-2xl font-bold text-cyan-400 tracking-wider">
+                HERCULES
+              </h1>
+              <p className="text-slate-400 text-sm">
+                Advanced Widget Dashboard v2.0
+              </p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-4 text-xs font-mono">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span className="text-green-400">NEURAL LINK ACTIVE</span>
+            </div>
+            <div className="text-slate-400">|</div>
+            <div className="text-slate-300">{new Date().toLocaleString()}</div>
+            <div className="text-slate-400">|</div>
+            <div className="px-3 py-1 bg-cyan-500/15 rounded-md text-cyan-300 border border-cyan-500/30 font-semibold">
+              WIDGET CONTROL
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="h-screen p-6 relative z-10 overflow-y-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-3 h-3 bg-cyan-400 rounded-full animate-ping"></div>
-            <h1 className="text-3xl font-bold text-white">
-              Widget Dashboard
-            </h1>
-          </div>
-          <p className="text-slate-400">
-            Configure and customize your monitoring dashboard with draggable widgets
-          </p>
-        </div>
-
-        {/* Dashboard Component */}
+      {/* Dashboard Content */}
+      <div className="flex-1 p-6 overflow-y-auto">
         <EnhancedWidgetDashboard facilities={facilities} />
       </div>
     </div>
