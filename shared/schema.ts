@@ -67,3 +67,44 @@ export type FacilityMetrics = {
   energyConsumption: ChartDataPoint[];
   qualityScore: ChartDataPoint[];
 };
+
+// Dashboard Widget Configuration
+export const dashboardWidgets = pgTable("dashboard_widgets", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  chartType: text("chart_type").notNull(), // 'line', 'bar', 'pie', 'donut', 'gauge'
+  metricType: text("metric_type").notNull(), // 'pressure', 'flow', 'quality', 'energy'
+  facilityId: integer("facility_id").references(() => facilities.id),
+  position: integer("position").notNull().default(0),
+  width: integer("width").notNull().default(1), // Grid width (1-4)
+  height: integer("height").notNull().default(1), // Grid height (1-3)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Admin Configuration for Chart Types and Values
+export const adminConfig = pgTable("admin_config", {
+  id: serial("id").primaryKey(),
+  configType: text("config_type").notNull(), // 'chart_types', 'metric_types'
+  configValue: text("config_value").notNull(),
+  displayName: text("display_name").notNull(),
+  isEnabled: boolean("is_enabled").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertDashboardWidgetSchema = createInsertSchema(dashboardWidgets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAdminConfigSchema = createInsertSchema(adminConfig).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type DashboardWidget = typeof dashboardWidgets.$inferSelect;
+export type InsertDashboardWidget = z.infer<typeof insertDashboardWidgetSchema>;
+export type AdminConfig = typeof adminConfig.$inferSelect;
+export type InsertAdminConfig = z.infer<typeof insertAdminConfigSchema>;

@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -15,23 +15,46 @@ export interface IStorage {
   getFacilityAlerts(facilityId: number): Promise<Alert[]>;
   createAlert(alert: InsertAlert): Promise<Alert>;
   updateAlert(id: number, updates: Partial<Alert>): Promise<Alert | undefined>;
+  
+  // Dashboard Widgets
+  getAllWidgets(): Promise<DashboardWidget[]>;
+  getWidget(id: number): Promise<DashboardWidget | undefined>;
+  createWidget(widget: InsertDashboardWidget): Promise<DashboardWidget>;
+  updateWidget(id: number, updates: Partial<DashboardWidget>): Promise<DashboardWidget | undefined>;
+  updateWidgetPositions(widgets: { id: number; position: number }[]): Promise<void>;
+  deleteWidget(id: number): Promise<boolean>;
+  
+  // Admin Configuration
+  getAllAdminConfigs(): Promise<AdminConfig[]>;
+  getAdminConfigsByType(configType: string): Promise<AdminConfig[]>;
+  createAdminConfig(config: InsertAdminConfig): Promise<AdminConfig>;
+  updateAdminConfig(id: number, updates: Partial<AdminConfig>): Promise<AdminConfig | undefined>;
+  deleteAdminConfig(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private facilities: Map<number, Facility>;
   private metrics: Map<number, Metric>;
   private alerts: Map<number, Alert>;
+  private dashboardWidgets: Map<number, DashboardWidget>;
+  private adminConfigs: Map<number, AdminConfig>;
   private currentFacilityId: number;
   private currentMetricId: number;
   private currentAlertId: number;
+  private currentWidgetId: number;
+  private currentAdminConfigId: number;
 
   constructor() {
     this.facilities = new Map();
     this.metrics = new Map();
     this.alerts = new Map();
+    this.dashboardWidgets = new Map();
+    this.adminConfigs = new Map();
     this.currentFacilityId = 1;
     this.currentMetricId = 1;
     this.currentAlertId = 1;
+    this.currentWidgetId = 1;
+    this.currentAdminConfigId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
@@ -73,6 +96,49 @@ export class MemStorage implements IStorage {
       this.alerts.set(id, {
         id,
         ...alert,
+        createdAt: new Date(),
+      });
+    });
+
+    // Initialize mock dashboard widgets
+    const mockWidgets = [
+      { title: "Flow Rate Monitor", chartType: "line", metricType: "flow", facilityId: 1, position: 0, width: 2, height: 1 },
+      { title: "Pressure Gauge", chartType: "gauge", metricType: "pressure", facilityId: 1, position: 1, width: 1, height: 1 },
+      { title: "Quality Analysis", chartType: "pie", metricType: "quality", facilityId: 1, position: 2, width: 1, height: 1 },
+      { title: "Energy Consumption", chartType: "bar", metricType: "energy", facilityId: null, position: 3, width: 2, height: 1 },
+    ];
+
+    mockWidgets.forEach(widget => {
+      const id = this.currentWidgetId++;
+      this.dashboardWidgets.set(id, {
+        id,
+        ...widget,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    // Initialize admin configuration
+    const mockAdminConfigs = [
+      // Chart types
+      { configType: "chart_types", configValue: "line", displayName: "Line Chart", isEnabled: true, sortOrder: 1 },
+      { configType: "chart_types", configValue: "bar", displayName: "Bar Chart", isEnabled: true, sortOrder: 2 },
+      { configType: "chart_types", configValue: "pie", displayName: "Pie Chart", isEnabled: true, sortOrder: 3 },
+      { configType: "chart_types", configValue: "donut", displayName: "Donut Chart", isEnabled: true, sortOrder: 4 },
+      { configType: "chart_types", configValue: "gauge", displayName: "Gauge", isEnabled: true, sortOrder: 5 },
+      
+      // Metric types
+      { configType: "metric_types", configValue: "pressure", displayName: "Pressure", isEnabled: true, sortOrder: 1 },
+      { configType: "metric_types", configValue: "flow", displayName: "Flow Rate", isEnabled: true, sortOrder: 2 },
+      { configType: "metric_types", configValue: "quality", displayName: "Water Quality", isEnabled: true, sortOrder: 3 },
+      { configType: "metric_types", configValue: "energy", displayName: "Energy Consumption", isEnabled: true, sortOrder: 4 },
+    ];
+
+    mockAdminConfigs.forEach(config => {
+      const id = this.currentAdminConfigId++;
+      this.adminConfigs.set(id, {
+        id,
+        ...config,
         createdAt: new Date(),
       });
     });
@@ -144,6 +210,94 @@ export class MemStorage implements IStorage {
     const updatedAlert = { ...alert, ...updates };
     this.alerts.set(id, updatedAlert);
     return updatedAlert;
+  }
+
+  // Dashboard Widget Methods
+  async getAllWidgets(): Promise<DashboardWidget[]> {
+    return Array.from(this.dashboardWidgets.values()).sort((a, b) => a.position - b.position);
+  }
+
+  async getWidget(id: number): Promise<DashboardWidget | undefined> {
+    return this.dashboardWidgets.get(id);
+  }
+
+  async createWidget(insertWidget: InsertDashboardWidget): Promise<DashboardWidget> {
+    const id = this.currentWidgetId++;
+    const widget: DashboardWidget = {
+      id,
+      title: insertWidget.title,
+      chartType: insertWidget.chartType,
+      metricType: insertWidget.metricType,
+      facilityId: insertWidget.facilityId ?? null,
+      position: insertWidget.position ?? 0,
+      width: insertWidget.width ?? 1,
+      height: insertWidget.height ?? 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.dashboardWidgets.set(id, widget);
+    return widget;
+  }
+
+  async updateWidget(id: number, updates: Partial<DashboardWidget>): Promise<DashboardWidget | undefined> {
+    const widget = this.dashboardWidgets.get(id);
+    if (!widget) return undefined;
+    
+    const updatedWidget = { ...widget, ...updates, updatedAt: new Date() };
+    this.dashboardWidgets.set(id, updatedWidget);
+    return updatedWidget;
+  }
+
+  async updateWidgetPositions(widgets: { id: number; position: number }[]): Promise<void> {
+    for (const { id, position } of widgets) {
+      const widget = this.dashboardWidgets.get(id);
+      if (widget) {
+        this.dashboardWidgets.set(id, { ...widget, position, updatedAt: new Date() });
+      }
+    }
+  }
+
+  async deleteWidget(id: number): Promise<boolean> {
+    return this.dashboardWidgets.delete(id);
+  }
+
+  // Admin Configuration Methods
+  async getAllAdminConfigs(): Promise<AdminConfig[]> {
+    return Array.from(this.adminConfigs.values()).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  }
+
+  async getAdminConfigsByType(configType: string): Promise<AdminConfig[]> {
+    return Array.from(this.adminConfigs.values())
+      .filter(config => config.configType === configType)
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  }
+
+  async createAdminConfig(insertConfig: InsertAdminConfig): Promise<AdminConfig> {
+    const id = this.currentAdminConfigId++;
+    const config: AdminConfig = {
+      id,
+      configType: insertConfig.configType,
+      configValue: insertConfig.configValue,
+      displayName: insertConfig.displayName,
+      isEnabled: insertConfig.isEnabled ?? true,
+      sortOrder: insertConfig.sortOrder ?? 0,
+      createdAt: new Date(),
+    };
+    this.adminConfigs.set(id, config);
+    return config;
+  }
+
+  async updateAdminConfig(id: number, updates: Partial<AdminConfig>): Promise<AdminConfig | undefined> {
+    const config = this.adminConfigs.get(id);
+    if (!config) return undefined;
+    
+    const updatedConfig = { ...config, ...updates };
+    this.adminConfigs.set(id, updatedConfig);
+    return updatedConfig;
+  }
+
+  async deleteAdminConfig(id: number): Promise<boolean> {
+    return this.adminConfigs.delete(id);
   }
 }
 

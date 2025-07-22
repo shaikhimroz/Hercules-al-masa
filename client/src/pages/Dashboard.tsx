@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { FacilityCard } from "@/components/FacilityCard";
 import { NetworkTopology } from "@/components/NetworkTopology";
 import { LeftDashboardPanel } from "@/components/LeftDashboardPanel";
@@ -92,6 +92,12 @@ export default function Dashboard() {
             
             {/* Right side - Status and system info */}
             <div className="flex items-center space-x-6 text-xs font-mono">
+              <Link href="/widgets">
+                <button className="px-3 py-1 bg-purple-500/15 rounded-md text-purple-300 border border-purple-500/30 font-semibold hover:bg-purple-500/25 transition-colors">
+                  WIDGET DASHBOARD
+                </button>
+              </Link>
+              <div className="text-slate-400">|</div>
               <div className="flex items-center space-x-2">
                 <div className="w-2 h-2 bg-[hsl(158,100%,50%)] rounded-full animate-pulse"></div>
                 <span className="text-[hsl(158,100%,50%)]">NEURAL LINK ACTIVE</span>

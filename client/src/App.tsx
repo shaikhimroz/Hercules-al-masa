@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
+import WidgetDashboard from "@/pages/WidgetDashboard";
 import FacilityOverview from "@/pages/FacilityOverview";
 import ProcessFlow from "@/pages/ProcessFlow";
 import WaterQuality from "@/pages/WaterQuality";
@@ -16,6 +17,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/widgets" component={WidgetDashboard} />
       <Route path="/facility/:id/overview" component={FacilityOverview} />
       <Route path="/facility/:id/process" component={ProcessFlow} />
       <Route path="/facility/:id/quality" component={WaterQuality} />

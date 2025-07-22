@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFacilitySchema, insertMetricSchema, insertAlertSchema } from "@shared/schema";
+import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Facilities endpoints
@@ -104,6 +104,143 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(alert);
     } catch (error) {
       res.status(500).json({ message: "Failed to update alert" });
+    }
+  });
+
+  // Dashboard Widget endpoints
+  app.get("/api/widgets", async (req, res) => {
+    try {
+      const widgets = await storage.getAllWidgets();
+      res.json(widgets);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch widgets" });
+    }
+  });
+
+  app.get("/api/widgets/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const widget = await storage.getWidget(id);
+      
+      if (!widget) {
+        return res.status(404).json({ message: "Widget not found" });
+      }
+      
+      res.json(widget);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch widget" });
+    }
+  });
+
+  app.post("/api/widgets", async (req, res) => {
+    try {
+      const widgetData = insertDashboardWidgetSchema.parse(req.body);
+      const widget = await storage.createWidget(widgetData);
+      res.status(201).json(widget);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid widget data" });
+    }
+  });
+
+  app.patch("/api/widgets/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = req.body;
+      
+      const widget = await storage.updateWidget(id, updateData);
+      
+      if (!widget) {
+        return res.status(404).json({ message: "Widget not found" });
+      }
+      
+      res.json(widget);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update widget" });
+    }
+  });
+
+  app.put("/api/widgets/positions", async (req, res) => {
+    try {
+      const { widgets } = req.body;
+      await storage.updateWidgetPositions(widgets);
+      res.json({ message: "Widget positions updated successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update widget positions" });
+    }
+  });
+
+  app.delete("/api/widgets/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteWidget(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Widget not found" });
+      }
+      
+      res.json({ message: "Widget deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete widget" });
+    }
+  });
+
+  // Admin Configuration endpoints
+  app.get("/api/admin/config", async (req, res) => {
+    try {
+      const { type } = req.query;
+      let configs;
+      
+      if (type && typeof type === 'string') {
+        configs = await storage.getAdminConfigsByType(type);
+      } else {
+        configs = await storage.getAllAdminConfigs();
+      }
+      
+      res.json(configs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch admin configurations" });
+    }
+  });
+
+  app.post("/api/admin/config", async (req, res) => {
+    try {
+      const configData = insertAdminConfigSchema.parse(req.body);
+      const config = await storage.createAdminConfig(configData);
+      res.status(201).json(config);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid admin configuration data" });
+    }
+  });
+
+  app.patch("/api/admin/config/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = req.body;
+      
+      const config = await storage.updateAdminConfig(id, updateData);
+      
+      if (!config) {
+        return res.status(404).json({ message: "Admin configuration not found" });
+      }
+      
+      res.json(config);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update admin configuration" });
+    }
+  });
+
+  app.delete("/api/admin/config/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteAdminConfig(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Admin configuration not found" });
+      }
+      
+      res.json({ message: "Admin configuration deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete admin configuration" });
     }
   });
 
