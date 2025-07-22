@@ -189,7 +189,7 @@ export function ChartWidget({ widget, onEdit, onDelete, isDragging, dragHandlePr
         return (
           <div className="flex flex-col justify-center items-center h-full gap-2">
             <div className="relative">
-              <div className="w-20 h-20 rounded-full border-4 border-slate-700 relative flex items-center justify-center">
+              <div className="w-32 h-32 rounded-full border-4 border-slate-700 relative flex items-center justify-center">
                 <div
                   className="absolute inset-0 rounded-full"
                   style={{
@@ -197,7 +197,7 @@ export function ChartWidget({ widget, onEdit, onDelete, isDragging, dragHandlePr
                     mask: 'radial-gradient(circle at center, transparent 60%, black 60%)',
                   }}
                 />
-                <div className="text-white text-xs font-bold">{Math.round(gaugeValue)}</div>
+                <div className="text-white text-sm font-bold">{Math.round(gaugeValue)}</div>
               </div>
             </div>
             <div className="text-xs text-slate-300 text-center">
