@@ -40,24 +40,7 @@
 }
 
 /* 3D Futuristic Hover Effects */
-@keyframes glow-pulse-3d {
-  0%, 100% {
-    box-shadow: 
-      0 8px 25px rgba(0, 255, 255, 0.15),
-      0 15px 35px rgba(0, 255, 255, 0.1),
-      0 0 30px rgba(0, 255, 255, 0.2),
-      inset 0 0 15px rgba(0, 255, 255, 0.05);
-    filter: brightness(1) saturate(1);
-  }
-  50% {
-    box-shadow: 
-      0 12px 35px rgba(0, 255, 255, 0.2),
-      0 20px 45px rgba(0, 255, 255, 0.15),
-      0 0 40px rgba(0, 255, 255, 0.25),
-      inset 0 0 20px rgba(0, 255, 255, 0.1);
-    filter: brightness(1.05) saturate(1.1);
-  }
-}
+/* Removed excessive glow-pulse animation */
 
 @keyframes holographic-shimmer {
   0% { background-position: -200% center; }
@@ -84,47 +67,18 @@
   }
 }
 
-/* 3D Chart Hover Classes */
+/* Clean Professional Chart Hover */
 .chart-3d-hover {
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  transform-style: preserve-3d;
-  perspective: 1000px;
+  transition: all 0.3s ease-out;
   position: relative;
-  overflow: visible;
 }
 
 .chart-3d-hover:hover {
-  transform: 
-    scale(1.02) 
-    translateZ(8px) 
-    rotateX(1deg) 
-    rotateY(0.5deg);
+  transform: translateY(-2px);
   box-shadow: 
     0 8px 25px rgba(0, 255, 255, 0.15),
-    0 15px 35px rgba(0, 255, 255, 0.1),
-    0 0 30px rgba(0, 255, 255, 0.2),
-    inset 0 0 15px rgba(0, 255, 255, 0.05);
-  border-color: rgba(0, 255, 255, 0.4);
-  z-index: 50;
-}
-
-.chart-3d-hover:hover::before {
-  content: '';
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  right: -3px;
-  bottom: -3px;
-  background: linear-gradient(45deg, 
-    transparent 20%, 
-    rgba(0, 255, 255, 0.4) 30%,
-    rgba(138, 43, 226, 0.3) 50%, 
-    rgba(0, 255, 255, 0.4) 70%,
-    transparent 80%);
-  background-size: 300% 300%;
-  border-radius: inherit;
-  z-index: -1;
-  animation: holographic-shimmer 2s infinite;
+    0 4px 12px rgba(0, 255, 255, 0.1);
+  border-color: rgba(0, 255, 255, 0.5);
 }
 
 /* Matrix Rain Animation */
@@ -466,14 +420,14 @@
   
   .cyberpunk-card {
     background: linear-gradient(145deg, 
-      rgba(0, 10, 30, 0.9) 0%, 
-      rgba(10, 0, 30, 0.9) 50%, 
-      rgba(0, 20, 20, 0.9) 100%);
+      rgba(0, 10, 30, 0.95) 0%, 
+      rgba(10, 0, 30, 0.95) 50%, 
+      rgba(0, 20, 20, 0.95) 100%);
     backdrop-filter: blur(15px);
-    border: 1px solid rgba(0, 255, 255, 0.3);
+    border: 1px solid rgba(0, 255, 255, 0.2);
     box-shadow: 
-      0 4px 15px rgba(0, 255, 255, 0.1),
-      0 0 0 1px rgba(0, 255, 255, 0.05);
+      0 4px 15px rgba(0, 255, 255, 0.08),
+      0 0 0 1px rgba(0, 255, 255, 0.03);
     position: relative;
     overflow: hidden;
   }
@@ -487,21 +441,21 @@
     height: 100%;
     background: linear-gradient(90deg, 
       transparent, 
-      rgba(0, 255, 255, 0.1), 
+      rgba(0, 255, 255, 0.05), 
       transparent);
-    animation: scan-line 3s infinite;
+    animation: scan-line 4s infinite;
   }
   
   .cyberpunk-card {
     background: linear-gradient(145deg, 
-      rgba(0, 10, 30, 0.9) 0%, 
-      rgba(10, 0, 30, 0.9) 50%, 
-      rgba(0, 20, 20, 0.9) 100%);
+      rgba(0, 10, 30, 0.95) 0%, 
+      rgba(10, 0, 30, 0.95) 50%, 
+      rgba(0, 20, 20, 0.95) 100%);
     backdrop-filter: blur(15px);
-    border: 1px solid rgba(0, 255, 255, 0.3);
+    border: 1px solid rgba(0, 255, 255, 0.2);
     box-shadow: 
-      0 4px 15px rgba(0, 255, 255, 0.1),
-      0 0 0 1px rgba(0, 255, 255, 0.05);
+      0 4px 15px rgba(0, 255, 255, 0.08),
+      0 0 0 1px rgba(0, 255, 255, 0.03);
     position: relative;
     overflow: hidden;
   }
