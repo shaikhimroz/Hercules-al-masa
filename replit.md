@@ -198,6 +198,10 @@ alerts: {
   - Enhanced 3D hover effects with perspective transforms, glow animations, and holographic shimmer
   - Integrated matrix rain background effects and cyber grid patterns for immersive experience
   - Updated main application layout to include persistent sidebar navigation across all modules
+  - Refined sidebar to contain only Main Dashboard and Hercules Widgets, keeping facility-specific tabs in their original locations
+  - Removed Hercules heading from top bar for cleaner professional appearance
+  - Reduced hover glow effects to subtle, professional levels with clean visual feedback
+  - Maintained existing navigation structure for facility-specific pages (Overview, Process Flow, Water Quality, etc.)
 
 ## User Preferences
 

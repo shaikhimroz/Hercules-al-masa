@@ -68,12 +68,6 @@ export function AppLayout({ children }: AppLayoutProps) {
   const navigationItems = [
     { icon: <Home size={18} />, label: 'Main Dashboard', href: '/' },
     { icon: <LayoutDashboard size={18} />, label: 'Hercules Widgets', href: '/widgets' },
-    { icon: <BarChart3 size={18} />, label: 'Facility Overview', href: '/facility/1/overview' },
-    { icon: <Activity size={18} />, label: 'Process Flow', href: '/facility/1/process' },
-    { icon: <Droplets size={18} />, label: 'Water Quality', href: '/facility/1/quality' },
-    { icon: <Zap size={18} />, label: 'Energy Monitoring', href: '/facility/1/energy' },
-    { icon: <Wrench size={18} />, label: 'Maintenance', href: '/facility/1/maintenance' },
-    { icon: <Beaker size={18} />, label: 'Chemical Dosing', href: '/facility/1/chemical' },
   ];
 
   return (

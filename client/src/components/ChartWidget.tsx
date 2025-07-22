@@ -228,10 +228,10 @@ export function ChartWidget({ widget, onEdit, onDelete, isDragging, dragHandlePr
         rounded-xl p-4 border border-slate-700/50 relative overflow-hidden
         transition-all duration-500 hover:border-opacity-80 group chart-3d-hover
         ${isDragging ? 'opacity-50 scale-105 z-50' : ''}
-        hover:shadow-2xl hover:shadow-cyan-500/20
+        hover:shadow-lg hover:shadow-cyan-500/10
         before:absolute before:inset-0 before:rounded-xl before:bg-gradient-to-br 
-        before:from-cyan-500/5 before:via-purple-500/5 before:to-cyan-500/5 
-        before:opacity-0 before:transition-opacity before:duration-500
+        before:from-cyan-500/3 before:via-purple-500/3 before:to-cyan-500/3 
+        before:opacity-0 before:transition-opacity before:duration-300
         hover:before:opacity-100
       `}
       style={{

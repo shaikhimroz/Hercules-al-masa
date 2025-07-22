@@ -38,9 +38,6 @@ export default function WidgetDashboard() {
               }}
             />
             <div>
-              <h1 className="text-2xl font-bold text-cyan-400 tracking-wider">
-                HERCULES
-              </h1>
               <p className="text-slate-400 text-sm">
                 Advanced Widget Dashboard v2.0
               </p>
