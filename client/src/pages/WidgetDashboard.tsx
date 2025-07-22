@@ -1,4 +1,4 @@
-import { DraggableDashboard } from '@/components/DraggableDashboard';
+import { EnhancedWidgetDashboard } from '@/components/EnhancedWidgetDashboard';
 import { useQuery } from '@tanstack/react-query';
 import { Facility } from '@shared/schema';
 
@@ -83,7 +83,7 @@ export default function WidgetDashboard() {
         </div>
 
         {/* Dashboard Component */}
-        <DraggableDashboard facilities={facilities} />
+        <EnhancedWidgetDashboard facilities={facilities} />
       </div>
     </div>
   );

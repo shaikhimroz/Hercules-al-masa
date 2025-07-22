@@ -12,6 +12,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Tabs,
@@ -172,6 +173,9 @@ export function AdminSettingsModal({ isOpen, onClose }: AdminSettingsModalProps)
         <DialogContent className="bg-slate-900 border border-slate-700 text-white max-w-4xl max-h-[80vh] overflow-hidden">
           <DialogHeader>
             <DialogTitle className="text-cyan-400">Admin Settings</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Manage chart types and metric values for dashboard widgets.
+            </DialogDescription>
           </DialogHeader>
 
           <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="h-full">

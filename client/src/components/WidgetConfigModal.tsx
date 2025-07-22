@@ -19,6 +19,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { useQuery } from '@tanstack/react-query';
 
@@ -130,6 +131,9 @@ export function WidgetConfigModal({
           <DialogTitle className="text-cyan-400">
             {widget ? 'Edit Widget' : 'Add New Widget'}
           </DialogTitle>
+          <DialogDescription className="text-slate-400">
+            Configure your widget settings including chart type, metrics, and display options.
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -193,14 +197,14 @@ export function WidgetConfigModal({
           <div className="space-y-2">
             <Label htmlFor="facilityId" className="text-slate-300">Facility (Optional)</Label>
             <Select
-              value={watch('facilityId')?.toString() || ''}
-              onValueChange={(value) => setValue('facilityId', value ? Number(value) : undefined)}
+              value={watch('facilityId')?.toString() || 'all'}
+              onValueChange={(value) => setValue('facilityId', value === 'all' ? undefined : Number(value))}
             >
               <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
                 <SelectValue placeholder="All facilities" />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
-                <SelectItem value="">All Facilities</SelectItem>
+                <SelectItem value="all">All Facilities</SelectItem>
                 {facilities.map((facility) => (
                   <SelectItem key={facility.id} value={facility.id.toString()}>
                     {facility.name} - {facility.location}
