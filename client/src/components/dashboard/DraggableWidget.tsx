@@ -3,7 +3,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, Settings, Trash2, RefreshCw, AlertTriangle } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { WidgetRenderer } from './WidgetRenderer'
+import { DashboardWidget } from './DashboardWidgets'
 
 interface Widget {
   id: string
@@ -172,7 +172,7 @@ export function DraggableWidget({
         'h-full w-full',
         isEditMode && 'pointer-events-none'
       )}>
-        <WidgetRenderer widget={widget} />
+        <DashboardWidget widget={widget} />
       </div>
 
       {/* Loading Overlay */}
