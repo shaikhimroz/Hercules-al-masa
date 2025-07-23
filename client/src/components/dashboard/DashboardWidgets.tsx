@@ -295,9 +295,10 @@ function ChartWidget({ widget, className }: DashboardWidgetProps) {
   )
 }
 
-// Gauge Widget with Circular Progress
+// Enhanced Gauge Widget with Dual Value Support
 function GaugeWidget({ widget, className }: DashboardWidgetProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const isDualMode = widget.config.displayMode === 'dual'
   
   useEffect(() => {
     if (!canvasRef.current || !widget.config.valueField) return
@@ -308,27 +309,36 @@ function GaugeWidget({ widget, className }: DashboardWidgetProps) {
     
     // Set high DPI
     const dpr = window.devicePixelRatio || 1
-    canvas.width = 120 * dpr
-    canvas.height = 120 * dpr
-    canvas.style.width = '120px'
-    canvas.style.height = '120px'
+    const width = isDualMode ? 240 : 120
+    const height = 120
+    canvas.width = width * dpr
+    canvas.height = height * dpr
+    canvas.style.width = `${width}px`
+    canvas.style.height = `${height}px`
     ctx.scale(dpr, dpr)
     
-    const currentValue = getCurrentValue(widget.config.valueField) as number
-    const dbValue = mockDatabaseValues.find(v => v.id === widget.config.valueField)
+    ctx.clearRect(0, 0, width, height)
+    
+    if (isDualMode && widget.config.yAxisField) {
+      // Draw dual gauges side by side
+      drawSingleGauge(ctx, widget.config.valueField, 60, 60, 40, '#00ffff', 'PRIMARY')
+      drawSingleGauge(ctx, widget.config.yAxisField, 180, 60, 40, '#ff6b6b', 'SECONDARY')
+    } else {
+      // Draw single gauge
+      drawSingleGauge(ctx, widget.config.valueField, 60, 60, 45, '#00ffff')
+    }
+    
+  }, [widget.config.valueField, widget.config.yAxisField, widget.config.displayMode])
+  
+  const drawSingleGauge = (ctx: CanvasRenderingContext2D, fieldId: string, centerX: number, centerY: number, radius: number, color: string, label?: string) => {
+    const currentValue = getCurrentValue(fieldId) as number
+    const dbValue = mockDatabaseValues.find(v => v.id === fieldId)
     const maxValue = Math.max(...(dbValue?.sampleData || [100])) * 1.2
     const percentage = Math.min((currentValue / maxValue) * 100, 100)
     
-    // Draw gauge
-    ctx.clearRect(0, 0, 120, 120)
-    
-    const centerX = 60
-    const centerY = 60
-    const radius = 45
-    
     // Background circle
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)'
-    ctx.lineWidth = 8
+    ctx.lineWidth = isDualMode ? 6 : 8
     ctx.beginPath()
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
     ctx.stroke()
@@ -338,36 +348,42 @@ function GaugeWidget({ widget, className }: DashboardWidgetProps) {
     const endAngle = startAngle + (percentage / 100) * 2 * Math.PI
     
     const gradient = ctx.createConicGradient(0, centerX, centerY)
-    gradient.addColorStop(0, '#00ffff')
-    gradient.addColorStop(0.5, '#00ff88')
-    gradient.addColorStop(1, '#ffff00')
+    gradient.addColorStop(0, color)
+    gradient.addColorStop(0.5, color === '#00ffff' ? '#00ff88' : '#ff8c42')
+    gradient.addColorStop(1, color === '#00ffff' ? '#ffff00' : '#ffff42')
     
     ctx.strokeStyle = gradient
-    ctx.lineWidth = 8
+    ctx.lineWidth = isDualMode ? 6 : 8
     ctx.lineCap = 'round'
     ctx.beginPath()
     ctx.arc(centerX, centerY, radius, startAngle, endAngle)
     ctx.stroke()
     
     // Add glow
-    ctx.shadowColor = '#00ffff'
-    ctx.shadowBlur = 10
+    ctx.shadowColor = color
+    ctx.shadowBlur = isDualMode ? 8 : 10
     ctx.stroke()
     
     // Center text
     ctx.shadowBlur = 0
-    ctx.fillStyle = '#00ffff'
-    ctx.font = 'bold 16px Arial'
+    ctx.fillStyle = color
+    ctx.font = isDualMode ? 'bold 12px Arial' : 'bold 16px Arial'
     ctx.textAlign = 'center'
-    ctx.fillText(`${currentValue.toFixed(0)}`, centerX, centerY + 5)
+    ctx.fillText(`${currentValue.toFixed(0)}`, centerX, centerY + 2)
     
     if (dbValue) {
       ctx.fillStyle = '#94a3b8'
-      ctx.font = '10px Arial'
-      ctx.fillText(dbValue.unit, centerX, centerY + 20)
+      ctx.font = isDualMode ? '8px Arial' : '10px Arial'
+      ctx.fillText(dbValue.unit, centerX, centerY + (isDualMode ? 15 : 20))
     }
     
-  }, [widget.config.valueField])
+    // Add label for dual mode
+    if (label) {
+      ctx.fillStyle = '#64748b'
+      ctx.font = '8px Arial'
+      ctx.fillText(label, centerX, centerY - radius - 8)
+    }
+  }
   
   return (
     <div className={cn(
@@ -381,6 +397,7 @@ function GaugeWidget({ widget, className }: DashboardWidgetProps) {
         <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent animate-data-flow" />
         <div className="data-particle" style={{ top: '25%', animationDelay: '0s' }} />
         <div className="data-particle" style={{ top: '75%', animationDelay: '2s' }} />
+        {isDualMode && <div className="data-particle" style={{ top: '50%', right: '25%', animationDelay: '1s' }} />}
       </div>
       
       <div className="relative z-10 text-center">
@@ -388,6 +405,18 @@ function GaugeWidget({ widget, className }: DashboardWidgetProps) {
           {widget.title}
         </h3>
         <canvas ref={canvasRef} className="opacity-90" />
+        {isDualMode && (
+          <div className="mt-2 text-xs text-slate-400 flex justify-center gap-4">
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-cyan-400 rounded-full"></div>
+              <span>Primary</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-red-400 rounded-full"></div>
+              <span>Secondary</span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { X, Settings, Palette, Database } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { DataSourceSelector } from './DataSourceSelector'
-import { ValueSelector } from './ValueSelector'
+import { DataSelector } from './DataSelector'
 
 interface Widget {
   id: string
@@ -45,6 +44,54 @@ export function WidgetConfigPanel({ widget, onClose, onUpdate, isOpen }: WidgetC
 
   const handleTitleUpdate = (title: string) => {
     onUpdate({ ...widget, title })
+  }
+
+  // Helper functions for new DataSelector
+  const getSelectedValues = (): string[] => {
+    const values = []
+    if (widget.config.valueField) {
+      if (widget.config.valueField.includes(',')) {
+        values.push(...widget.config.valueField.split(','))
+      } else {
+        values.push(widget.config.valueField)
+      }
+    }
+    if (widget.config.yAxisField && widget.type === 'gauge' && widget.config.displayMode === 'dual') {
+      values.push(widget.config.yAxisField)
+    }
+    return values.filter(Boolean)
+  }
+
+  const getSelectionMode = (): 'single' | 'dual' | 'multiple' => {
+    if (widget.type === 'gauge' && widget.config.displayMode === 'dual') return 'dual'
+    if (widget.type === 'chart' || widget.type === 'table' || widget.config.displayMode === 'multiple') return 'multiple'
+    return 'single'
+  }
+
+  const getDataSelectorTitle = (): string => {
+    if (widget.type === 'gauge' && widget.config.displayMode === 'dual') return 'Select Primary & Secondary Values'
+    if (widget.type === 'chart') return 'Select Chart Data'
+    if (widget.type === 'table') return 'Select Table Columns'
+    if (widget.type === 'kpi') return 'Select KPI Metric'
+    return 'Select Data Source'
+  }
+
+  const handleDataSelection = (values: string[]) => {
+    const updates: Partial<Widget['config']> = { dataSource: 'database_values' }
+    
+    if (widget.type === 'gauge' && widget.config.displayMode === 'dual') {
+      // Dual gauge mode: first value is primary, second is secondary
+      if (values.length > 0) updates.valueField = values[0]
+      if (values.length > 1) updates.yAxisField = values[1]
+    } else if (widget.config.displayMode === 'multiple' || widget.type === 'chart' || widget.type === 'table') {
+      // Multiple values joined with comma
+      updates.valueField = values.join(',')
+    } else {
+      // Single value mode
+      if (values.length > 0) updates.valueField = values[0]
+    }
+    
+    handleConfigUpdate(updates)
   }
 
   const tabs = [
@@ -169,26 +216,14 @@ export function WidgetConfigPanel({ widget, onClose, onUpdate, isOpen }: WidgetC
           </div>
         )}
 
-        {activeTab === 'data' && (
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-3">
-                Data Source
-              </label>
-              <DataSourceSelector
-                value={widget.config.dataSource || ''}
-                onChange={(dataSource) => handleConfigUpdate({ dataSource })}
-              />
-            </div>
-
-            {widget.config.dataSource && (
-              <ValueSelector
-                dataSource={widget.config.dataSource}
-                widget={widget}
-                onUpdate={handleConfigUpdate}
-              />
-            )}
-          </div>
+        {activeTab === 'data' && widget.type !== 'network' && (
+          <DataSelector
+            selectedValues={getSelectedValues()}
+            onSelectionChange={handleDataSelection}
+            mode={getSelectionMode()}
+            title={getDataSelectorTitle()}
+            maxSelections={widget.type === 'table' ? 10 : widget.type === 'chart' ? 5 : 2}
+          />
         )}
 
         {activeTab === 'appearance' && (
