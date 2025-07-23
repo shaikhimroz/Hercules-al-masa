@@ -11,7 +11,13 @@ interface Widget {
   size: { width: number; height: number }
   config: {
     dataSource?: string
-    values?: string[]
+    values?: Array<{
+      id: string
+      name: string
+      unit: string
+      color: string
+      category: string
+    }>
     chartType?: 'line' | 'bar' | 'pie' | 'donut' | 'area' | 'scatter'
     displayMode?: 'single' | 'dual' | 'multiple'
     refreshInterval?: number

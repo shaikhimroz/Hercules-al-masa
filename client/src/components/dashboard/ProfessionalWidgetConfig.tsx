@@ -349,7 +349,7 @@ export function ProfessionalWidgetConfig({
             </div>
             <div>
               <h2 className="text-xl font-semibold text-slate-200">Configure Widget</h2>
-              <p className="text-slate-400 text-sm">{editedWidget.type.charAt(0).toUpperCase() + editedWidget.type.slice(1)} Widget Settings</p>
+              <p className="text-slate-400 text-sm">{editedWidget?.type ? editedWidget.type.charAt(0).toUpperCase() + editedWidget.type.slice(1) : 'Widget'} Settings</p>
             </div>
           </div>
           <button

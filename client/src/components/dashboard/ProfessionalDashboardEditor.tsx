@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, Eye, EyeOff, Settings, Grid, Layers, Palette, Database, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ProfessionalWidgetCanvas } from './ProfessionalWidgetCanvas'
-import { ProfessionalWidgetConfig } from './ProfessionalWidgetConfig'
+import { AdvancedWidgetConfig } from './AdvancedWidgetConfig'
 
 // Professional Widget Interface
 interface Widget {
@@ -14,7 +14,13 @@ interface Widget {
   size: { width: number; height: number }
   config: {
     dataSource?: string
-    values?: string[]
+    values?: Array<{
+      id: string
+      name: string
+      unit: string
+      color: string
+      category: string
+    }>
     chartType?: 'line' | 'bar' | 'pie' | 'donut' | 'area' | 'scatter'
     displayMode?: 'single' | 'dual' | 'multiple'
     refreshInterval?: number
@@ -439,8 +445,8 @@ export function ProfessionalDashboardEditor() {
         onAddWidget={handleCreateWidget}
       />
 
-      {/* Widget Configuration Modal */}
-      <ProfessionalWidgetConfig
+      {/* Advanced Widget Configuration Modal */}
+      <AdvancedWidgetConfig
         widget={configWidget}
         isOpen={!!configWidget}
         onClose={() => setConfigWidget(null)}
