@@ -333,7 +333,6 @@ export function ProfessionalWidgetConfig({
   const handleSave = () => {
     if (editedWidget) {
       onSave(editedWidget)
-      onClose()
     }
   }
 
@@ -449,7 +448,7 @@ export function ProfessionalWidgetConfig({
         {/* Footer */}
         <div className="p-6 border-t border-slate-700 flex items-center justify-between">
           <div className="text-sm text-slate-400">
-            Changes will be applied immediately
+            Configure your widget settings
           </div>
           <div className="flex space-x-3">
             <Button variant="outline" onClick={onClose} className="border-slate-600 text-slate-300 hover:bg-slate-800">
@@ -457,7 +456,7 @@ export function ProfessionalWidgetConfig({
             </Button>
             <Button onClick={handleSave} className="bg-cyan-600 hover:bg-cyan-700 text-white">
               <Save className="w-4 h-4 mr-2" />
-              Save Configuration
+              Save & Close
             </Button>
           </div>
         </div>

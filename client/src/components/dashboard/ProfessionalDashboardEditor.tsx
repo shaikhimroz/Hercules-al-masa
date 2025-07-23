@@ -329,6 +329,9 @@ export function ProfessionalDashboardEditor() {
       selectedWidget: newWidget,
       isDirty: true
     }))
+    
+    // Automatically open configuration for new widgets
+    setConfigWidget(newWidget)
   }, [])
 
   const handleUndo = useCallback(() => {

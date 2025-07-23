@@ -74,7 +74,7 @@ function DraggableWidget({
     <div
       ref={preview}
       className={cn(
-        "absolute border-2 rounded-lg transition-all duration-200",
+        "absolute border-2 rounded-lg transition-all duration-200 cursor-pointer",
         isSelected 
           ? "border-cyan-500 shadow-lg shadow-cyan-500/20" 
           : "border-slate-600/50 hover:border-slate-500",
@@ -87,7 +87,10 @@ function DraggableWidget({
         width: widget.size.width,
         height: widget.size.height,
       }}
-      onClick={() => onSelect(widget)}
+      onClick={(e) => {
+        e.stopPropagation()
+        onSelect(widget)
+      }}
     >
       {/* Widget Header */}
       <div 
@@ -129,8 +132,14 @@ function DraggableWidget({
       </div>
 
       {/* Widget Content */}
-      <div className="flex-1 bg-slate-900/50 rounded-b-lg overflow-hidden">
+      <div className="flex-1 bg-slate-900/50 rounded-b-lg overflow-hidden relative">
         <ProfessionalWidgetRenderer widget={widget} />
+        {!isSelected && (
+          <div 
+            className="absolute inset-0 bg-transparent cursor-pointer"
+            onClick={() => onSelect(widget)}
+          />
+        )}
       </div>
 
       {/* Resize Handle */}
@@ -212,8 +221,10 @@ function CanvasContent({
   return (
     <div
       ref={(node) => {
-        canvasRef.current = node
-        drop(node)
+        if (node) {
+          canvasRef.current = node
+          drop(node)
+        }
       }}
       className="relative w-full h-full bg-slate-950 overflow-hidden"
       onClick={handleCanvasClick}
