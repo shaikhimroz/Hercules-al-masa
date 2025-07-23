@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react'
-import { X, Database, BarChart3, Gauge, Monitor, Table, Palette, Clock, Target } from 'lucide-react'
-import { ValueSelector } from './ValueSelector'
-import { ThresholdEditor } from './ThresholdEditor'
-import { ChartTypeSelector } from './ChartTypeSelector'
-import { DisplayModeSelector } from './DisplayModeSelector'
+import React, { useState } from 'react'
+import { X, Settings, Palette, Database } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { DataSourceSelector } from './DataSourceSelector'
+import { ValueSelector } from './ValueSelector'
 
 interface Widget {
   id: string
@@ -27,233 +25,210 @@ interface Widget {
 }
 
 interface WidgetConfigPanelProps {
-  widget: Widget
-  onUpdate: (widget: Widget) => void
+  widget: Widget | null
   onClose: () => void
+  onUpdate: (widget: Widget) => void
+  isOpen: boolean
 }
 
-const DATA_SOURCES = [
-  { id: 'facilities', label: 'Facilities', icon: <Database size={16} /> },
-  { id: 'metrics', label: 'Metrics', icon: <BarChart3 size={16} /> },
-  { id: 'alerts', label: 'Alerts', icon: <Target size={16} /> },
-  { id: 'energy', label: 'Energy', icon: <Gauge size={16} /> },
-  { id: 'quality', label: 'Water Quality', icon: <Monitor size={16} /> },
-  { id: 'maintenance', label: 'Maintenance', icon: <Table size={16} /> }
-]
+export function WidgetConfigPanel({ widget, onClose, onUpdate, isOpen }: WidgetConfigPanelProps) {
+  const [activeTab, setActiveTab] = useState<'general' | 'data' | 'appearance'>('general')
 
-const REFRESH_INTERVALS = [
-  { value: 5000, label: '5 seconds' },
-  { value: 10000, label: '10 seconds' },
-  { value: 30000, label: '30 seconds' },
-  { value: 60000, label: '1 minute' },
-  { value: 300000, label: '5 minutes' },
-  { value: 900000, label: '15 minutes' }
-]
-
-export function WidgetConfigPanel({ widget, onUpdate, onClose }: WidgetConfigPanelProps) {
-  const [localWidget, setLocalWidget] = useState<Widget>(widget)
-  const [activeTab, setActiveTab] = useState<'data' | 'display' | 'thresholds' | 'advanced'>('data')
-
-  useEffect(() => {
-    setLocalWidget(widget)
-  }, [widget])
-
-  const handleUpdate = (updates: Partial<Widget>) => {
-    const updatedWidget = { ...localWidget, ...updates }
-    setLocalWidget(updatedWidget)
-    onUpdate(updatedWidget)
-  }
+  if (!widget || !isOpen) return null
 
   const handleConfigUpdate = (configUpdates: Partial<Widget['config']>) => {
-    handleUpdate({
-      config: { ...localWidget.config, ...configUpdates }
+    onUpdate({
+      ...widget,
+      config: { ...widget.config, ...configUpdates }
     })
   }
 
-  const getTypeIcon = () => {
-    switch (localWidget.type) {
-      case 'kpi': return <Target size={16} />
-      case 'chart': return <BarChart3 size={16} />
-      case 'gauge': return <Gauge size={16} />
-      case 'network': return <Monitor size={16} />
-      case 'table': return <Table size={16} />
-      default: return <Database size={16} />
-    }
+  const handleTitleUpdate = (title: string) => {
+    onUpdate({ ...widget, title })
   }
 
-  return (
-    <div className="h-full flex flex-col bg-slate-900/50">
-      {/* Header */}
-      <div className="p-4 border-b border-slate-700/50">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            {getTypeIcon()}
-            <h3 className="font-semibold text-slate-200">Widget Configuration</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded hover:bg-slate-700/50 text-slate-400 hover:text-slate-200"
-          >
-            <X size={16} />
-          </button>
-        </div>
+  const tabs = [
+    { id: 'general', label: 'General', icon: <Settings size={16} /> },
+    { id: 'data', label: 'Data', icon: <Database size={16} /> },
+    { id: 'appearance', label: 'Style', icon: <Palette size={16} /> }
+  ]
 
-        {/* Widget Title */}
-        <input
-          type="text"
-          value={localWidget.title}
-          onChange={(e) => handleUpdate({ title: e.target.value })}
-          className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
-          placeholder="Widget title..."
-        />
+  return (
+    <div className="fixed right-0 top-0 h-full w-80 bg-slate-900/95 border-l border-slate-700/50 backdrop-blur-sm z-50 overflow-y-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between p-4 border-b border-slate-700/50">
+        <h3 className="text-lg font-semibold text-slate-200">Widget Settings</h3>
+        <button
+          onClick={onClose}
+          className="p-1 hover:bg-slate-700/50 rounded text-slate-400 hover:text-slate-200 transition-colors"
+        >
+          <X size={20} />
+        </button>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-700/50">
-        <div className="flex">
-          {[
-            { id: 'data', label: 'Data', icon: <Database size={14} /> },
-            { id: 'display', label: 'Display', icon: <Palette size={14} /> },
-            { id: 'thresholds', label: 'Thresholds', icon: <Target size={14} /> },
-            { id: 'advanced', label: 'Advanced', icon: <Clock size={14} /> }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={cn(
-                'px-4 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2',
-                activeTab === tab.id
-                  ? 'border-cyan-500 text-cyan-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-300'
-              )}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      <div className="flex border-b border-slate-700/50">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id as any)}
+            className={cn(
+              'flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors',
+              activeTab === tab.id
+                ? 'text-cyan-400 border-b-2 border-cyan-500 bg-slate-800/50'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+            )}
+          >
+            {tab.icon}
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* Tab Content */}
-      <div className="flex-1 overflow-auto p-4 space-y-4">
-        {activeTab === 'data' && (
-          <>
-            {/* Data Source */}
+      {/* Content */}
+      <div className="p-4 space-y-6">
+        {activeTab === 'general' && (
+          <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Data Source
+                Widget Title
+              </label>
+              <input
+                type="text"
+                value={widget.title}
+                onChange={(e) => handleTitleUpdate(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
+                placeholder="Enter widget title..."
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Widget Type
+              </label>
+              <div className="px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-400">
+                {widget.type.charAt(0).toUpperCase() + widget.type.slice(1)}
+              </div>
+            </div>
+
+            {widget.type === 'chart' && (
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">
+                  Chart Type
+                </label>
+                <select
+                  value={widget.config.chartType || 'line'}
+                  onChange={(e) => handleConfigUpdate({ chartType: e.target.value as any })}
+                  className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
+                >
+                  <option value="line">Line Chart</option>
+                  <option value="bar">Bar Chart</option>
+                  <option value="area">Area Chart</option>
+                  <option value="pie">Pie Chart</option>
+                  <option value="donut">Donut Chart</option>
+                  <option value="scatter">Scatter Plot</option>
+                </select>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Display Mode
               </label>
               <select
-                value={localWidget.config.dataSource || ''}
-                onChange={(e) => handleConfigUpdate({ dataSource: e.target.value })}
+                value={widget.config.displayMode || 'single'}
+                onChange={(e) => handleConfigUpdate({ displayMode: e.target.value as any })}
                 className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
               >
-                <option value="">Select data source...</option>
-                {DATA_SOURCES.map((source) => (
-                  <option key={source.id} value={source.id}>
-                    {source.label}
-                  </option>
-                ))}
+                <option value="single">Single Value</option>
+                <option value="multiple">Multiple Values</option>
+                <option value="xy-chart">XY Chart</option>
+                <option value="trend">Trend Analysis</option>
               </select>
             </div>
 
-            {/* Value Selection */}
-            {localWidget.config.dataSource && (
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Refresh Interval (seconds)
+              </label>
+              <input
+                type="number"
+                value={widget.config.refreshInterval || 30}
+                onChange={(e) => handleConfigUpdate({ refreshInterval: parseInt(e.target.value) })}
+                className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
+                min="5"
+                max="300"
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'data' && (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-3">
+                Data Source
+              </label>
+              <DataSourceSelector
+                value={widget.config.dataSource || ''}
+                onChange={(dataSource) => handleConfigUpdate({ dataSource })}
+              />
+            </div>
+
+            {widget.config.dataSource && (
               <ValueSelector
-                dataSource={localWidget.config.dataSource}
-                widget={localWidget}
+                dataSource={widget.config.dataSource}
+                widget={widget}
                 onUpdate={handleConfigUpdate}
               />
             )}
-          </>
+          </div>
         )}
 
-        {activeTab === 'display' && (
-          <>
-            {/* Display Mode */}
-            <DisplayModeSelector
-              widgetType={localWidget.type}
-              value={localWidget.config.displayMode || 'single'}
-              onChange={(displayMode) => handleConfigUpdate({ displayMode })}
-            />
-
-            {/* Chart Type (for chart widgets) */}
-            {localWidget.type === 'chart' && (
-              <ChartTypeSelector
-                value={localWidget.config.chartType || 'line'}
-                onChange={(chartType) => handleConfigUpdate({ chartType })}
-              />
-            )}
-          </>
-        )}
-
-        {activeTab === 'thresholds' && (
-          <ThresholdEditor
-            thresholds={localWidget.config.thresholds || []}
-            onChange={(thresholds) => handleConfigUpdate({ thresholds })}
-          />
-        )}
-
-        {activeTab === 'advanced' && (
-          <>
-            {/* Refresh Interval */}
+        {activeTab === 'appearance' && (
+          <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                <Clock size={14} className="inline mr-1" />
-                Refresh Interval
+                Theme
               </label>
-              <select
-                value={localWidget.config.refreshInterval || 30000}
-                onChange={(e) => handleConfigUpdate({ refreshInterval: parseInt(e.target.value) })}
-                className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
-              >
-                {REFRESH_INTERVALS.map((interval) => (
-                  <option key={interval.value} value={interval.value}>
-                    {interval.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Widget Size */}
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Widget Size
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Width</label>
-                  <input
-                    type="number"
-                    value={localWidget.size.width}
-                    onChange={(e) => handleUpdate({
-                      size: { ...localWidget.size, width: parseInt(e.target.value) }
-                    })}
-                    className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Height</label>
-                  <input
-                    type="number"
-                    value={localWidget.size.height}
-                    onChange={(e) => handleUpdate({
-                      size: { ...localWidget.size, height: parseInt(e.target.value) }
-                    })}
-                    className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button className="p-3 rounded-lg border border-cyan-500/50 bg-cyan-500/10 text-cyan-400">
+                  Cyberpunk
+                </button>
+                <button className="p-3 rounded-lg border border-slate-600/50 bg-slate-800/50 text-slate-400">
+                  Industrial
+                </button>
               </div>
             </div>
-          </>
-        )}
-      </div>
 
-      {/* Footer */}
-      <div className="p-4 border-t border-slate-700/50">
-        <div className="text-xs text-slate-500">
-          Widget ID: {localWidget.id}
-        </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Color Scheme
+              </label>
+              <div className="flex gap-2">
+                {['#00ffff', '#00ff88', '#ffff00', '#ff6b6b', '#a78bfa'].map((color) => (
+                  <button
+                    key={color}
+                    className="w-8 h-8 rounded border border-slate-600/50"
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Animation Level
+              </label>
+              <select className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500">
+                <option value="high">High (Full Effects)</option>
+                <option value="medium">Medium (Reduced)</option>
+                <option value="low">Low (Minimal)</option>
+                <option value="none">None (Static)</option>
+              </select>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

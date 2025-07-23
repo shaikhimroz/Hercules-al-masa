@@ -99,17 +99,19 @@ export function DashboardEditor({
     const newWidget: Widget = {
       id: `widget-${Date.now()}`,
       type: widgetType,
-      title: `New ${widgetType.charAt(0).toUpperCase() + widgetType.slice(1)}`,
+      title: `New ${widgetType.charAt(0).toUpperCase() + widgetType.slice(1)} Widget`,
       position: { x: 0, y: 0 },
       size: { width: 300, height: 200 },
       config: {
+        dataSource: 'database_values',
         displayMode: 'single',
-        refreshInterval: 30000,
+        refreshInterval: 30,
         thresholds: []
       }
     }
     setLocalWidgets(prev => [...prev, newWidget])
     setSelectedWidget(newWidget)
+    setShowWidgetLibrary(false)
   }, [])
 
   const updateWidget = useCallback((updatedWidget: Widget) => {
@@ -171,10 +173,20 @@ export function DashboardEditor({
                   Add Widget
                 </button>
 
-                <GridLayoutSelector
-                  value={gridLayout}
-                  onChange={setGridLayout}
-                />
+                <div className="flex items-center gap-2">
+                  <Grid3x3 size={16} className="text-slate-400" />
+                  <select
+                    value={gridLayout}
+                    onChange={(e) => setGridLayout(e.target.value as any)}
+                    className="px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 focus:outline-none focus:border-cyan-500"
+                  >
+                    <option value="auto">Auto Layout</option>
+                    <option value="2x2">2×2 Grid</option>
+                    <option value="3x3">3×3 Grid</option>
+                    <option value="4x4">4×4 Grid</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
               </>
             )}
           </div>
@@ -263,24 +275,20 @@ export function DashboardEditor({
         </div>
 
         {/* Widget Configuration Panel */}
-        {isEditMode && selectedWidget && (
-          <div className="w-80 bg-slate-900/50 border-l border-slate-700/50">
-            <WidgetConfigPanel
-              widget={selectedWidget}
-              onUpdate={updateWidget}
-              onClose={() => setSelectedWidget(null)}
-            />
-          </div>
-        )}
+        <WidgetConfigPanel
+          widget={selectedWidget}
+          isOpen={isEditMode && selectedWidget !== null}
+          onUpdate={updateWidget}
+          onClose={() => setSelectedWidget(null)}
+        />
       </div>
 
       {/* Widget Library Modal */}
-      {showWidgetLibrary && (
-        <WidgetLibrary
-          onAddWidget={addWidget}
-          onClose={() => setShowWidgetLibrary(false)}
-        />
-      )}
+      <WidgetLibrary
+        isOpen={showWidgetLibrary}
+        onAddWidget={addWidget}
+        onClose={() => setShowWidgetLibrary(false)}
+      />
     </div>
   )
 }
