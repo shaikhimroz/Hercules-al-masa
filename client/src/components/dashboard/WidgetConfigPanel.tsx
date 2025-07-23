@@ -18,7 +18,7 @@ interface Widget {
     chartType?: 'line' | 'bar' | 'pie' | 'donut' | 'area' | 'scatter'
     refreshInterval?: number
     thresholds?: Array<{ value: number; color: string; label: string }>
-    displayMode?: 'single' | 'multiple' | 'xy-chart' | 'trend'
+    displayMode?: 'single' | 'multiple' | 'xy-chart' | 'trend' | 'dual'
     filters?: Record<string, any>
   }
   data?: any[]
@@ -142,9 +142,15 @@ export function WidgetConfigPanel({ widget, onClose, onUpdate, isOpen }: WidgetC
               >
                 <option value="single">Single Value</option>
                 <option value="multiple">Multiple Values</option>
+                {widget.type === 'gauge' && <option value="dual">Dual Value Gauge</option>}
                 <option value="xy-chart">XY Chart</option>
                 <option value="trend">Trend Analysis</option>
               </select>
+              {widget.type === 'gauge' && widget.config.displayMode === 'dual' && (
+                <div className="mt-2 text-xs text-cyan-400 bg-cyan-500/10 p-2 rounded">
+                  💡 Dual gauges show two values side-by-side with independent scales
+                </div>
+              )}
             </div>
 
             <div>

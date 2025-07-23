@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react'
-import { Database, BarChart3, Target, Plus, X } from 'lucide-react'
+import { Database, BarChart3, Target, Plus, X, Search, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { mockDatabaseValues } from '@shared/mock-data'
 
 interface Widget {
+  type: 'kpi' | 'chart' | 'gauge' | 'network' | 'table' | 'custom'
   config: {
     dataSource?: string
     valueField?: string
     xAxisField?: string
     yAxisField?: string
-    displayMode?: 'single' | 'multiple' | 'xy-chart' | 'trend'
+    displayMode?: 'single' | 'multiple' | 'xy-chart' | 'trend' | 'dual'
     filters?: Record<string, any>
   }
 }
@@ -66,6 +67,9 @@ const LEGACY_DATA_FIELDS = {
 
 export function ValueSelector({ dataSource, widget, onUpdate }: ValueSelectorProps) {
   const [availableFields, setAvailableFields] = useState<any[]>([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
+  const [showDropdown, setShowDropdown] = useState(false)
 
   useEffect(() => {
     // Use new database values or fallback to legacy
@@ -80,6 +84,36 @@ export function ValueSelector({ dataSource, widget, onUpdate }: ValueSelectorPro
   const displayMode = widget.config.displayMode || 'single'
   const isMultipleMode = displayMode === 'multiple'
   const isXYMode = displayMode === 'xy-chart'
+  const isDualGauge = widget.type === 'gauge' && displayMode === 'dual'
+
+  // Filter fields based on search and category
+  const filteredFields = availableFields.filter(field => {
+    const matchesSearch = field.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         field.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesCategory = selectedCategory === 'all' || 
+                           (dataSource === 'database_values' && 
+                            mockDatabaseValues.find(db => db.id === field.id)?.category === selectedCategory)
+    return matchesSearch && matchesCategory
+  })
+
+  // Get available categories
+  const categories = ['all', ...Object.keys(DATA_FIELDS_BY_CATEGORY)]
+
+  // Get most popular/relevant fields first
+  const getPopularFields = () => {
+    const popular = [
+      'flow_rate', 'ph_level', 'turbidity', 'inlet_pressure', 'outlet_pressure', 
+      'energy_consumption', 'pump_speed', 'tank_level', 'chlorine_residual'
+    ]
+    return filteredFields.sort((a, b) => {
+      const aIndex = popular.indexOf(a.id)
+      const bIndex = popular.indexOf(b.id)
+      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex
+      if (aIndex !== -1) return -1
+      if (bIndex !== -1) return 1
+      return 0
+    })
+  }
 
   const handleValueFieldChange = (fieldId: string) => {
     if (isMultipleMode) {
@@ -105,46 +139,144 @@ export function ValueSelector({ dataSource, widget, onUpdate }: ValueSelectorPro
 
   return (
     <div className="space-y-4">
-      {/* Enhanced Database Value Selection */}
-      <div className="grid grid-cols-1 gap-4">
-        {/* Category-based selection for database values */}
-        {dataSource === 'database_values' && (
-          <div className="space-y-3">
-            <label className="block text-sm font-medium text-slate-300 mb-2">
-              <Database className="inline mr-2" size={16} />
-              Database Values
-            </label>
-            
-            {Object.entries(DATA_FIELDS_BY_CATEGORY).map(([category, fields]) => (
-              <div key={category} className="border border-slate-700/50 rounded-lg p-3">
-                <h4 className="text-sm font-medium text-cyan-400 mb-2">{category}</h4>
-                <div className="grid grid-cols-1 gap-2">
-                  {fields.map((field: any) => (
-                    <label key={field.id} className="flex items-center gap-3 p-2 rounded border border-slate-800/50 hover:border-slate-600/50 cursor-pointer bg-slate-900/30">
-                      <input
-                        type={displayMode === 'multiple' ? 'checkbox' : 'radio'}
-                        name="valueField"
-                        checked={displayMode === 'multiple' 
-                          ? (widget.config.valueField || '').split(',').includes(field.id)
-                          : widget.config.valueField === field.id
-                        }
-                        onChange={() => handleValueFieldChange(field.id)}
-                        className="text-cyan-500"
-                      />
-                      {getFieldIcon(field.type)}
-                      <div className="flex-1">
-                        <span className="text-sm text-slate-200">{field.label}</span>
-                        <div className="text-xs text-slate-400">
-                          {field.unit} • {field.description}
-                        </div>
-                      </div>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
+      {/* Dual Gauge Configuration */}
+      {isDualGauge && (
+        <div className="bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-cyan-500/30 rounded-lg p-4">
+          <h4 className="text-sm font-medium text-cyan-400 mb-3 flex items-center gap-2">
+            <Target size={16} />
+            Dual Value Gauge Configuration
+          </h4>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-2">Primary Value</label>
+              <select
+                value={widget.config.valueField || ''}
+                onChange={(e) => onUpdate({ valueField: e.target.value })}
+                className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 text-sm focus:outline-none focus:border-cyan-500"
+              >
+                <option value="">Select primary...</option>
+                {getPopularFields().slice(0, 8).map((field) => (
+                  <option key={field.id} value={field.id}>
+                    {field.label} ({field.unit})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-2">Secondary Value</label>
+              <select
+                value={widget.config.yAxisField || ''}
+                onChange={(e) => onUpdate({ yAxisField: e.target.value })}
+                className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 text-sm focus:outline-none focus:border-cyan-500"
+              >
+                <option value="">Select secondary...</option>
+                {getPopularFields().slice(0, 8).map((field) => (
+                  <option key={field.id} value={field.id}>
+                    {field.label} ({field.unit})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        )}
+        </div>
+      )}
+
+      {/* Smart Value Selection Interface */}
+      {!isDualGauge && dataSource === 'database_values' && (
+        <div className="space-y-3">
+          <label className="block text-sm font-medium text-slate-300 mb-2">
+            <Database className="inline mr-2" size={16} />
+            {isMultipleMode ? 'Select Multiple Values' : 'Select Value'}
+          </label>
+          
+          {/* Search and Filter */}
+          <div className="grid grid-cols-2 gap-2 mb-3">
+            <div className="relative">
+              <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search values..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 text-sm focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div className="relative">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600/50 rounded-lg text-slate-200 text-sm focus:outline-none focus:border-cyan-500"
+              >
+                <option value="all">All Categories</option>
+                {Object.keys(DATA_FIELDS_BY_CATEGORY).map(category => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Popular/Quick Selection */}
+          {searchTerm === '' && selectedCategory === 'all' && (
+            <div className="mb-4">
+              <h5 className="text-xs font-medium text-slate-400 mb-2">Most Popular</h5>
+              <div className="grid grid-cols-2 gap-2">
+                {getPopularFields().slice(0, 6).map((field) => (
+                  <button
+                    key={field.id}
+                    onClick={() => handleValueFieldChange(field.id)}
+                    className={cn(
+                      'flex items-center gap-2 p-2 rounded-lg border text-sm transition-all',
+                      (isMultipleMode 
+                        ? (widget.config.valueField || '').split(',').includes(field.id)
+                        : widget.config.valueField === field.id)
+                        ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400'
+                        : 'border-slate-700/50 bg-slate-800/50 text-slate-300 hover:border-slate-600/50'
+                    )}
+                  >
+                    {getFieldIcon(field.type)}
+                    <div className="text-left flex-1">
+                      <div className="font-medium">{field.label}</div>
+                      <div className="text-xs opacity-70">{field.unit}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Filtered Results */}
+          <div className="max-h-64 overflow-y-auto space-y-2">
+            {filteredFields.length > 0 ? (
+              filteredFields.map((field) => (
+                <label key={field.id} className="flex items-center gap-3 p-3 rounded-lg border border-slate-800/50 hover:border-slate-600/50 cursor-pointer bg-slate-900/30 transition-colors">
+                  <input
+                    type={isMultipleMode ? 'checkbox' : 'radio'}
+                    name="valueField"
+                    checked={isMultipleMode 
+                      ? (widget.config.valueField || '').split(',').includes(field.id)
+                      : widget.config.valueField === field.id
+                    }
+                    onChange={() => handleValueFieldChange(field.id)}
+                    className="text-cyan-500"
+                  />
+                  {getFieldIcon(field.type)}
+                  <div className="flex-1">
+                    <span className="text-sm text-slate-200 font-medium">{field.label}</span>
+                    <div className="text-xs text-slate-400">
+                      {field.unit} • {field.description}
+                    </div>
+                  </div>
+                </label>
+              ))
+            ) : (
+              <div className="text-center py-6 text-slate-500">
+                <Database size={32} className="mx-auto mb-2 opacity-50" />
+                <p>No values found matching your search</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
         {/* Legacy fields for other data sources */}
         {dataSource !== 'database_values' && (
@@ -176,7 +308,6 @@ export function ValueSelector({ dataSource, widget, onUpdate }: ValueSelectorPro
             </div>
           </div>
         )}
-      </div>
 
       {/* XY Chart Mode Fields */}
       {isXYMode && (
