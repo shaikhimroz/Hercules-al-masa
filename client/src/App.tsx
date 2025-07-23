@@ -7,6 +7,7 @@ import { AppLayout } from "@/components/AppLayout";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import WidgetDashboard from "@/pages/WidgetDashboard";
+import { DashboardEditorPage } from "@/pages/DashboardEditorPage";
 import FacilityOverview from "@/pages/FacilityOverview";
 import ProcessFlow from "@/pages/ProcessFlow";
 import WaterQuality from "@/pages/WaterQuality";
@@ -20,6 +21,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Dashboard} />
         <Route path="/widgets" component={WidgetDashboard} />
+        <Route path="/dashboard-editor" component={DashboardEditorPage} />
         <Route path="/facility/:id/overview" component={FacilityOverview} />
         <Route path="/facility/:id/process" component={ProcessFlow} />
         <Route path="/facility/:id/quality" component={WaterQuality} />

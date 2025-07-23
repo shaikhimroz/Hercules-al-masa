@@ -244,6 +244,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Enhanced widgets endpoints for dashboard editor
+  app.post("/api/widgets/bulk", async (req, res) => {
+    try {
+      const { widgets } = req.body;
+      
+      // Clear existing widgets and save new ones
+      const existingWidgets = await storage.getAllWidgets();
+      for (const widget of existingWidgets) {
+        await storage.deleteWidget(widget.id);
+      }
+      
+      // Save new widgets
+      for (const widget of widgets) {
+        const widgetData = insertDashboardWidgetSchema.parse(widget);
+        await storage.createWidget(widgetData);
+      }
+      
+      res.json({ success: true, count: widgets.length });
+    } catch (error) {
+      console.error('Error saving widgets:', error);
+      res.status(400).json({ error: 'Failed to save widgets' });
+    }
+  });
+
   // Dashboard aggregation endpoints
   app.get("/api/dashboard/overview", async (req, res) => {
     try {
