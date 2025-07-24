@@ -15,22 +15,47 @@ import EnergyMonitoring from "@/pages/EnergyMonitoring";
 import Maintenance from "@/pages/Maintenance";
 import ChemicalDosing from "@/pages/ChemicalDosing";
 
+// Water System Pages
+import { Dashboard as WaterDashboard } from "./pages/water-system/Dashboard";
+import { Material } from "./pages/water-system/Material";
+import { Storage } from "./pages/water-system/Storage";
+import { Production } from "./pages/water-system/Production";
+import { Orders } from "./pages/water-system/Orders";
+import { RFID } from "./pages/water-system/RFID";
+import { Weighbridge } from "./pages/water-system/Weighbridge";
+import { Alarms } from "./pages/water-system/Alarms";
+
 function Router() {
   return (
-    <AppLayout>
-      <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/widgets" component={WidgetDashboard} />
-        <Route path="/dashboard-editor" component={DashboardEditorPage} />
-        <Route path="/facility/:id/overview" component={FacilityOverview} />
-        <Route path="/facility/:id/process" component={ProcessFlow} />
-        <Route path="/facility/:id/quality" component={WaterQuality} />
-        <Route path="/facility/:id/energy" component={EnergyMonitoring} />
-        <Route path="/facility/:id/maintenance" component={Maintenance} />
-        <Route path="/facility/:id/chemical" component={ChemicalDosing} />
-        <Route component={NotFound} />
-      </Switch>
-    </AppLayout>
+    <Switch>
+      {/* Water System Routes - Full-screen layouts without AppLayout */}
+      <Route path="/water-system/dashboard" component={WaterDashboard} />
+      <Route path="/water-system/material" component={Material} />
+      <Route path="/water-system/storage" component={Storage} />
+      <Route path="/water-system/production" component={Production} />
+      <Route path="/water-system/orders" component={Orders} />
+      <Route path="/water-system/rfid" component={RFID} />
+      <Route path="/water-system/weighbridge" component={Weighbridge} />
+      <Route path="/water-system/alarms" component={Alarms} />
+      
+      {/* Original Hercules Routes with AppLayout */}
+      <Route path="/">
+        <AppLayout>
+          <Switch>
+            <Route path="/" component={Dashboard} />
+            <Route path="/widgets" component={WidgetDashboard} />
+            <Route path="/dashboard-editor" component={DashboardEditorPage} />
+            <Route path="/facility/:id/overview" component={FacilityOverview} />
+            <Route path="/facility/:id/process" component={ProcessFlow} />
+            <Route path="/facility/:id/quality" component={WaterQuality} />
+            <Route path="/facility/:id/energy" component={EnergyMonitoring} />
+            <Route path="/facility/:id/maintenance" component={Maintenance} />
+            <Route path="/facility/:id/chemical" component={ChemicalDosing} />
+            <Route component={NotFound} />
+          </Switch>
+        </AppLayout>
+      </Route>
+    </Switch>
   );
 }
 
