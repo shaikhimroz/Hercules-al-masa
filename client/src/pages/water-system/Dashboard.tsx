@@ -153,7 +153,24 @@ interface ChartFormData {
   title: string
   type: 'line' | 'bar' | 'doughnut' | 'pie' | 'polarArea' | 'radar'
   color: string
+  dataSource: string
 }
+
+// Available data sources for charts
+const availableDataSources = [
+  { value: 'production-output', label: 'Production Output', unit: 'm³/day' },
+  { value: 'energy-consumption', label: 'Energy Consumption', unit: 'kWh' },
+  { value: 'water-quality', label: 'Water Quality Score', unit: '%' },
+  { value: 'facility-efficiency', label: 'Facility Efficiency', unit: '%' },
+  { value: 'chemical-usage', label: 'Chemical Usage', unit: 'kg/day' },
+  { value: 'maintenance-alerts', label: 'Maintenance Alerts', unit: 'count' },
+  { value: 'flow-rate', label: 'Flow Rate', unit: 'L/min' },
+  { value: 'pressure-levels', label: 'Pressure Levels', unit: 'bar' },
+  { value: 'temperature', label: 'Temperature', unit: '°C' },
+  { value: 'ph-levels', label: 'pH Levels', unit: 'pH' },
+  { value: 'turbidity', label: 'Turbidity', unit: 'NTU' },
+  { value: 'chlorine-residual', label: 'Chlorine Residual', unit: 'mg/L' }
+]
 
 // Chart Management Functions
 function ChartManagementDialog({ 
@@ -174,7 +191,8 @@ function ChartManagementDialog({
   const [formData, setFormData] = useState<ChartFormData>({
     title: chart?.title || '',
     type: chart?.type || 'line',
-    color: chart?.color || 'cyan'
+    color: chart?.color || 'cyan',
+    dataSource: chart?.dataSource || 'production-output'
   })
 
   const chartTypes = [
@@ -198,7 +216,7 @@ function ChartManagementDialog({
   const handleSave = () => {
     onSave(formData, chart?.id)
     setIsOpen(false)
-    setFormData({ title: '', type: 'line', color: 'cyan' })
+    setFormData({ title: '', type: 'line', color: 'cyan', dataSource: 'production-output' })
   }
 
   const handleDelete = () => {
@@ -266,6 +284,25 @@ function ChartManagementDialog({
               </SelectContent>
             </Select>
           </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="dataSource" className="text-sm text-slate-300">Data Source</Label>
+            <Select value={formData.dataSource} onValueChange={(value) => setFormData({ ...formData, dataSource: value })}>
+              <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                <SelectValue placeholder="Select data source" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-600">
+                {availableDataSources.map((source) => (
+                  <SelectItem key={source.value} value={source.value} className="text-white hover:bg-slate-700">
+                    <div className="flex flex-col">
+                      <span>{source.label}</span>
+                      <span className="text-xs text-slate-400">Unit: {source.unit}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="flex justify-between pt-4 border-t border-slate-700">
@@ -317,11 +354,13 @@ export function Dashboard() {
       id: 'production-summary',
       type: 'line',
       title: 'Production Summary',
+      dataSource: 'production-output',
+      color: 'cyan',
       data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
         datasets: [{
-          label: 'Production',
-          data: [65, 78, 85, 72, 88, 92],
+          label: 'Production Output',
+          data: [45000, 52000, 48000, 61000, 58000, 55000],
           borderColor: 'rgba(8, 145, 178, 0.8)',
           backgroundColor: 'rgba(8, 145, 178, 0.1)',
           tension: 0.4,
@@ -332,14 +371,16 @@ export function Dashboard() {
     {
       id: 'weekly-output',
       type: 'bar',
-      title: 'Weekly Output',
+      title: 'Facility Efficiency',
+      dataSource: 'facility-efficiency',
+      color: 'green',
       data: {
-        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
         datasets: [{
-          label: 'Output',
-          data: [45, 52, 48, 61],
-          backgroundColor: 'rgba(8, 145, 178, 0.6)',
-          borderColor: 'rgba(8, 145, 178, 1)',
+          label: 'Facility Efficiency',
+          data: [88, 92, 85, 94, 91, 89],
+          backgroundColor: 'rgba(34, 197, 94, 0.8)',
+          borderColor: 'rgba(34, 197, 94, 1)',
           borderWidth: 1
         }]
       }
@@ -348,11 +389,13 @@ export function Dashboard() {
       id: 'energy-consumption',
       type: 'line',
       title: 'Energy Consumption',
+      dataSource: 'energy-consumption',
+      color: 'orange',
       data: {
         labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
         datasets: [{
-          label: 'Energy (kWh)',
-          data: [120, 98, 145, 167, 189, 156],
+          label: 'Energy Consumption',
+          data: [320, 380, 290, 420, 360, 310],
           borderColor: 'rgba(245, 158, 11, 0.8)',
           backgroundColor: 'rgba(245, 158, 11, 0.1)',
           tension: 0.4,
@@ -361,64 +404,61 @@ export function Dashboard() {
       }
     },
     {
-      id: 'product-distribution',
+      id: 'water-quality',
       type: 'doughnut',
-      title: 'Product Distribution',
+      title: 'Water Quality Distribution',
+      dataSource: 'water-quality',
+      color: 'blue',
       data: {
-        labels: ['Type A', 'Type B', 'Type C', 'Type D'],
+        labels: ['Excellent', 'Good', 'Fair', 'Poor'],
         datasets: [{
-          data: [35, 25, 25, 15],
+          data: [45, 35, 15, 5],
           backgroundColor: [
-            'rgba(8, 145, 178, 0.8)',
-            'rgba(34, 197, 94, 0.8)',
-            'rgba(245, 158, 11, 0.8)',
-            'rgba(239, 68, 68, 0.8)'
-          ],
-          borderColor: [
-            'rgb(8, 145, 178)',
-            'rgb(34, 197, 94)',
-            'rgb(245, 158, 11)',
-            'rgb(239, 68, 68)'
-          ],
-          borderWidth: 2
-        }]
-      }
-    },
-    {
-      id: 'order-status',
-      type: 'doughnut',
-      title: 'Order Status',
-      data: {
-        labels: ['Completed', 'In Progress', 'Pending', 'Cancelled'],
-        datasets: [{
-          data: [45, 30, 20, 5],
-          backgroundColor: [
-            'rgba(34, 197, 94, 0.8)',
             'rgba(59, 130, 246, 0.8)',
-            'rgba(245, 158, 11, 0.8)',
-            'rgba(239, 68, 68, 0.8)'
+            'rgba(59, 130, 246, 0.6)',
+            'rgba(59, 130, 246, 0.4)',
+            'rgba(59, 130, 246, 0.2)'
           ],
           borderColor: [
-            'rgb(34, 197, 94)',
             'rgb(59, 130, 246)',
-            'rgb(245, 158, 11)',
-            'rgb(239, 68, 68)'
+            'rgb(59, 130, 246)',
+            'rgb(59, 130, 246)',
+            'rgb(59, 130, 246)'
           ],
           borderWidth: 2
         }]
       }
     },
     {
-      id: 'quality-trends',
-      type: 'line',
-      title: 'Quality Trends',
+      id: 'maintenance-alerts',
+      type: 'bar',
+      title: 'Maintenance Alerts',
+      dataSource: 'maintenance-alerts',
+      color: 'red',
       data: {
         labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
         datasets: [{
-          label: 'Quality Score',
-          data: [95, 97, 93, 98, 96, 94, 99],
-          borderColor: 'rgba(34, 197, 94, 0.8)',
-          backgroundColor: 'rgba(34, 197, 94, 0.1)',
+          label: 'Maintenance Alerts',
+          data: [3, 1, 5, 2, 4, 0, 2],
+          backgroundColor: 'rgba(239, 68, 68, 0.8)',
+          borderColor: 'rgba(239, 68, 68, 1)',
+          borderWidth: 1
+        }]
+      }
+    },
+    {
+      id: 'flow-rate',
+      type: 'line',
+      title: 'Flow Rate Monitoring',
+      dataSource: 'flow-rate',
+      color: 'purple',
+      data: {
+        labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+        datasets: [{
+          label: 'Flow Rate',
+          data: [850, 920, 780, 950, 880, 860],
+          borderColor: 'rgba(168, 85, 247, 0.8)',
+          backgroundColor: 'rgba(168, 85, 247, 0.1)',
           tension: 0.4,
           borderWidth: 2
         }]
@@ -443,8 +483,44 @@ export function Dashboard() {
     localStorage.setItem('fakieh-dashboard-charts', JSON.stringify(chartItems))
   }, [chartItems])
 
+  // Generate realistic data based on data source
+  const generateDataBySource = (dataSource: string): { labels: string[], data: number[] } => {
+    const timeLabels = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00']
+    const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+
+    switch (dataSource) {
+      case 'production-output':
+        return { labels: timeLabels, data: [45000, 52000, 48000, 61000, 58000, 55000] }
+      case 'energy-consumption':
+        return { labels: timeLabels, data: [320, 380, 290, 420, 360, 310] }
+      case 'water-quality':
+        return { labels: dayLabels, data: [95, 97, 93, 98, 96, 94, 99] }
+      case 'facility-efficiency':
+        return { labels: monthLabels, data: [88, 92, 85, 94, 91, 89] }
+      case 'chemical-usage':
+        return { labels: dayLabels, data: [120, 135, 110, 145, 125, 130, 118] }
+      case 'maintenance-alerts':
+        return { labels: dayLabels, data: [3, 1, 5, 2, 4, 0, 2] }
+      case 'flow-rate':
+        return { labels: timeLabels, data: [850, 920, 780, 950, 880, 860] }
+      case 'pressure-levels':
+        return { labels: timeLabels, data: [2.1, 2.3, 1.9, 2.5, 2.2, 2.0] }
+      case 'temperature':
+        return { labels: timeLabels, data: [22, 24, 21, 26, 25, 23] }
+      case 'ph-levels':
+        return { labels: timeLabels, data: [7.2, 7.4, 7.1, 7.5, 7.3, 7.2] }
+      case 'turbidity':
+        return { labels: timeLabels, data: [0.8, 1.2, 0.6, 1.5, 1.0, 0.9] }
+      case 'chlorine-residual':
+        return { labels: timeLabels, data: [0.5, 0.7, 0.4, 0.8, 0.6, 0.5] }
+      default:
+        return { labels: monthLabels, data: [65, 78, 85, 72, 88, 92] }
+    }
+  }
+
   // Chart management functions
-  const generateSampleData = (type: string, color: string): any => {
+  const generateSampleData = (type: string, color: string, dataSource: string = 'production-output'): any => {
     const colorMap: { [key: string]: string } = {
       cyan: 'rgba(8, 145, 178, 0.8)',
       green: 'rgba(34, 197, 94, 0.8)',
@@ -454,16 +530,17 @@ export function Dashboard() {
       blue: 'rgba(59, 130, 246, 0.8)'
     }
 
-    const sampleLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
-    const sampleData = [65, 78, 85, 72, 88, 92]
+    const { labels: sampleLabels, data: sampleData } = generateDataBySource(dataSource)
     const selectedColor = colorMap[color] || colorMap.cyan
+    const sourceInfo = availableDataSources.find(s => s.value === dataSource)
+    const dataLabel = sourceInfo?.label || 'Data'
 
     switch (type) {
       case 'bar':
         return {
           labels: sampleLabels,
           datasets: [{
-            label: 'Data',
+            label: dataLabel,
             data: sampleData,
             backgroundColor: selectedColor,
             borderColor: selectedColor,
@@ -495,7 +572,7 @@ export function Dashboard() {
         return {
           labels: sampleLabels,
           datasets: [{
-            label: 'Data',
+            label: dataLabel,
             data: sampleData,
             borderColor: selectedColor,
             backgroundColor: selectedColor.replace('0.8)', '0.1)'),
@@ -517,7 +594,8 @@ export function Dashboard() {
               title: formData.title, 
               type: formData.type,
               color: formData.color,
-              data: generateSampleData(formData.type, formData.color)
+              dataSource: formData.dataSource,
+              data: generateSampleData(formData.type, formData.color, formData.dataSource)
             }
           : chart
       ))
@@ -528,7 +606,8 @@ export function Dashboard() {
         type: formData.type,
         title: formData.title,
         color: formData.color,
-        data: generateSampleData(formData.type, formData.color)
+        dataSource: formData.dataSource,
+        data: generateSampleData(formData.type, formData.color, formData.dataSource)
       }
       setChartItems(prev => [...prev, newChart])
     }
