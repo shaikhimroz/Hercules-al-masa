@@ -57,7 +57,7 @@ interface WidgetConfig {
   layout: { i: string, x: number, y: number, w: number, h: number }
 }
 
-// Chart Widget Component
+// Chart Widget Component with 3D Effects and Glowing Design
 function ChartWidget({ 
   config, 
   onEdit, 
@@ -80,98 +80,271 @@ function ChartWidget({
   const mockData = generateMockData()
 
   return (
-    <Card className="h-full bg-slate-900/50 border-slate-700/50 backdrop-blur-sm">
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium text-slate-200">
-            {config.title}
-          </CardTitle>
-          <div className="flex items-center space-x-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onEdit}
-              className="h-6 w-6 p-0 text-slate-400 hover:text-cyan-400"
-            >
-              <Settings className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onDelete}
-              className="h-6 w-6 p-0 text-slate-400 hover:text-red-400"
-            >
-              ×
-            </Button>
+    <div className="h-full relative group">
+      {/* 3D Container with Perspective and Glow Effects */}
+      <div className="h-full bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 
+                      border border-cyan-500/30 backdrop-blur-sm rounded-lg 
+                      shadow-2xl shadow-cyan-500/20 transform-gpu perspective-1000
+                      hover:shadow-cyan-400/40 hover:border-cyan-400/50 
+                      transition-all duration-500 ease-out group-hover:scale-[1.02]
+                      before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent 
+                      before:via-cyan-500/10 before:to-transparent before:rounded-lg before:opacity-0 
+                      before:hover:opacity-100 before:transition-opacity before:duration-500">
+        
+        {/* Scanning Line Animation */}
+        <div className="absolute inset-0 overflow-hidden rounded-lg pointer-events-none">
+          <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent
+                          animate-[scanning_3s_ease-in-out_infinite] opacity-60"></div>
+        </div>
+
+        {/* Header with 3D Glass Effect */}
+        <div className="p-4 pb-2 relative">
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <h3 className="text-sm font-bold text-cyan-100 tracking-wide mb-1 text-shadow-sm">
+                {config.title}
+              </h3>
+              <div className="text-xs text-cyan-300/70 font-medium">
+                {DATA_SOURCES[config.dataSource as keyof typeof DATA_SOURCES]?.label} • {config.variable}
+              </div>
+            </div>
+            
+            {/* Control Buttons with Glow Effects */}
+            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              <button
+                onClick={onEdit}
+                className="h-7 w-7 p-0 rounded-full bg-slate-800/50 border border-cyan-400/30 
+                           text-cyan-400 hover:text-cyan-300 hover:bg-cyan-400/10 hover:border-cyan-300/50
+                           hover:shadow-lg hover:shadow-cyan-400/30 transition-all duration-300 backdrop-blur-sm"
+              >
+                <Settings className="h-3 w-3 mx-auto" />
+              </button>
+              <button
+                onClick={onDelete}
+                className="h-7 w-7 p-0 rounded-full bg-slate-800/50 border border-red-400/30 
+                           text-red-400 hover:text-red-300 hover:bg-red-400/10 hover:border-red-300/50
+                           hover:shadow-lg hover:shadow-red-400/30 transition-all duration-300 backdrop-blur-sm"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </div>
-        <div className="text-xs text-slate-400">
-          {DATA_SOURCES[config.dataSource as keyof typeof DATA_SOURCES]?.label} • {config.variable}
+
+        {/* Chart Area with Enhanced 3D Visualization */}
+        <div className="px-4 pb-4">
+          <div className="h-48 relative rounded-lg bg-slate-950/50 border border-slate-700/30 
+                          overflow-hidden backdrop-blur-sm">
+            
+            {/* Grid Background */}
+            <div className="absolute inset-0 opacity-20">
+              <svg className="w-full h-full" viewBox="0 0 200 200">
+                <defs>
+                  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#00bcd4" strokeWidth="0.5" opacity="0.3"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid)" />
+              </svg>
+            </div>
+
+            {/* Enhanced Chart Visualizations with Glow Effects */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              {config.chartType === 'line' && (
+                <svg className="w-full h-full" viewBox="0 0 200 160">
+                  <defs>
+                    <linearGradient id="lineGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor={config.color} stopOpacity="0.8"/>
+                      <stop offset="50%" stopColor={config.color} stopOpacity="1"/>
+                      <stop offset="100%" stopColor={config.color} stopOpacity="0.8"/>
+                    </linearGradient>
+                    <filter id="glow">
+                      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                      <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  {/* Glow effect line */}
+                  <polyline
+                    fill="none"
+                    stroke={config.color}
+                    strokeWidth="4"
+                    opacity="0.3"
+                    filter="url(#glow)"
+                    points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')}
+                  />
+                  {/* Main line */}
+                  <polyline
+                    fill="none"
+                    stroke="url(#lineGlow)"
+                    strokeWidth="2"
+                    points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')}
+                  />
+                  {/* Data points with glow */}
+                  {mockData.slice(0, 10).map((d, i) => (
+                    <circle
+                      key={i}
+                      cx={(i / 9) * 180 + 10}
+                      cy={130 - (d.value / 120) * 80}
+                      r="3"
+                      fill={config.color}
+                      filter="url(#glow)"
+                      className="animate-pulse"
+                    />
+                  ))}
+                </svg>
+              )}
+              
+              {config.chartType === 'bar' && (
+                <svg className="w-full h-full" viewBox="0 0 200 160">
+                  <defs>
+                    <linearGradient id="barGradient" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stopColor={config.color} stopOpacity="0.8"/>
+                      <stop offset="100%" stopColor={config.color} stopOpacity="0.4"/>
+                    </linearGradient>
+                    <filter id="barGlow">
+                      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                      <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  {mockData.slice(0, 8).map((d, i) => (
+                    <g key={i}>
+                      {/* Glow effect */}
+                      <rect
+                        x={i * 24 + 5}
+                        y={130 - (d.value / 120) * 80}
+                        width="18"
+                        height={(d.value / 120) * 80}
+                        fill={config.color}
+                        opacity="0.3"
+                        filter="url(#barGlow)"
+                      />
+                      {/* Main bar with gradient */}
+                      <rect
+                        x={i * 24 + 5}
+                        y={130 - (d.value / 120) * 80}
+                        width="18"
+                        height={(d.value / 120) * 80}
+                        fill="url(#barGradient)"
+                        stroke={config.color}
+                        strokeWidth="1"
+                        className="hover:opacity-80 transition-opacity duration-300"
+                      />
+                    </g>
+                  ))}
+                </svg>
+              )}
+              
+              {config.chartType === 'pie' && (
+                <svg className="w-full h-full" viewBox="0 0 160 160">
+                  <defs>
+                    <radialGradient id="pieGradient" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor={config.color} stopOpacity="0.9"/>
+                      <stop offset="70%" stopColor={config.color} stopOpacity="0.7"/>
+                      <stop offset="100%" stopColor={config.color} stopOpacity="0.4"/>
+                    </radialGradient>
+                    <filter id="pieGlow">
+                      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                      <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  {/* Outer glow ring */}
+                  <circle cx="80" cy="80" r="45" fill="none" stroke={config.color} strokeWidth="2" 
+                          opacity="0.3" filter="url(#pieGlow)" className="animate-pulse"/>
+                  {/* Main pie circle */}
+                  <circle cx="80" cy="80" r="40" fill="url(#pieGradient)" stroke={config.color} strokeWidth="2"/>
+                  {/* Inner highlight */}
+                  <circle cx="80" cy="80" r="20" fill="rgba(255,255,255,0.1)"/>
+                  {/* Center dot */}
+                  <circle cx="80" cy="80" r="4" fill={config.color} className="animate-pulse"/>
+                </svg>
+              )}
+              
+              {config.chartType === 'area' && (
+                <svg className="w-full h-full" viewBox="0 0 200 160">
+                  <defs>
+                    <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor={config.color} stopOpacity="0.6"/>
+                      <stop offset="100%" stopColor={config.color} stopOpacity="0.1"/>
+                    </linearGradient>
+                    <filter id="areaGlow">
+                      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                      <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  {/* Glow effect */}
+                  <polygon
+                    fill={config.color}
+                    fillOpacity="0.2"
+                    filter="url(#areaGlow)"
+                    points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')} 190,130`}
+                  />
+                  {/* Main area */}
+                  <polygon
+                    fill="url(#areaGradient)"
+                    stroke={config.color}
+                    strokeWidth="2"
+                    points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')} 190,130`}
+                  />
+                </svg>
+              )}
+              
+              {config.chartType === 'scatter' && (
+                <svg className="w-full h-full" viewBox="0 0 200 160">
+                  <defs>
+                    <radialGradient id="scatterGradient" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor={config.color} stopOpacity="1"/>
+                      <stop offset="100%" stopColor={config.color} stopOpacity="0.3"/>
+                    </radialGradient>
+                    <filter id="scatterGlow">
+                      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                      <feMerge>
+                        <feMergeNode in="coloredBlur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  {mockData.slice(0, 15).map((d, i) => {
+                    const x = Math.random() * 180 + 10
+                    const y = 130 - (d.value / 120) * 80
+                    return (
+                      <g key={i}>
+                        {/* Glow effect */}
+                        <circle cx={x} cy={y} r="6" fill={config.color} opacity="0.3" filter="url(#scatterGlow)"/>
+                        {/* Main point */}
+                        <circle cx={x} cy={y} r="4" fill="url(#scatterGradient)" stroke={config.color} strokeWidth="1" className="animate-pulse"/>
+                      </g>
+                    )
+                  })}
+                </svg>
+              )}
+            </div>
+          </div>
+          
+          {/* Status Indicator with Glow */}
+          <div className="flex items-center justify-between mt-3 text-xs">
+            <div className="flex items-center space-x-2 text-cyan-300/80">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
+              <span className="font-medium">Live Data • Real-time Updates</span>
+            </div>
+            <div className="text-slate-400 font-mono text-xs">
+              {new Date().toLocaleTimeString()}
+            </div>
+          </div>
         </div>
-      </CardHeader>
-      <CardContent className="p-4 pt-0">
-        <div className="h-32 flex items-center justify-center">
-          {/* Simplified Chart Visualization */}
-          {config.chartType === 'line' && (
-            <svg className="w-full h-full" viewBox="0 0 200 80">
-              <polyline
-                fill="none"
-                stroke={config.color}
-                strokeWidth="2"
-                points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${70 - (d.value / 120) * 50}`).join(' ')}
-              />
-            </svg>
-          )}
-          {config.chartType === 'bar' && (
-            <svg className="w-full h-full" viewBox="0 0 200 80">
-              {mockData.slice(0, 8).map((d, i) => (
-                <rect
-                  key={i}
-                  x={i * 24 + 5}
-                  y={70 - (d.value / 120) * 50}
-                  width="20"
-                  height={(d.value / 120) * 50}
-                  fill={config.color}
-                />
-              ))}
-            </svg>
-          )}
-          {config.chartType === 'pie' && (
-            <svg className="w-full h-full" viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="30" fill={config.color} opacity="0.8" />
-              <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" />
-            </svg>
-          )}
-          {config.chartType === 'area' && (
-            <svg className="w-full h-full" viewBox="0 0 200 80">
-              <polygon
-                fill={config.color}
-                fillOpacity="0.3"
-                stroke={config.color}
-                strokeWidth="2"
-                points={`10,70 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${70 - (d.value / 120) * 50}`).join(' ')} 190,70`}
-              />
-            </svg>
-          )}
-          {config.chartType === 'scatter' && (
-            <svg className="w-full h-full" viewBox="0 0 200 80">
-              {mockData.slice(0, 15).map((d, i) => (
-                <circle
-                  key={i}
-                  cx={Math.random() * 180 + 10}
-                  cy={70 - (d.value / 120) * 50}
-                  r="3"
-                  fill={config.color}
-                />
-              ))}
-            </svg>
-          )}
-        </div>
-        <div className="text-xs text-slate-500 mt-2">
-          Live data • Updates every 30s
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
 
@@ -205,9 +378,15 @@ function WidgetConfigDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md bg-slate-900 border-slate-700">
+      <DialogContent className="sm:max-w-lg bg-gradient-to-br from-slate-900/95 via-slate-800/90 to-slate-900/95 
+                                 border border-cyan-500/30 backdrop-blur-sm shadow-2xl shadow-cyan-500/20">
         <DialogHeader>
-          <DialogTitle className="text-slate-200">Configure Chart Widget</DialogTitle>
+          <DialogTitle className="text-cyan-100 font-bold tracking-wide text-lg">
+            Configure Chart Widget
+          </DialogTitle>
+          <div className="text-sm text-cyan-300/70">
+            Customize your chart visualization and data source
+          </div>
         </DialogHeader>
         
         <div className="space-y-4">
@@ -365,7 +544,7 @@ export function InteractiveDashboardEditor() {
     })
   }, [widgets, layouts, toast])
 
-  // Add new widget
+  // Add new widget with better default dimensions
   const addWidget = useCallback(() => {
     const newWidget: WidgetConfig = {
       id: `widget_${Date.now()}`,
@@ -374,7 +553,7 @@ export function InteractiveDashboardEditor() {
       dataSource: 'Database',
       variable: '',
       color: '#00bcd4',
-      layout: { i: `widget_${Date.now()}`, x: 0, y: 0, w: 4, h: 3 }
+      layout: { i: `widget_${Date.now()}`, x: 0, y: 0, w: 6, h: 4 } // Larger default size
     }
     setWidgets(prev => [...prev, newWidget])
     setEditingWidget(newWidget)
@@ -458,89 +637,202 @@ export function InteractiveDashboardEditor() {
   }, [toast])
 
   return (
-    <div className="h-full flex flex-col bg-slate-950">
-      {/* Toolbar */}
-      <div className="h-16 bg-slate-900/95 border-b border-slate-700/50 flex items-center justify-between px-6">
-        <div className="flex items-center space-x-4">
-          <h1 className="text-lg font-semibold text-slate-200">Interactive Dashboard Editor</h1>
-          <Button onClick={addWidget} className="bg-cyan-600 hover:bg-cyan-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Add Chart
-          </Button>
+    <div className="h-full flex flex-col bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
+                    relative overflow-hidden">
+      
+      {/* Animated Background Effects */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Matrix Grid */}
+        <div className="absolute inset-0 opacity-[0.02]">
+          <div className="w-full h-full" 
+               style={{
+                 backgroundImage: `linear-gradient(rgba(0,188,212,0.3) 1px, transparent 1px),
+                                  linear-gradient(90deg, rgba(0,188,212,0.3) 1px, transparent 1px)`,
+                 backgroundSize: '50px 50px'
+               }}>
+          </div>
         </div>
         
-        <div className="flex items-center space-x-2">
-          <Button onClick={saveToLocalStorage} variant="outline" size="sm" className="bg-green-600 hover:bg-green-700 text-white border-green-600">
-            <Save className="h-4 w-4 mr-1" />
-            Save
-          </Button>
-          
-          <Button onClick={exportConfig} variant="outline" size="sm" className="bg-slate-800 border-slate-600 text-slate-300">
-            <Download className="h-4 w-4" />
-          </Button>
-          
-          <label className="cursor-pointer">
-            <Button variant="outline" size="sm" className="bg-slate-800 border-slate-600 text-slate-300" asChild>
-              <span>
-                <Upload className="h-4 w-4" />
-              </span>
-            </Button>
-            <input
-              type="file"
-              accept=".json"
-              onChange={importConfig}
-              className="hidden"
+        {/* Floating Particles */}
+        <div className="absolute inset-0">
+          {Array.from({ length: 20 }).map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-1 h-1 bg-cyan-400 rounded-full animate-pulse opacity-30"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 3}s`,
+                animationDuration: `${3 + Math.random() * 2}s`
+              }}
             />
-          </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Enhanced Toolbar with Water Management Theme */}
+      <div className="h-16 bg-gradient-to-r from-slate-900/95 via-slate-800/90 to-slate-900/95 
+                      border-b border-cyan-500/30 backdrop-blur-sm flex items-center justify-between px-6
+                      shadow-lg shadow-cyan-500/10 relative z-10">
+        
+        {/* Scanning Line Animation */}
+        <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent
+                        animate-[scanning_4s_ease-in-out_infinite] opacity-60"></div>
+        
+        <div className="flex items-center space-x-6">
+          {/* Logo and Title */}
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg 
+                            flex items-center justify-center shadow-lg shadow-cyan-500/30 transform hover:scale-105 transition-transform">
+              <Plus className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-cyan-100 tracking-wide text-shadow-sm">
+                Interactive Dashboard Editor
+              </h1>
+              <div className="text-xs text-cyan-300/70 font-medium">
+                Water Management System Theme
+              </div>
+            </div>
+          </div>
           
-          <div className="text-sm text-slate-400">
-            {widgets.length} widgets
+          {/* Primary Action */}
+          <button
+            onClick={addWidget}
+            className="flex items-center space-x-2 px-6 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 
+                       hover:from-cyan-500 hover:to-blue-500 text-white rounded-lg transition-all duration-300 
+                       shadow-lg shadow-cyan-500/30 hover:shadow-cyan-400/40 border border-cyan-400/30
+                       transform hover:scale-105 font-medium tracking-wide"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Chart Widget</span>
+          </button>
+        </div>
+        
+        <div className="flex items-center space-x-3">
+          {/* Save Controls */}
+          <button
+            onClick={saveToLocalStorage}
+            className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 
+                       hover:from-green-500 hover:to-emerald-500 text-white rounded-lg transition-all duration-300 
+                       shadow-lg shadow-green-500/30 hover:shadow-green-400/40 border border-green-400/30 font-medium"
+          >
+            <Save className="h-4 w-4" />
+            <span>Save</span>
+          </button>
+          
+          {/* Export/Import Controls */}
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={exportConfig}
+              className="p-2.5 text-cyan-400 hover:text-cyan-300 hover:bg-cyan-400/10 
+                         rounded-lg transition-all duration-300 border border-cyan-400/30 hover:border-cyan-300/50
+                         shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/30 backdrop-blur-sm"
+              title="Export Configuration"
+            >
+              <Download className="h-4 w-4" />
+            </button>
+            
+            <label className="p-2.5 text-cyan-400 hover:text-cyan-300 hover:bg-cyan-400/10 
+                              rounded-lg transition-all duration-300 border border-cyan-400/30 hover:border-cyan-300/50
+                              shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/30 backdrop-blur-sm cursor-pointer" 
+                   title="Import Configuration">
+              <Upload className="h-4 w-4" />
+              <input
+                type="file"
+                accept=".json"
+                onChange={importConfig}
+                className="hidden"
+              />
+            </label>
+          </div>
+          
+          {/* Widget Counter */}
+          <div className="flex items-center space-x-2 px-3 py-2 bg-slate-800/50 border border-slate-600/50 
+                          rounded-lg backdrop-blur-sm">
+            <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
+            <span className="text-sm text-cyan-200 font-medium">
+              {widgets.length} widgets
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Grid Layout */}
-      <div className="flex-1 p-6 overflow-auto">
+      {/* Enhanced Grid Layout */}
+      <div className="flex-1 p-6 overflow-auto relative">
         {widgets.length === 0 ? (
           <div className="h-full flex items-center justify-center">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Plus className="w-8 h-8 text-slate-400" />
+            <div className="text-center relative">
+              {/* Animated background ring */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="w-32 h-32 border-2 border-cyan-500/20 rounded-full animate-spin-slow"></div>
+                <div className="absolute w-24 h-24 border border-cyan-400/30 rounded-full animate-pulse"></div>
               </div>
-              <h3 className="text-lg font-medium text-slate-300 mb-2">No Charts Added</h3>
-              <p className="text-slate-400 mb-4">Start building your dashboard by adding chart widgets</p>
-              <Button onClick={addWidget} className="bg-cyan-600 hover:bg-cyan-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Your First Chart
-              </Button>
+              
+              <div className="relative z-10">
+                <div className="w-16 h-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-full 
+                                flex items-center justify-center mx-auto mb-6 shadow-lg shadow-cyan-500/20
+                                border border-cyan-500/30 backdrop-blur-sm">
+                  <Plus className="w-8 h-8 text-cyan-400" />
+                </div>
+                <h3 className="text-xl font-bold text-cyan-100 mb-2 tracking-wide">No Charts Added</h3>
+                <p className="text-cyan-300/70 mb-6 max-w-md mx-auto leading-relaxed">
+                  Start building your dashboard by adding interactive chart widgets with real-time data visualization
+                </p>
+                <button
+                  onClick={addWidget}
+                  className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 
+                             hover:from-cyan-500 hover:to-blue-500 text-white rounded-lg transition-all duration-300 
+                             shadow-lg shadow-cyan-500/30 hover:shadow-cyan-400/40 border border-cyan-400/30
+                             transform hover:scale-105 font-medium tracking-wide mx-auto"
+                >
+                  <Plus className="h-5 w-5" />
+                  <span>Add Your First Chart</span>
+                </button>
+              </div>
             </div>
           </div>
         ) : (
-          <ResponsiveGridLayout
-            className="layout"
-            layouts={layouts}
-            onLayoutChange={handleLayoutChange}
-            breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }}
-            cols={{ lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 }}
-            rowHeight={60}
-            isDraggable={true}
-            isResizable={true}
-            useCSSTransforms={true}
-          >
-            {widgets.map((widget) => (
-              <div key={widget.id}>
-                <ChartWidget
-                  config={widget}
-                  onEdit={() => editWidget(widget)}
-                  onDelete={() => deleteWidget(widget.id)}
-                />
+          <div className="relative">
+            {/* Grid Background Pattern */}
+            <div className="absolute inset-0 pointer-events-none opacity-5">
+              <div className="w-full h-full" 
+                   style={{
+                     backgroundImage: `linear-gradient(rgba(0,188,212,0.3) 1px, transparent 1px),
+                                      linear-gradient(90deg, rgba(0,188,212,0.3) 1px, transparent 1px)`,
+                     backgroundSize: '60px 60px'
+                   }}>
               </div>
-            ))}
-          </ResponsiveGridLayout>
+            </div>
+            
+            <ResponsiveGridLayout
+              className="layout"
+              layouts={layouts}
+              onLayoutChange={handleLayoutChange}
+              breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }}
+              cols={{ lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 }}
+              rowHeight={70}
+              isDraggable={true}
+              isResizable={true}
+              useCSSTransforms={true}
+              margin={[16, 16]}
+              containerPadding={[0, 0]}
+            >
+              {widgets.map((widget) => (
+                <div key={widget.id} className="transform-gpu">
+                  <ChartWidget
+                    config={widget}
+                    onEdit={() => editWidget(widget)}
+                    onDelete={() => deleteWidget(widget.id)}
+                  />
+                </div>
+              ))}
+            </ResponsiveGridLayout>
+          </div>
         )}
       </div>
 
-      {/* Widget Configuration Dialog */}
+      {/* Enhanced Widget Configuration Dialog */}
       <WidgetConfigDialog
         widget={editingWidget}
         isOpen={!!editingWidget}
