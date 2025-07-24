@@ -83,10 +83,24 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <div className="p-4 border-b border-slate-700/50">
         <div className="flex items-center justify-between">
           {!collapsed && (
-            <div>
-              <h1 className="text-lg font-bold text-white">HERCULES</h1>
-              <p className="text-xs text-slate-400">Digital Factory Management System</p>
+            <div className="flex items-center space-x-3">
+              <img 
+                src="/attached_assets/Herc_Logo_v2.0_1750925836065.png" 
+                alt="Hercules Logo" 
+                className="w-8 h-8 object-contain"
+              />
+              <div>
+                <h1 className="text-lg font-bold text-white">HERCULES</h1>
+                <p className="text-xs text-slate-400">Water Management System</p>
+              </div>
             </div>
+          )}
+          {collapsed && (
+            <img 
+              src="/attached_assets/Herc_Logo_v2.0_1750925836065.png" 
+              alt="Hercules Logo" 
+              className="w-6 h-6 object-contain mx-auto"
+            />
           )}
           <button
             onClick={onToggle}

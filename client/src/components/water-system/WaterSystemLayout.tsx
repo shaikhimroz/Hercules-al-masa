@@ -14,7 +14,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
-                    text-white flex relative overflow-hidden">
+                    text-white flex relative">
       
       {/* Matrix Rain Background */}
       <div className="fixed inset-0 pointer-events-none opacity-5 z-0">
@@ -33,9 +33,16 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         {/* Top Header */}
         <header className="bg-slate-900/80 border-b border-slate-700/50 backdrop-blur-sm 
                           px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold text-white">{title}</h1>
-            <p className="text-sm text-slate-400">{subtitle}</p>
+          <div className="flex items-center space-x-3">
+            <img 
+              src="/attached_assets/Herc_Logo_v2.0_1750925836065.png" 
+              alt="Hercules Logo" 
+              className="w-8 h-8 object-contain"
+            />
+            <div>
+              <h1 className="text-xl font-bold text-white">{title}</h1>
+              <p className="text-sm text-slate-400">{subtitle}</p>
+            </div>
           </div>
           
           <div className="flex items-center space-x-4">
@@ -69,7 +76,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </header>
         
         {/* Page Content */}
-        <main className="flex-1 overflow-auto p-6 relative">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative">
           
           {/* Background Grid Pattern */}
           <div className="absolute inset-0 pointer-events-none opacity-5">

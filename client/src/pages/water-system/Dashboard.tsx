@@ -309,7 +309,7 @@ export function Dashboard() {
       title="Production Intelligence Dashboard" 
       subtitle="Real-time production monitoring, KPI tracking, and operational intelligence"
     >
-      <div className="space-y-6">
+      <div className="space-y-6 pb-8">
 
         {/* Dashboard Controls */}
         <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg p-3 backdrop-blur-sm">
