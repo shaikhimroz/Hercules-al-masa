@@ -142,13 +142,15 @@ function ChartWidget({
           </div>
         </div>
 
-        {/* Chart Area with Enhanced 3D Visualization */}
+        {/* Chart Area with Enhanced 3D Visualization and Hover Effects */}
         <div className="px-4 pb-4">
           <div className="h-48 relative rounded-lg bg-slate-950/50 border border-slate-700/30 
-                          overflow-hidden backdrop-blur-sm">
+                          overflow-hidden backdrop-blur-sm group/chart cursor-pointer
+                          transition-all duration-500 hover:bg-slate-900/60 hover:border-cyan-400/40
+                          hover:shadow-lg hover:shadow-cyan-500/20 hover:scale-[1.02]">
             
             {/* Grid Background */}
-            <div className="absolute inset-0 opacity-20">
+            <div className="absolute inset-0 opacity-20 group-hover/chart:opacity-30 transition-opacity duration-500">
               <svg className="w-full h-full" viewBox="0 0 200 200">
                 <defs>
                   <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -159,8 +161,9 @@ function ChartWidget({
               </svg>
             </div>
 
-            {/* Enhanced Chart Visualizations with Glow Effects */}
-            <div className="absolute inset-0 flex items-center justify-center">
+            {/* Enhanced Chart Visualizations with Interactive Hover Effects */}
+            <div className="absolute inset-0 flex items-center justify-center 
+                            transition-transform duration-300 group-hover/chart:scale-105">
               {config.chartType === 'line' && (
                 <svg className="w-full h-full" viewBox="0 0 200 160">
                   <defs>
@@ -198,7 +201,7 @@ function ChartWidget({
                     </text>
                   ))}
                   
-                  {/* Glow effect line */}
+                  {/* Glow effect line with hover enhancement */}
                   <polyline
                     fill="none"
                     stroke={config.color}
@@ -206,15 +209,17 @@ function ChartWidget({
                     opacity="0.3"
                     filter="url(#glow)"
                     points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')}
+                    className="group-hover/chart:opacity-60 transition-opacity duration-300"
                   />
-                  {/* Main line */}
+                  {/* Main line with hover effects */}
                   <polyline
                     fill="none"
                     stroke="url(#lineGlow)"
                     strokeWidth="2"
                     points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')}
+                    className="group-hover/chart:stroke-[3] transition-all duration-300"
                   />
-                  {/* Data points with glow */}
+                  {/* Data points with enhanced hover glow */}
                   {mockData.slice(0, 8).map((d, i) => (
                     <circle
                       key={i}
@@ -223,7 +228,8 @@ function ChartWidget({
                       r="3"
                       fill={config.color}
                       filter="url(#glow)"
-                      className="animate-pulse"
+                      className="animate-pulse group-hover/chart:r-4 group-hover/chart:animate-none 
+                                 transition-all duration-300 hover:fill-cyan-300"
                     />
                   ))}
                 </svg>
@@ -255,7 +261,7 @@ function ChartWidget({
                       <text x={i * 22 + 15} y="145" fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="middle">
                         {d.x}
                       </text>
-                      {/* Glow effect */}
+                      {/* Glow effect with hover enhancement */}
                       <rect
                         x={i * 22 + 8}
                         y={130 - (d.y / 100) * 110}
@@ -264,8 +270,9 @@ function ChartWidget({
                         fill={config.color}
                         opacity="0.3"
                         filter="url(#barGlow)"
+                        className="group-hover/chart:opacity-50 transition-opacity duration-300"
                       />
-                      {/* Main bar with gradient */}
+                      {/* Main bar with enhanced hover effects */}
                       <rect
                         x={i * 22 + 8}
                         y={130 - (d.y / 100) * 110}
@@ -274,7 +281,9 @@ function ChartWidget({
                         fill="url(#barGradient)"
                         stroke={config.color}
                         strokeWidth="1"
-                        className="hover:opacity-80 transition-opacity duration-300"
+                        className="hover:opacity-90 hover:stroke-cyan-300 hover:stroke-2 
+                                   group-hover/chart:transform group-hover/chart:scale-y-105
+                                   transition-all duration-300 origin-bottom cursor-pointer"
                       />
                       {/* Value label */}
                       <text x={i * 22 + 15} y={125 - (d.y / 100) * 110} 
@@ -310,15 +319,23 @@ function ChartWidget({
                       </feMerge>
                     </filter>
                   </defs>
-                  {/* Outer glow ring */}
+                  {/* Outer glow ring with hover enhancement */}
                   <circle cx="80" cy="80" r="45" fill="none" stroke={config.color} strokeWidth="2" 
-                          opacity="0.3" filter="url(#pieGlow)" className="animate-pulse"/>
-                  {/* Main pie circle */}
-                  <circle cx="80" cy="80" r="40" fill="url(#pieGradient)" stroke={config.color} strokeWidth="2"/>
-                  {/* Inner highlight */}
-                  <circle cx="80" cy="80" r="20" fill="rgba(255,255,255,0.1)"/>
-                  {/* Center dot */}
-                  <circle cx="80" cy="80" r="4" fill={config.color} className="animate-pulse"/>
+                          opacity="0.3" filter="url(#pieGlow)" 
+                          className="animate-pulse group-hover/chart:opacity-60 group-hover/chart:r-48 
+                                     transition-all duration-500"/>
+                  {/* Main pie circle with hover scaling */}
+                  <circle cx="80" cy="80" r="40" fill="url(#pieGradient)" stroke={config.color} strokeWidth="2"
+                          className="group-hover/chart:r-42 group-hover/chart:stroke-cyan-300 
+                                     transition-all duration-300 cursor-pointer"/>
+                  {/* Inner highlight with hover effect */}
+                  <circle cx="80" cy="80" r="20" fill="rgba(255,255,255,0.1)"
+                          className="group-hover/chart:r-22 group-hover/chart:fill-cyan-100/20 
+                                     transition-all duration-300"/>
+                  {/* Center dot with enhanced animation */}
+                  <circle cx="80" cy="80" r="4" fill={config.color} 
+                          className="animate-pulse group-hover/chart:r-6 group-hover/chart:fill-cyan-300 
+                                     group-hover/chart:animate-none transition-all duration-300"/>
                 </svg>
               )}
               
@@ -342,19 +359,22 @@ function ChartWidget({
                   {/* Y-axis */}
                   <line x1="10" y1="20" x2="10" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
                   
-                  {/* Glow effect */}
+                  {/* Glow effect with hover enhancement */}
                   <polygon
                     fill={config.color}
                     fillOpacity="0.2"
                     filter="url(#areaGlow)"
                     points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')} 190,130`}
+                    className="group-hover/chart:fill-opacity-40 transition-all duration-300"
                   />
-                  {/* Main area */}
+                  {/* Main area with hover effects */}
                   <polygon
                     fill="url(#areaGradient)"
                     stroke={config.color}
                     strokeWidth="2"
                     points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')} 190,130`}
+                    className="group-hover/chart:stroke-3 group-hover/chart:stroke-cyan-300 
+                               transition-all duration-300 cursor-pointer"
                   />
                   
                   {/* Axis labels */}
@@ -399,12 +419,17 @@ function ChartWidget({
                     const y = 130 - (d.y / 100) * 110
                     return (
                       <g key={i}>
-                        {/* Glow effect */}
-                        <circle cx={x} cy={y} r="6" fill={config.color} opacity="0.3" filter="url(#scatterGlow)"/>
-                        {/* Main point */}
-                        <circle cx={x} cy={y} r="4" fill="url(#scatterGradient)" stroke={config.color} strokeWidth="1" className="animate-pulse"/>
-                        {/* Value label */}
-                        <text x={x} y={y - 8} fill="rgba(255,255,255,0.7)" fontSize="6" textAnchor="middle">
+                        {/* Glow effect with hover enhancement */}
+                        <circle cx={x} cy={y} r="6" fill={config.color} opacity="0.3" filter="url(#scatterGlow)"
+                                className="group-hover/chart:opacity-60 group-hover/chart:r-8 transition-all duration-300"/>
+                        {/* Main point with enhanced hover effects */}
+                        <circle cx={x} cy={y} r="4" fill="url(#scatterGradient)" stroke={config.color} strokeWidth="1" 
+                                className="animate-pulse group-hover/chart:r-5 group-hover/chart:stroke-cyan-300 
+                                           group-hover/chart:stroke-2 group-hover/chart:animate-none 
+                                           hover:r-6 hover:fill-cyan-200 transition-all duration-300 cursor-pointer"/>
+                        {/* Value label with hover effect */}
+                        <text x={x} y={y - 8} fill="rgba(255,255,255,0.7)" fontSize="6" textAnchor="middle"
+                              className="group-hover/chart:fill-cyan-200 group-hover/chart:text-7 transition-all duration-300">
                           {d.y}
                         </text>
                       </g>
@@ -430,13 +455,19 @@ function ChartWidget({
             </div>
           </div>
           
-          {/* Status Indicator with Glow */}
+          {/* Status Indicator with Enhanced Hover Glow */}
           <div className="flex items-center justify-between mt-3 text-xs">
-            <div className="flex items-center space-x-2 text-cyan-300/80">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
-              <span className="font-medium">Live Data • Real-time Updates</span>
+            <div className="flex items-center space-x-2 text-cyan-300/80 
+                            group-hover/chart:text-cyan-200 transition-colors duration-300">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50
+                              group-hover/chart:w-2.5 group-hover/chart:h-2.5 group-hover/chart:shadow-green-300/70
+                              transition-all duration-300"></div>
+              <span className="font-medium group-hover/chart:font-semibold transition-all duration-300">
+                Live Data • Real-time Updates
+              </span>
             </div>
-            <div className="text-slate-400 font-mono text-xs">
+            <div className="text-slate-400 font-mono text-xs group-hover/chart:text-cyan-400 
+                            transition-colors duration-300">
               {new Date().toLocaleTimeString()}
             </div>
           </div>
@@ -709,11 +740,7 @@ export function InteractiveDashboardEditor() {
         x: nextPosition.x, 
         y: nextPosition.y, 
         w: defaultWidth, 
-        h: defaultHeight,
-        minW: 2,  // Minimum width
-        minH: 2,  // Minimum height
-        maxW: 12, // Maximum width (full row)
-        maxH: 8   // Maximum height
+        h: defaultHeight
       }
     }
     setWidgets(prev => [...prev, newWidget])
