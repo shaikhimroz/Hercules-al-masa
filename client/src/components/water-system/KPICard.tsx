@@ -220,37 +220,42 @@ export function KPICard({
 
   return (
     <div className={`relative bg-gradient-to-br ${colors.bg} border ${colors.border} rounded-lg p-3 
-                     backdrop-blur-sm hover:shadow-lg hover:${colors.glow} 
-                     transition-all duration-300 group overflow-hidden h-16`}>
+                     backdrop-blur-sm hover:shadow-xl hover:${colors.glow} hover:scale-105
+                     transition-all duration-500 group overflow-hidden h-16 cursor-pointer`}>
       
-      {/* Scanning line animation */}
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent 
-                      transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+      {/* Enhanced scanning lines */}
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-400/80 to-transparent 
+                      transform -translate-x-full group-hover:translate-x-full transition-transform duration-1200 ease-out"></div>
+      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-blue-400/60 to-transparent 
+                      transform translate-x-full group-hover:-translate-x-full transition-transform duration-1500 ease-out"></div>
       
-      <div className="flex items-center justify-between h-full">
+      {/* Pulse effect on hover */}
+      <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-cyan-500/0 via-cyan-500/10 to-cyan-500/0 
+                      opacity-0 group-hover:opacity-100 animate-pulse"></div>
+      
+      <div className="flex items-center justify-between h-full relative z-10">
         {/* Left side - Icon and content */}
         <div className="flex items-center space-x-3 flex-1">
-          <Icon className={`h-4 w-4 ${colors.text} flex-shrink-0`} />
+          <Icon className={`h-4 w-4 ${colors.text} flex-shrink-0 group-hover:scale-110 transition-transform duration-300`} />
           <div className="flex-1 min-w-0">
-            <div className="text-xs text-slate-400 uppercase tracking-wide truncate">{title}</div>
+            <div className="text-xs text-slate-400 uppercase tracking-wide truncate font-semibold">{title}</div>
             <div className="flex items-baseline space-x-1">
-              <span className="text-lg font-bold text-white">{value}</span>
-              {unit && <span className={`text-xs ${colors.text}`}>{unit}</span>}
+              <span className="text-lg font-bold text-white group-hover:text-cyan-100 transition-colors duration-300">{value}</span>
+              {unit && <span className={`text-xs ${colors.text} group-hover:brightness-125 transition-all duration-300`}>{unit}</span>}
               {subtitle && <span className="text-xs text-slate-500 truncate">{subtitle}</span>}
             </div>
           </div>
         </div>
 
-        {/* Right side - Chart */}
-        <div className="flex-shrink-0 ml-2">
+        {/* Right side - Enhanced Chart */}
+        <div className="flex-shrink-0 ml-2 group-hover:scale-110 transition-transform duration-300">
           {renderChart()}
         </div>
 
-        {/* Trend indicator */}
+        {/* Enhanced trend indicator */}
         {trend !== undefined && (
-          <div className={`absolute top-1 right-1 flex items-center text-xs ${
-            trend >= 0 ? 'text-green-400' : 'text-red-400'
-          }`}>
+          <div className={`absolute top-1 right-1 flex items-center text-xs px-1 py-0.5 rounded-full
+                          backdrop-blur-sm ${trend >= 0 ? 'text-green-400 bg-green-500/20' : 'text-red-400 bg-red-500/20'}`}>
             {trend >= 0 ? (
               <TrendingUp className="h-3 w-3" />
             ) : (
@@ -260,9 +265,13 @@ export function KPICard({
         )}
       </div>
       
-      {/* Hover glow effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/5 to-transparent 
-                      opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+      {/* Enhanced hover effects */}
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent 
+                      opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+      
+      {/* Border glow enhancement */}
+      <div className="absolute inset-0 rounded-lg border border-cyan-400/0 group-hover:border-cyan-400/50 
+                      transition-all duration-500 pointer-events-none"></div>
     </div>
   )
 }

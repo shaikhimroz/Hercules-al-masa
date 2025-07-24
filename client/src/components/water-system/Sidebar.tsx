@@ -10,7 +10,8 @@ import {
   Scale, 
   Bell,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Settings
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -24,6 +25,12 @@ const menuItems = [
     icon: LayoutDashboard, 
     label: 'Dashboard',
     description: 'Production Intelligence Dashboard'
+  },
+  { 
+    path: '/water-system/customizable', 
+    icon: Settings, 
+    label: 'Dashboard Builder',
+    description: 'Customizable Dashboard Editor'
   },
   { 
     path: '/water-system/material', 
