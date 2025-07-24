@@ -1,9 +1,11 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayout'
 import { KPICard } from '../../components/water-system/KPICard'
 import { ChartComponent } from '../../components/water-system/ChartComponent'
-import { InteractiveDashboardEditor } from '../../components/dashboard/InteractiveDashboardEditor'
-import { Settings, Save, Eye, Edit3 } from 'lucide-react'
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { GripVertical, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 // Mock data for charts
@@ -108,17 +110,198 @@ const orderStatusData = {
   ]
 }
 
-export function Dashboard() {
-  const [editMode, setEditMode] = useState(false)
+// Sortable Chart Component
+function SortableChart({ id, children }: { id: string; children: React.ReactNode }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id })
 
-  const handleToggleEditMode = () => {
-    setEditMode(!editMode)
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.8 : 1,
   }
 
-  const handleSaveLayout = () => {
-    // Save layout to localStorage
-    localStorage.setItem('fakieh-dashboard-layout', JSON.stringify({ editMode: false }))
-    setEditMode(false)
+  return (
+    <div ref={setNodeRef} style={style} className="relative group">
+      <div
+        {...attributes}
+        {...listeners}
+        className="absolute top-2 right-2 z-10 p-1.5 drag-handle rounded cursor-grab 
+                   opacity-0 group-hover:opacity-100 transition-all duration-300
+                   hover:scale-110 active:cursor-grabbing active:scale-95"
+        title="Drag to reorder"
+      >
+        <GripVertical className="h-4 w-4 text-cyan-400" />
+      </div>
+      {children}
+    </div>
+  )
+}
+
+export function Dashboard() {
+  // Define chart items with their data
+  const [chartItems, setChartItems] = useState([
+    {
+      id: 'production-summary',
+      type: 'line',
+      title: 'Production Summary',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Production',
+          data: [65, 78, 85, 72, 88, 92],
+          borderColor: 'rgba(8, 145, 178, 0.8)',
+          backgroundColor: 'rgba(8, 145, 178, 0.1)',
+          tension: 0.4,
+          borderWidth: 2
+        }]
+      }
+    },
+    {
+      id: 'weekly-output',
+      type: 'bar',
+      title: 'Weekly Output',
+      data: {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+        datasets: [{
+          label: 'Output',
+          data: [45, 52, 48, 61],
+          backgroundColor: 'rgba(8, 145, 178, 0.6)',
+          borderColor: 'rgba(8, 145, 178, 1)',
+          borderWidth: 1
+        }]
+      }
+    },
+    {
+      id: 'energy-consumption',
+      type: 'line',
+      title: 'Energy Consumption',
+      data: {
+        labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+        datasets: [{
+          label: 'Energy (kWh)',
+          data: [120, 98, 145, 167, 189, 156],
+          borderColor: 'rgba(245, 158, 11, 0.8)',
+          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          tension: 0.4,
+          borderWidth: 2
+        }]
+      }
+    },
+    {
+      id: 'product-distribution',
+      type: 'doughnut',
+      title: 'Product Distribution',
+      data: {
+        labels: ['Type A', 'Type B', 'Type C', 'Type D'],
+        datasets: [{
+          data: [35, 25, 25, 15],
+          backgroundColor: [
+            'rgba(8, 145, 178, 0.8)',
+            'rgba(34, 197, 94, 0.8)',
+            'rgba(245, 158, 11, 0.8)',
+            'rgba(239, 68, 68, 0.8)'
+          ],
+          borderColor: [
+            'rgb(8, 145, 178)',
+            'rgb(34, 197, 94)',
+            'rgb(245, 158, 11)',
+            'rgb(239, 68, 68)'
+          ],
+          borderWidth: 2
+        }]
+      }
+    },
+    {
+      id: 'order-status',
+      type: 'doughnut',
+      title: 'Order Status',
+      data: {
+        labels: ['Completed', 'In Progress', 'Pending', 'Cancelled'],
+        datasets: [{
+          data: [45, 30, 20, 5],
+          backgroundColor: [
+            'rgba(34, 197, 94, 0.8)',
+            'rgba(59, 130, 246, 0.8)',
+            'rgba(245, 158, 11, 0.8)',
+            'rgba(239, 68, 68, 0.8)'
+          ],
+          borderColor: [
+            'rgb(34, 197, 94)',
+            'rgb(59, 130, 246)',
+            'rgb(245, 158, 11)',
+            'rgb(239, 68, 68)'
+          ],
+          borderWidth: 2
+        }]
+      }
+    },
+    {
+      id: 'quality-trends',
+      type: 'line',
+      title: 'Quality Trends',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Quality Score',
+          data: [95, 97, 93, 98, 96, 94, 99],
+          borderColor: 'rgba(34, 197, 94, 0.8)',
+          backgroundColor: 'rgba(34, 197, 94, 0.1)',
+          tension: 0.4,
+          borderWidth: 2
+        }]
+      }
+    }
+  ])
+
+  // Load saved layout on component mount
+  useEffect(() => {
+    const savedLayout = localStorage.getItem('fakieh-dashboard-charts')
+    if (savedLayout) {
+      try {
+        setChartItems(JSON.parse(savedLayout))
+      } catch (error) {
+        console.error('Failed to load saved layout:', error)
+      }
+    }
+  }, [])
+
+  // Save layout when items change
+  useEffect(() => {
+    localStorage.setItem('fakieh-dashboard-charts', JSON.stringify(chartItems))
+  }, [chartItems])
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor)
+  )
+
+  function handleDragEnd(event: any) {
+    const { active, over } = event
+
+    if (active.id !== over.id) {
+      setChartItems((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id)
+        const newIndex = items.findIndex((item) => item.id === over.id)
+
+        return arrayMove(items, oldIndex, newIndex)
+      })
+    }
+  }
+
+  const resetLayout = () => {
+    localStorage.removeItem('fakieh-dashboard-charts')
+    window.location.reload()
   }
 
   return (
@@ -132,50 +315,26 @@ export function Dashboard() {
         <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg p-3 backdrop-blur-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-                editMode 
-                  ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' 
-                  : 'bg-green-500/20 text-green-400 border border-green-500/30'
-              }`}>
-                {editMode ? 'Edit Mode' : 'View Mode'}
+              <div className="px-2 py-1 rounded-full text-xs font-medium bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+                Customizable Dashboard
               </div>
+              <span className="text-xs text-slate-400">
+                🎯 Hover over charts and drag using the grip handle • Layout auto-saves
+              </span>
             </div>
 
             <div className="flex items-center space-x-2">
-              {editMode && (
-                <Button
-                  onClick={handleSaveLayout}
-                  size="sm"
-                  className="bg-green-600 hover:bg-green-700 text-white text-xs"
-                >
-                  <Save className="h-3 w-3 mr-1" />
-                  Save Layout
-                </Button>
-              )}
               <Button
-                onClick={handleToggleEditMode}
+                onClick={resetLayout}
                 size="sm"
-                className={editMode 
-                  ? "bg-orange-600 hover:bg-orange-700 text-white text-xs" 
-                  : "bg-cyan-600 hover:bg-cyan-700 text-white text-xs"
-                }
+                className="bg-slate-600 hover:bg-slate-700 text-white text-xs"
               >
-                {editMode ? <Eye className="h-3 w-3 mr-1" /> : <Edit3 className="h-3 w-3 mr-1" />}
-                {editMode ? 'View Mode' : 'Edit Layout'}
+                <RotateCcw className="h-3 w-3 mr-1" />
+                Reset Layout
               </Button>
             </div>
           </div>
         </div>
-
-        {/* Dashboard Content */}
-        {editMode ? (
-          /* Edit Mode - Dashboard Editor */
-          <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm overflow-hidden">
-            <InteractiveDashboardEditor />
-          </div>
-        ) : (
-          /* View Mode - Static Dashboard */
-          <div className="space-y-6">
         
         {/* KPI Cards Row */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -234,63 +393,41 @@ export function Dashboard() {
           />
         </div>
 
-        {/* Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Production Summary */}
-          <div className="lg:col-span-1">
-            <ChartComponent
-              type="line"
-              data={productionTrendData}
-              title="Production Summary"
-              height={240}
-            />
-          </div>
-          
-          {/* Weekly Output */}
-          <div className="lg:col-span-1">
-            <ChartComponent
-              type="bar"
-              data={weeklyOutputData}
-              title="Weekly Output"
-              height={240}
-            />
-          </div>
-          
-          {/* Energy Consumption */}
-          <div className="lg:col-span-1">
-            <ChartComponent
-              type="line"
-              data={energyConsumptionData}
-              title="Energy Consumption"
-              height={240}
-            />
-          </div>
-        </div>
-
-        {/* Lower Charts Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          
-          {/* Product Distribution */}
-          <div>
-            <ChartComponent
-              type="doughnut"
-              data={productionDistributionData}
-              title="Product Distribution"
-              height={240}
-            />
-          </div>
-          
-          {/* Order Status */}
-          <div>
-            <ChartComponent
-              type="doughnut"
-              data={orderStatusData}  
-              title="Order Status"
-              height={240}
-            />
-          </div>
-        </div>
+        {/* Customizable Charts Grid */}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext items={chartItems.map(item => item.id)} strategy={rectSortingStrategy}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {chartItems.map((chart) => (
+                <SortableChart key={chart.id} id={chart.id}>
+                  <div className="chart-container bg-slate-950/50 border border-slate-700/30 rounded-lg p-4 backdrop-blur-sm
+                                  hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/20
+                                  transition-all duration-300 group/chart cursor-pointer
+                                  hover:bg-slate-900/60 hover:scale-[1.02]">
+                    <ChartComponent
+                      type={chart.type as 'line' | 'bar' | 'doughnut'}
+                      data={chart.data}
+                      title={chart.title}
+                      height={240}
+                    />
+                    
+                    {/* Subtle drag indicator */}
+                    <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-30 transition-opacity duration-300">
+                      <div className="flex space-x-0.5">
+                        <div className="w-1 h-1 bg-cyan-400 rounded-full"></div>
+                        <div className="w-1 h-1 bg-cyan-400 rounded-full"></div>
+                        <div className="w-1 h-1 bg-cyan-400 rounded-full"></div>
+                      </div>
+                    </div>
+                  </div>
+                </SortableChart>
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
 
         {/* Quality Intelligence Indicators */}
         <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg p-6 backdrop-blur-sm">
@@ -346,9 +483,6 @@ export function Dashboard() {
             </div>
           </div>
         </div>
-        
-          </div>
-        )}
       </div>
     </WaterSystemLayout>
   )
