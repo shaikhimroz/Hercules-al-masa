@@ -544,8 +544,58 @@ export function InteractiveDashboardEditor() {
     })
   }, [widgets, layouts, toast])
 
-  // Add new widget with better default dimensions
+  // Find next available position in grid
+  const findNextAvailablePosition = useCallback((widgets: WidgetConfig[], newWidth = 6, newHeight = 4) => {
+    const gridCols = 12
+    let position = { x: 0, y: 0 }
+    
+    // Create a grid map to track occupied spaces
+    const occupiedSpaces = new Set<string>()
+    
+    widgets.forEach(widget => {
+      const { x, y, w, h } = widget.layout
+      for (let row = y; row < y + h; row++) {
+        for (let col = x; col < x + w; col++) {
+          occupiedSpaces.add(`${col},${row}`)
+        }
+      }
+    })
+    
+    // Find the next available position
+    let found = false
+    let currentY = 0
+    
+    while (!found && currentY < 100) { // Prevent infinite loop
+      for (let x = 0; x <= gridCols - newWidth; x++) {
+        let canPlace = true
+        
+        // Check if this position is available
+        for (let row = currentY; row < currentY + newHeight && canPlace; row++) {
+          for (let col = x; col < x + newWidth && canPlace; col++) {
+            if (occupiedSpaces.has(`${col},${row}`)) {
+              canPlace = false
+            }
+          }
+        }
+        
+        if (canPlace) {
+          position = { x, y: currentY }
+          found = true
+          break
+        }
+      }
+      
+      if (!found) {
+        currentY++
+      }
+    }
+    
+    return position
+  }, [])
+
+  // Add new widget with smart positioning
   const addWidget = useCallback(() => {
+    const nextPosition = findNextAvailablePosition(widgets, 6, 4)
     const newWidget: WidgetConfig = {
       id: `widget_${Date.now()}`,
       title: 'New Chart Widget',
@@ -553,20 +603,35 @@ export function InteractiveDashboardEditor() {
       dataSource: 'Database',
       variable: '',
       color: '#00bcd4',
-      layout: { i: `widget_${Date.now()}`, x: 0, y: 0, w: 6, h: 4 } // Larger default size
+      layout: { 
+        i: `widget_${Date.now()}`, 
+        x: nextPosition.x, 
+        y: nextPosition.y, 
+        w: 6, 
+        h: 4 
+      }
     }
     setWidgets(prev => [...prev, newWidget])
     setEditingWidget(newWidget)
-  }, [])
+  }, [widgets, findNextAvailablePosition])
 
   // Edit widget
   const editWidget = useCallback((widget: WidgetConfig) => {
     setEditingWidget(widget)
   }, [])
 
-  // Save widget changes
+  // Save widget changes with layout preservation
   const saveWidget = useCallback((updatedWidget: WidgetConfig) => {
-    setWidgets(prev => prev.map(w => w.id === updatedWidget.id ? updatedWidget : w))
+    setWidgets(prev => prev.map(w => {
+      if (w.id === updatedWidget.id) {
+        // Preserve the current layout position when updating widget config
+        return { 
+          ...updatedWidget, 
+          layout: w.layout // Keep existing layout position
+        }
+      }
+      return w
+    }))
     toast({
       title: "Widget Updated",
       description: "Chart configuration saved"
@@ -582,13 +647,25 @@ export function InteractiveDashboardEditor() {
     })
   }, [toast])
 
-  // Handle layout changes
+  // Handle layout changes with collision detection
   const handleLayoutChange = useCallback((layout: any, allLayouts: any) => {
     setLayouts(allLayouts)
-    // Update widget layouts
+    
+    // Update widget layouts with proper collision handling
     setWidgets(prev => prev.map(widget => {
       const layoutItem = layout.find((l: any) => l.i === widget.id)
-      return layoutItem ? { ...widget, layout: layoutItem } : widget
+      if (layoutItem) {
+        // Ensure the layout item has valid bounds
+        const validatedLayout = {
+          ...layoutItem,
+          x: Math.max(0, Math.min(layoutItem.x, 12 - layoutItem.w)),
+          y: Math.max(0, layoutItem.y),
+          w: Math.max(2, Math.min(layoutItem.w, 12)),
+          h: Math.max(2, layoutItem.h)
+        }
+        return { ...widget, layout: validatedLayout }
+      }
+      return widget
     }))
   }, [])
 
@@ -817,6 +894,10 @@ export function InteractiveDashboardEditor() {
               useCSSTransforms={true}
               margin={[16, 16]}
               containerPadding={[0, 0]}
+              compactType="vertical"
+              preventCollision={false}
+              autoSize={true}
+              verticalCompact={true}
             >
               {widgets.map((widget) => (
                 <div key={widget.id} className="transform-gpu">
