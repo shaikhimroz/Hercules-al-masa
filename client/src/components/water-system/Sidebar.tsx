@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Settings
 } from 'lucide-react'
+import herculesLogo from "../../assets/hercules-logo-final.png"
 
 interface SidebarProps {
   collapsed: boolean
@@ -76,7 +77,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
   return (
     <div className={`bg-slate-900/95 border-r border-slate-700/50 backdrop-blur-sm 
-                     transition-all duration-300 flex flex-col relative
+                     transition-all duration-300 flex flex-col relative h-screen
                      ${collapsed ? 'w-16' : 'w-64'}`}>
       
       {/* Header */}
@@ -85,9 +86,14 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           {!collapsed && (
             <div className="flex items-center space-x-3">
               <img 
-                src="/attached_assets/Herc_Logo_v2.0_1750925836065.png" 
-                alt="Hercules Logo" 
-                className="w-8 h-8 object-contain"
+                src={herculesLogo} 
+                alt="Hercules v2.0" 
+                className="h-8 w-auto object-contain"
+                style={{ 
+                  filter: 'brightness(0) invert(1)',
+                  opacity: 0.95,
+                  imageRendering: 'crisp-edges'
+                }}
               />
               <div>
                 <h1 className="text-lg font-bold text-white">HERCULES</h1>
@@ -97,9 +103,14 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           )}
           {collapsed && (
             <img 
-              src="/attached_assets/Herc_Logo_v2.0_1750925836065.png" 
-              alt="Hercules Logo" 
-              className="w-6 h-6 object-contain mx-auto"
+              src={herculesLogo} 
+              alt="Hercules v2.0" 
+              className="h-6 w-auto object-contain mx-auto"
+              style={{ 
+                filter: 'brightness(0) invert(1)',
+                opacity: 0.95,
+                imageRendering: 'crisp-edges'
+              }}
             />
           )}
           <button

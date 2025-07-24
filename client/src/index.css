@@ -3,16 +3,57 @@
 @tailwind utilities;
 
 /* Fix scrolling and layout issues */
+* {
+  box-sizing: border-box;
+}
+
 html {
   height: 100%;
   overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
-  height: 100%;
-  overflow-x: hidden;
+  height: 100vh;
+  overflow: hidden;
   margin: 0;
   padding: 0;
+}
+
+#root {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Custom Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(8, 145, 178, 0.6), rgba(34, 197, 94, 0.6));
+  border-radius: 4px;
+  border: 1px solid rgba(8, 145, 178, 0.3);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(8, 145, 178, 0.8), rgba(34, 197, 94, 0.8));
+}
+
+::-webkit-scrollbar-corner {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(8, 145, 178, 0.6) rgba(15, 23, 42, 0.5);
 }
 
 /* Enhanced Dashboard Editor Animations */

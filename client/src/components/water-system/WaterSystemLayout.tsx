@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
+import herculesLogo from "../../assets/hercules-logo-final.png"
 
 interface WaterSystemLayoutProps {
   children: React.ReactNode
@@ -13,8 +14,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
-                    text-white flex relative">
+    <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
+                    text-white flex relative overflow-hidden">
       
       {/* Matrix Rain Background */}
       <div className="fixed inset-0 pointer-events-none opacity-5 z-0">
@@ -35,9 +36,14 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
                           px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <img 
-              src="/attached_assets/Herc_Logo_v2.0_1750925836065.png" 
-              alt="Hercules Logo" 
-              className="w-8 h-8 object-contain"
+              src={herculesLogo} 
+              alt="Hercules v2.0" 
+              className="h-10 w-auto object-contain"
+              style={{ 
+                filter: 'brightness(0) invert(1)',
+                opacity: 0.95,
+                imageRendering: 'crisp-edges'
+              }}
             />
             <div>
               <h1 className="text-xl font-bold text-white">{title}</h1>
@@ -76,7 +82,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </header>
         
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full" 
+              style={{ height: 'calc(100vh - 88px)' }}>
           
           {/* Background Grid Pattern */}
           <div className="absolute inset-0 pointer-events-none opacity-5">
