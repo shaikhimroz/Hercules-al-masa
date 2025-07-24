@@ -70,7 +70,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </header>
         
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full" 
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full smooth-scroll" 
               style={{ height: 'calc(100vh - 88px)' }}>
           
           {/* Background Grid Pattern */}
@@ -85,7 +85,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           </div>
           
           {/* Content Container */}
-          <div className="relative z-10 max-w-full">
+          <div className="relative z-10 max-w-full page-transition page-transition-enter-active">
             {children}
           </div>
           

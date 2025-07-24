@@ -13,6 +13,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Enhanced smooth scrolling for all elements */
+* {
+  scroll-behavior: smooth;
+}
+
 body {
   height: 100vh;
   overflow: hidden;
@@ -54,6 +59,33 @@ body {
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(8, 145, 178, 0.6) rgba(15, 23, 42, 0.5);
+}
+
+/* Smooth scroll animation class */
+.smooth-scroll {
+  scroll-behavior: smooth;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced smooth scrolling for main content areas */
+main {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+/* Smooth transitions for page navigation */
+.page-transition {
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+.page-transition-enter {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.page-transition-enter-active {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Enhanced Dashboard Editor Animations */
