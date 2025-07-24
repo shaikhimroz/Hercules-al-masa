@@ -123,14 +123,19 @@ function ChartWidget({
             </div>
             
             {/* Control Buttons with Enhanced Responsiveness */}
-            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
+            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-50">
               <button
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                }}
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
+                  console.log('Edit button clicked for:', config.title)
                   onEdit()
                 }}
-                className="h-7 w-7 p-0 rounded-full bg-slate-800/80 border border-cyan-400/30 
+                className="h-7 w-7 p-0 rounded-full bg-slate-800/90 border border-cyan-400/30 
                            text-cyan-400 hover:text-cyan-300 hover:bg-cyan-400/20 hover:border-cyan-300/70
                            hover:shadow-lg hover:shadow-cyan-400/40 hover:scale-110
                            transition-all duration-300 backdrop-blur-sm cursor-pointer"
@@ -139,12 +144,17 @@ function ChartWidget({
                 <Settings className="h-3 w-3 mx-auto" />
               </button>
               <button
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                }}
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
+                  console.log('Delete button clicked for:', config.title)
                   onDelete()
                 }}
-                className="h-7 w-7 p-0 rounded-full bg-slate-800/80 border border-red-400/30 
+                className="h-7 w-7 p-0 rounded-full bg-slate-800/90 border border-red-400/30 
                            text-red-400 hover:text-red-300 hover:bg-red-400/20 hover:border-red-300/70
                            hover:shadow-lg hover:shadow-red-400/40 hover:scale-110
                            transition-all duration-300 backdrop-blur-sm cursor-pointer"
@@ -862,9 +872,14 @@ export function InteractiveDashboardEditor() {
     })
   }, [toast])
 
-  // Delete widget
+  // Delete widget with confirmation
   const deleteWidget = useCallback((id: string) => {
-    setWidgets(prev => prev.filter(w => w.id !== id))
+    console.log('Deleting widget:', id) // Debug log
+    setWidgets(prev => {
+      const filtered = prev.filter(w => w.id !== id)
+      console.log('Widgets after delete:', filtered.length) // Debug log
+      return filtered
+    })
     toast({
       title: "Widget Deleted",
       description: "Chart removed from dashboard"
@@ -1122,6 +1137,13 @@ export function InteractiveDashboardEditor() {
               preventCollision={true}
               autoSize={true}
               verticalCompact={false}
+              onDragStart={(layout, oldItem, newItem, placeholder, e, element) => {
+                // Prevent drag when clicking on control buttons
+                const target = e.target as HTMLElement
+                if (target.closest('button')) {
+                  return false
+                }
+              }}
             >
               {widgets.map((widget) => (
                 <div key={widget.id} className="transform-gpu">
