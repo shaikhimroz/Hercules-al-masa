@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { X, Save, Database, BarChart, Palette, Settings2, Plus, Trash2, Eye, ChevronDown } from 'lucide-react'
+import { X, Save, Database, BarChart, Palette, Settings2, Plus, Trash2, Eye, ChevronDown, Wifi } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -7,7 +7,39 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { SketchPicker } from 'react-color'
 import { cn } from '@/lib/utils'
+
+// Enhanced mock data sources
+const DATA_SOURCES = [
+  { 
+    value: 'Database', 
+    label: 'Database', 
+    icon: Database,
+    description: 'Historical data from main database',
+    variables: ['temperature_sensor', 'pressure_gauge', 'flow_meter', 'level_indicator', 'ph_sensor', 'conductivity_meter']
+  },
+  { 
+    value: 'OT', 
+    label: 'OT Systems', 
+    icon: Wifi,
+    description: 'Real-time data from operational technology',
+    variables: ['plc_data_01', 'scada_reading', 'fieldbus_sensor', 'modbus_device', 'ethernet_ip_data', 'profinet_tag']
+  },
+] as const
+
+const CHART_TYPES = [
+  { value: 'line', label: 'Line Chart', description: 'Best for trends over time' },
+  { value: 'bar', label: 'Bar Chart', description: 'Compare values across categories' },
+  { value: 'area', label: 'Area Chart', description: 'Show volume and trends' },
+  { value: 'pie', label: 'Pie Chart', description: 'Show proportions of a whole' },
+  { value: 'scatter', label: 'Scatter Plot', description: 'Show correlation between variables' },
+] as const
+
+const PRESET_COLORS = [
+  '#00bcd4', '#4caf50', '#ff9800', '#f44336', '#9c27b0', '#2196f3',
+  '#ffeb3b', '#e91e63', '#795548', '#607d8b', '#8bc34a', '#ffc107'
+]
 
 // Enhanced mock data for energy monitoring and water treatment
 const mockDatabaseCategories = {

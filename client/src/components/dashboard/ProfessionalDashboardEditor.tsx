@@ -1,11 +1,17 @@
-import React, { useState, useCallback, useRef } from 'react'
+import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Save, Eye, EyeOff, Settings, Grid, Layers, Palette, Database, RotateCcw } from 'lucide-react'
+import { Plus, Save, Eye, EyeOff, Settings, Grid, Layers, Palette, Database, RotateCcw, Download, Upload } from 'lucide-react'
+import { Responsive, WidthProvider } from 'react-grid-layout'
 import { cn } from '@/lib/utils'
 import { ProfessionalWidgetCanvas } from './ProfessionalWidgetCanvas'
 import { AdvancedWidgetConfig } from './AdvancedWidgetConfig'
+import { useToast } from '@/hooks/use-toast'
+import 'react-grid-layout/css/styles.css'
+import 'react-resizable/css/styles.css'
 
-// Professional Widget Interface
+const ResponsiveGridLayout = WidthProvider(Responsive)
+
+// Enhanced Widget Interface
 interface Widget {
   id: string
   type: 'kpi' | 'chart' | 'gauge' | 'table' | 'network' | 'custom'
@@ -13,7 +19,8 @@ interface Widget {
   position: { x: number; y: number }
   size: { width: number; height: number }
   config: {
-    dataSource?: string
+    dataSource?: 'Database' | 'OT'
+    variableName?: string
     values?: Array<{
       id: string
       name: string
@@ -22,6 +29,7 @@ interface Widget {
       category: string
     }>
     chartType?: 'line' | 'bar' | 'pie' | 'donut' | 'area' | 'scatter'
+    chartColor?: string
     displayMode?: 'single' | 'dual' | 'multiple'
     refreshInterval?: number
     thresholds?: Array<{ value: number; color: string; label: string }>
@@ -32,6 +40,13 @@ interface Widget {
     }
   }
   data?: any[]
+  layout?: {
+    i: string
+    x: number
+    y: number
+    w: number
+    h: number
+  }
 }
 
 interface DashboardState {
@@ -41,6 +56,8 @@ interface DashboardState {
   isDirty: boolean
   gridSize: number
   snapToGrid: boolean
+  layouts: any
+  useGridLayout: boolean
 }
 
 // Professional Toolbar Component
@@ -50,7 +67,10 @@ function EditorToolbar({
   onPreview, 
   onAddWidget, 
   onUndo, 
-  onSettings 
+  onSettings,
+  onSaveLocal,
+  onExport,
+  onImport
 }: {
   state: DashboardState
   onSave: () => void
@@ -58,6 +78,9 @@ function EditorToolbar({
   onAddWidget: () => void
   onUndo: () => void
   onSettings: () => void
+  onSaveLocal: () => void
+  onExport: () => void
+  onImport: (event: React.ChangeEvent<HTMLInputElement>) => void
 }) {
   return (
     <div className="h-16 bg-slate-900/95 border-b border-slate-700/50 backdrop-blur-sm flex items-center justify-between px-6">
@@ -113,6 +136,35 @@ function EditorToolbar({
 
       {/* Right Section - Save/Preview */}
       <div className="flex items-center space-x-3">
+        <button
+          onClick={onSaveLocal}
+          className="flex items-center space-x-2 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+          title="Save to LocalStorage"
+        >
+          <Save className="w-4 h-4" />
+          <span className="hidden md:inline">Save Local</span>
+        </button>
+        
+        <button
+          onClick={onExport}
+          className="p-2 text-slate-400 hover:text-cyan-400 hover:bg-slate-800/50 rounded-lg transition-colors"
+          title="Export Configuration"
+        >
+          <Download className="w-4 h-4" />
+        </button>
+        
+        <label className="p-2 text-slate-400 hover:text-cyan-400 hover:bg-slate-800/50 rounded-lg transition-colors cursor-pointer" title="Import Configuration">
+          <Upload className="w-4 h-4" />
+          <input
+            type="file"
+            accept=".json"
+            onChange={onImport}
+            className="hidden"
+          />
+        </label>
+        
+        <div className="w-px h-6 bg-slate-600/50"></div>
+        
         <button
           onClick={onPreview}
           className={cn(
@@ -250,17 +302,41 @@ function WidgetLibraryPanel({
 // Main Professional Dashboard Editor Component
 export function ProfessionalDashboardEditor() {
   const queryClient = useQueryClient()
+  const { toast } = useToast()
   const [state, setState] = useState<DashboardState>({
     widgets: [],
     selectedWidget: null,
     isPreviewMode: false,
     isDirty: false,
     gridSize: 20,
-    snapToGrid: true
+    snapToGrid: true,
+    layouts: {},
+    useGridLayout: true
   })
   const [showWidgetLibrary, setShowWidgetLibrary] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [configWidget, setConfigWidget] = useState<Widget | null>(null)
+
+  // Load dashboard from localStorage on mount
+  useEffect(() => {
+    const savedConfig = localStorage.getItem('hercules-dashboard-config')
+    if (savedConfig) {
+      try {
+        const config = JSON.parse(savedConfig)
+        setState(prev => ({
+          ...prev,
+          widgets: config.widgets || [],
+          layouts: config.layouts || {}
+        }))
+        toast({
+          title: "Dashboard Loaded",
+          description: `Configuration loaded from ${new Date(config.lastSaved).toLocaleDateString()}`
+        })
+      } catch (error) {
+        console.error('Failed to load dashboard config:', error)
+      }
+    }
+  }, [toast])
 
   // Fetch widgets
   const { data: widgets = [], isLoading } = useQuery({
@@ -390,6 +466,94 @@ export function ProfessionalDashboardEditor() {
     setConfigWidget(null)
   }, [])
 
+  // Save to localStorage
+  const saveToLocalStorage = useCallback(() => {
+    const config = {
+      widgets: state.widgets,
+      layouts: state.layouts,
+      lastSaved: new Date().toISOString()
+    }
+    
+    try {
+      localStorage.setItem('hercules-dashboard-config', JSON.stringify(config))
+      toast({
+        title: "Dashboard Saved Locally",
+        description: "Configuration saved to localStorage"
+      })
+    } catch (error) {
+      console.error('Failed to save to localStorage:', error)
+      toast({
+        title: "Save Failed",
+        description: "Could not save dashboard configuration",
+        variant: "destructive"
+      })
+    }
+  }, [state.widgets, state.layouts, toast])
+
+  // Export dashboard configuration
+  const exportConfig = useCallback(() => {
+    const config = {
+      widgets: state.widgets,
+      layouts: state.layouts,
+      lastSaved: new Date().toISOString()
+    }
+    
+    const dataStr = JSON.stringify(config, null, 2)
+    const dataBlob = new Blob([dataStr], { type: 'application/json' })
+    const url = URL.createObjectURL(dataBlob)
+    
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `hercules-dashboard-${new Date().toISOString().split('T')[0]}.json`
+    link.click()
+    
+    URL.revokeObjectURL(url)
+    
+    toast({
+      title: "Configuration Exported",
+      description: "Dashboard configuration downloaded successfully"
+    })
+  }, [state.widgets, state.layouts, toast])
+
+  // Import dashboard configuration
+  const importConfig = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      try {
+        const config = JSON.parse(e.target?.result as string)
+        setState(prev => ({
+          ...prev,
+          widgets: config.widgets || [],
+          layouts: config.layouts || {}
+        }))
+        
+        toast({
+          title: "Configuration Imported",
+          description: "Dashboard configuration loaded successfully"
+        })
+      } catch (error) {
+        console.error('Failed to import config:', error)
+        toast({
+          title: "Import Failed",
+          description: "Invalid configuration file",
+          variant: "destructive"
+        })
+      }
+    }
+    reader.readAsText(file)
+    
+    // Reset input
+    event.target.value = ''
+  }, [toast])
+
+  // Grid Layout handlers
+  const handleLayoutChange = useCallback((layout: any, allLayouts: any) => {
+    setState(prev => ({ ...prev, layouts: allLayouts, isDirty: true }))
+  }, [])
+
   if (isLoading) {
     return (
       <div className="h-full flex items-center justify-center">
@@ -411,6 +575,9 @@ export function ProfessionalDashboardEditor() {
         onAddWidget={handleAddWidget}
         onUndo={handleUndo}
         onSettings={handleSettings}
+        onSaveLocal={saveToLocalStorage}
+        onExport={exportConfig}
+        onImport={importConfig}
       />
 
       {/* Main Editor Area */}
