@@ -67,6 +67,32 @@
   100% { transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px); }
 }
 
+/* Fix hover edge cutting and ensure proper boundaries */
+.react-grid-layout {
+  position: relative !important;
+}
+
+.react-grid-item {
+  transition: all 300ms ease;
+  will-change: transform;
+}
+
+.react-grid-item.react-grid-placeholder {
+  background: rgba(0, 188, 212, 0.1) !important;
+  border: 2px dashed rgba(0, 188, 212, 0.5) !important;
+  border-radius: 8px !important;
+}
+
+/* Ensure chart widgets don't get clipped during hover animations */
+.layout {
+  padding: 8px;
+  margin: 8px;
+}
+
+.layout .react-grid-item {
+  overflow: visible !important;
+}
+
 /* Text Shadow Utilities */
 .text-shadow-sm {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);

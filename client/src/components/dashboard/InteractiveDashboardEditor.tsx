@@ -169,10 +169,11 @@ function ChartWidget({
         {/* Chart Area with Enhanced 3D Visualization and Hover Effects */}
         <div className="px-4 pb-4">
           <div className="h-48 relative rounded-lg bg-slate-950/50 border border-slate-700/30 
-                          overflow-hidden backdrop-blur-sm group/chart cursor-pointer
+                          backdrop-blur-sm group/chart cursor-pointer
                           transition-all duration-500 hover:bg-slate-900/60 hover:border-cyan-400/60
                           hover:shadow-2xl hover:shadow-cyan-500/30 hover:scale-[1.02]
-                          hover:rotate-x-1 hover:rotate-y-1 transform-gpu perspective-1000">
+                          hover:rotate-x-1 hover:rotate-y-1 transform-gpu perspective-1000
+                          before:absolute before:inset-0 before:rounded-lg before:overflow-hidden before:pointer-events-none">
             
             {/* Enhanced Floating Particles */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -769,7 +770,7 @@ export function InteractiveDashboardEditor() {
     })
   }, [widgets, layouts, toast])
 
-  // Find next available position in grid with improved algorithm
+  // Enhanced positioning algorithm for sequential placement
   const findNextAvailablePosition = useCallback((widgets: WidgetConfig[], newWidth = 4, newHeight = 3) => {
     const gridCols = 12
     
@@ -777,8 +778,33 @@ export function InteractiveDashboardEditor() {
       return { x: 0, y: 0 }
     }
     
-    // Create a 2D grid to track occupied spaces more efficiently
-    const maxY = Math.max(...widgets.map(w => w.layout.y + w.layout.h)) + 5
+    // Strategy 1: Try to place next to the most recent widget (same row)
+    const lastWidget = widgets[widgets.length - 1]
+    if (lastWidget) {
+      const { x: lastX, y: lastY, w: lastW, h: lastH } = lastWidget.layout
+      const nextX = lastX + lastW
+      
+      // Check if we can fit in the same row
+      if (nextX + newWidth <= gridCols) {
+        // Verify no collision with existing widgets
+        let canPlace = true
+        for (const widget of widgets) {
+          const { x, y, w, h } = widget.layout
+          // Check for overlap
+          if (!(nextX >= x + w || nextX + newWidth <= x || lastY >= y + h || lastY + newHeight <= y)) {
+            canPlace = false
+            break
+          }
+        }
+        
+        if (canPlace) {
+          return { x: nextX, y: lastY }
+        }
+      }
+    }
+    
+    // Strategy 2: Create a grid map and find the next available position
+    const maxY = Math.max(...widgets.map(w => w.layout.y + w.layout.h)) + 2
     const grid = Array(maxY + newHeight).fill(null).map(() => Array(gridCols).fill(false))
     
     // Mark occupied spaces
@@ -793,7 +819,7 @@ export function InteractiveDashboardEditor() {
       }
     })
     
-    // Find the first available position by scanning left to right, top to bottom
+    // Find the first available position scanning left-to-right, top-to-bottom
     for (let y = 0; y <= maxY; y++) {
       for (let x = 0; x <= gridCols - newWidth; x++) {
         let canPlace = true
@@ -813,8 +839,9 @@ export function InteractiveDashboardEditor() {
       }
     }
     
-    // Fallback: place at the bottom
-    return { x: 0, y: maxY + 1 }
+    // Strategy 3: If no space found, place in a new row
+    const maxYPosition = Math.max(0, ...widgets.map(w => w.layout.y + w.layout.h))
+    return { x: 0, y: maxYPosition }
   }, [])
 
   // Add new widget with smart positioning and better defaults
@@ -1074,8 +1101,8 @@ export function InteractiveDashboardEditor() {
         </div>
       </div>
 
-      {/* Enhanced Grid Layout */}
-      <div className="flex-1 p-6 overflow-auto relative">
+      {/* Enhanced Grid Layout with Hover Boundaries */}
+      <div className="flex-1 p-8 overflow-auto relative">
         {widgets.length === 0 ? (
           <div className="h-full flex items-center justify-center">
             <div className="text-center relative">
@@ -1131,8 +1158,8 @@ export function InteractiveDashboardEditor() {
               isDraggable={true}
               isResizable={true}
               useCSSTransforms={true}
-              margin={[12, 12]}
-              containerPadding={[8, 8]}
+              margin={[16, 16]}
+              containerPadding={[16, 16]}
               compactType={null}
               preventCollision={true}
               autoSize={true}
