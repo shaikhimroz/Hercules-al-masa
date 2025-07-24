@@ -88,29 +88,33 @@ export function Alarms() {
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <KPICard
-            title="Critical Alarms"
+            title="CRITICAL ALARMS"
             value="1"
             icon="activity"
             color="orange"
+            chartType="circle"
           />
           <KPICard
-            title="Active Alarms"
+            title="ACTIVE ALARMS"
             value="2"
             icon="pump"
             color="orange"
+            chartType="line"
           />
           <KPICard
-            title="Resolved Today"
+            title="RESOLVED TODAY"
             value="1"
             icon="water"
             color="green"
+            chartType="bar"
           />
           <KPICard
-            title="System Status"
-            value="1"
-            subtitle="Attention Req"
+            title="SYSTEM STATUS"
+            value="98%"
+            subtitle="Operational"
             icon="gauge"
             color="green"
+            chartType="gauge"
           />
         </div>
 

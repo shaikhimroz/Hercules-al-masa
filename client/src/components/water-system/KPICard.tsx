@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef, useEffect } from 'react'
 import { TrendingUp, TrendingDown, Activity, Droplets, Zap, Gauge } from 'lucide-react'
 
 interface KPICardProps {
@@ -9,6 +9,7 @@ interface KPICardProps {
   icon: 'water' | 'pump' | 'energy' | 'flow' | 'gauge' | 'activity'
   color?: 'blue' | 'green' | 'orange' | 'purple' | 'cyan'
   subtitle?: string
+  chartType?: 'line' | 'circle' | 'bar' | 'gauge'
 }
 
 const iconMap = {
@@ -21,11 +22,161 @@ const iconMap = {
 }
 
 const colorMap = {
-  blue: 'from-blue-500/20 to-blue-600/20 border-blue-500/30 text-blue-400',
-  green: 'from-green-500/20 to-green-600/20 border-green-500/30 text-green-400',
-  orange: 'from-orange-500/20 to-orange-600/20 border-orange-500/30 text-orange-400',
-  purple: 'from-purple-500/20 to-purple-600/20 border-purple-500/30 text-purple-400',
-  cyan: 'from-cyan-500/20 to-cyan-600/20 border-cyan-500/30 text-cyan-400'
+  blue: {
+    bg: 'from-blue-500/10 to-blue-900/20',
+    border: 'border-blue-500/30',
+    text: 'text-blue-400',
+    glow: 'shadow-blue-500/20'
+  },
+  green: {
+    bg: 'from-green-500/10 to-green-900/20',
+    border: 'border-green-500/30',
+    text: 'text-green-400',
+    glow: 'shadow-green-500/20'
+  },
+  orange: {
+    bg: 'from-orange-500/10 to-orange-900/20',
+    border: 'border-orange-500/30',
+    text: 'text-orange-400',
+    glow: 'shadow-orange-500/20'
+  },
+  purple: {
+    bg: 'from-purple-500/10 to-purple-900/20',
+    border: 'border-purple-500/30',
+    text: 'text-purple-400',
+    glow: 'shadow-purple-500/20'
+  },
+  cyan: {
+    bg: 'from-cyan-500/10 to-cyan-900/20',
+    border: 'border-cyan-500/30',
+    text: 'text-cyan-400',
+    glow: 'shadow-cyan-500/20'
+  }
+}
+
+// Mini chart components
+function MiniLineChart({ color, trend }: { color: string, trend?: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const width = canvas.width
+    const height = canvas.height
+
+    ctx.clearRect(0, 0, width, height)
+
+    // Generate sample data points
+    const points = []
+    for (let i = 0; i < 10; i++) {
+      const baseValue = height * 0.5
+      const variation = (Math.sin(i * 0.5) + Math.random() * 0.4 - 0.2) * height * 0.3
+      points.push(baseValue + variation)
+    }
+
+    // Draw line
+    ctx.strokeStyle = color
+    ctx.lineWidth = 2
+    ctx.beginPath()
+
+    points.forEach((point, index) => {
+      const x = (index / (points.length - 1)) * width
+      if (index === 0) {
+        ctx.moveTo(x, point)
+      } else {
+        ctx.lineTo(x, point)
+      }
+    })
+
+    ctx.stroke()
+
+    // Add glow effect
+    ctx.shadowColor = color
+    ctx.shadowBlur = 4
+    ctx.stroke()
+  }, [color])
+
+  return <canvas ref={canvasRef} width={60} height={30} className="opacity-80" />
+}
+
+function MiniCircleProgress({ color, value }: { color: string, value: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const centerX = canvas.width / 2
+    const centerY = canvas.height / 2
+    const radius = Math.min(centerX, centerY) - 4
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+    // Background circle
+    ctx.strokeStyle = 'rgba(71, 85, 105, 0.3)'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
+    ctx.stroke()
+
+    // Progress arc
+    ctx.strokeStyle = color
+    ctx.lineWidth = 3
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    const startAngle = -Math.PI / 2
+    const endAngle = startAngle + (2 * Math.PI * (value / 100))
+    ctx.arc(centerX, centerY, radius, startAngle, endAngle)
+    ctx.stroke()
+
+    // Add glow
+    ctx.shadowColor = color
+    ctx.shadowBlur = 6
+    ctx.stroke()
+  }, [color, value])
+
+  return <canvas ref={canvasRef} width={30} height={30} className="opacity-90" />
+}
+
+function MiniBars({ color }: { color: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+    const barCount = 6
+    const barWidth = canvas.width / barCount - 2
+    const maxHeight = canvas.height - 4
+
+    for (let i = 0; i < barCount; i++) {
+      const height = Math.random() * maxHeight + 4
+      const x = i * (barWidth + 2)
+      const y = canvas.height - height
+
+      ctx.fillStyle = color
+      ctx.fillRect(x, y, barWidth, height)
+
+      // Add glow
+      ctx.shadowColor = color
+      ctx.shadowBlur = 3
+      ctx.fillRect(x, y, barWidth, height)
+    }
+  }, [color])
+
+  return <canvas ref={canvasRef} width={60} height={30} className="opacity-80" />
 }
 
 export function KPICard({ 
@@ -35,53 +186,83 @@ export function KPICard({
   trend, 
   icon, 
   color = 'cyan',
-  subtitle 
+  subtitle,
+  chartType = 'line'
 }: KPICardProps) {
   const Icon = iconMap[icon]
-  const colorClasses = colorMap[color]
+  const colors = colorMap[color]
+  const numericValue = parseFloat(value.replace(/[^0-9.]/g, '')) || 75
+
+  const getChartColor = (colorName: string) => {
+    const colorMapping = {
+      'text-blue-400': '#60a5fa',
+      'text-green-400': '#4ade80',
+      'text-orange-400': '#fb923c',
+      'text-purple-400': '#c084fc',
+      'text-cyan-400': '#22d3ee'
+    }
+    return colorMapping[colorName as keyof typeof colorMapping] || '#22d3ee'
+  }
+
+  const renderChart = () => {
+    const chartColor = getChartColor(colors.text)
+    switch (chartType) {
+      case 'circle':
+        return <MiniCircleProgress color={chartColor} value={numericValue} />
+      case 'bar':
+        return <MiniBars color={chartColor} />
+      case 'gauge':
+        return <MiniCircleProgress color={chartColor} value={numericValue} />
+      default:
+        return <MiniLineChart color={chartColor} trend={trend} />
+    }
+  }
 
   return (
-    <div className={`relative bg-gradient-to-br ${colorClasses} border rounded-lg p-4 
-                     backdrop-blur-sm hover:shadow-lg hover:shadow-cyan-500/20 
-                     transition-all duration-300 group overflow-hidden`}>
+    <div className={`relative bg-gradient-to-br ${colors.bg} border ${colors.border} rounded-lg p-3 
+                     backdrop-blur-sm hover:shadow-lg hover:${colors.glow} 
+                     transition-all duration-300 group overflow-hidden h-16`}>
       
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="w-full h-full bg-gradient-to-br from-cyan-500/10 to-transparent"></div>
-      </div>
+      {/* Scanning line animation */}
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent 
+                      transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
       
-      {/* Header */}
-      <div className="flex items-center justify-between mb-2 relative z-10">
-        <Icon className="h-5 w-5 text-cyan-400" />
+      <div className="flex items-center justify-between h-full">
+        {/* Left side - Icon and content */}
+        <div className="flex items-center space-x-3 flex-1">
+          <Icon className={`h-4 w-4 ${colors.text} flex-shrink-0`} />
+          <div className="flex-1 min-w-0">
+            <div className="text-xs text-slate-400 uppercase tracking-wide truncate">{title}</div>
+            <div className="flex items-baseline space-x-1">
+              <span className="text-lg font-bold text-white">{value}</span>
+              {unit && <span className={`text-xs ${colors.text}`}>{unit}</span>}
+              {subtitle && <span className="text-xs text-slate-500 truncate">{subtitle}</span>}
+            </div>
+          </div>
+        </div>
+
+        {/* Right side - Chart */}
+        <div className="flex-shrink-0 ml-2">
+          {renderChart()}
+        </div>
+
+        {/* Trend indicator */}
         {trend !== undefined && (
-          <div className={`flex items-center text-xs ${
+          <div className={`absolute top-1 right-1 flex items-center text-xs ${
             trend >= 0 ? 'text-green-400' : 'text-red-400'
           }`}>
             {trend >= 0 ? (
-              <TrendingUp className="h-3 w-3 mr-1" />
+              <TrendingUp className="h-3 w-3" />
             ) : (
-              <TrendingDown className="h-3 w-3 mr-1" />
+              <TrendingDown className="h-3 w-3" />
             )}
-            {Math.abs(trend)}%
           </div>
         )}
       </div>
       
-      {/* Value */}
-      <div className="relative z-10">
-        <div className="text-2xl font-bold text-white mb-1">
-          {value}
-          {unit && <span className="text-lg text-cyan-300 ml-1">{unit}</span>}
-        </div>
-        <div className="text-sm text-slate-300">{title}</div>
-        {subtitle && (
-          <div className="text-xs text-slate-400 mt-1">{subtitle}</div>
-        )}
-      </div>
-      
-      {/* Hover Effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-cyan-600/0 to-cyan-600/10 
-                      opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      {/* Hover glow effect */}
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-400/5 to-transparent 
+                      opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
     </div>
   )
 }

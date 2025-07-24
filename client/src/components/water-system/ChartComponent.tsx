@@ -113,11 +113,19 @@ export function ChartComponent({ type, data, title, height = 200 }: ChartCompone
   const chartRef = useRef<any>(null)
 
   useEffect(() => {
-    // Add glow effect to chart canvas
+    // Add glow effect and animations to chart canvas
     if (chartRef.current?.canvas) {
-      chartRef.current.canvas.style.filter = 'drop-shadow(0 0 10px rgba(8, 145, 178, 0.3))'
+      chartRef.current.canvas.style.filter = 'drop-shadow(0 0 15px rgba(8, 145, 178, 0.4))'
+      chartRef.current.canvas.style.transition = 'all 0.3s ease'
     }
   }, [])
+
+  useEffect(() => {
+    // Animate chart on mount
+    if (chartRef.current) {
+      chartRef.current.update('active')
+    }
+  }, [data])
 
   return (
     <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg p-4 

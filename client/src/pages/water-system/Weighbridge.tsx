@@ -51,28 +51,32 @@ export function Weighbridge() {
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <KPICard
-            title="Total Trucks"
+            title="TOTAL TRUCKS"
             value="1"
             icon="gauge"
             color="blue"
+            chartType="bar"
           />
           <KPICard
-            title="Active Bays"
+            title="ACTIVE BAYS"
             value="1"
             icon="activity"
             color="orange"
+            chartType="circle"
           />
           <KPICard
-            title="Weighing"
+            title="WEIGHING"
             value="0"
             icon="pump"
             color="purple"
+            chartType="line"
           />
           <KPICard
-            title="Complete Today"
+            title="COMPLETE TODAY"
             value="1"
             icon="water"
             color="green"
+            chartType="gauge"
           />
         </div>
 

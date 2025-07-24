@@ -104,7 +104,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           
           return (
             <Link key={item.path} href={item.path}>
-              <a className={`flex items-center p-3 rounded-lg transition-all duration-200 group
+              <div className={`flex items-center p-3 rounded-lg transition-all duration-200 group cursor-pointer
                              ${isActive 
                                ? 'bg-gradient-to-r from-cyan-600/20 to-blue-600/20 border border-cyan-500/30 text-cyan-400' 
                                : 'text-slate-400 hover:text-cyan-400 hover:bg-slate-800/50'
@@ -123,7 +123,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 {!collapsed && isActive && (
                   <div className="w-2 h-2 bg-cyan-400 rounded-full flex-shrink-0"></div>
                 )}
-              </a>
+              </div>
             </Link>
           )
         })}

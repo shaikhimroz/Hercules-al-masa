@@ -116,50 +116,57 @@ export function Dashboard() {
         {/* KPI Cards Row */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <KPICard
-            title="Water Used"
-            value="134"
-            unit="kL"
+            title="TOTAL OUTPUT"
+            value="45.2K"
+            unit="m/day"
             trend={12}
             icon="water"
             color="blue"
+            chartType="line"
           />
           <KPICard
-            title="Pumps Active"
-            value="15"
-            unit="units"
+            title="AVG EFFICIENCY"
+            value="94%"
+            subtitle="Target: 95%"
             trend={-3}
-            icon="pump"
+            icon="gauge"
             color="green"
+            chartType="circle" 
           />
           <KPICard
-            title="Flow Rate"
-            value="12,400"
-            unit="L/h"
+            title="ENERGY USAGE"
+            value="2.4"
+            unit="kWh/m³"
             trend={8}
-            icon="flow"
-            color="cyan"
-          />
-          <KPICard
-            title="Energy Used"
-            value="92%"
-            trend={-5}
             icon="energy"
             color="orange"
+            chartType="gauge"
           />
           <KPICard
-            title="Tank Levels"
-            value="10:42 AM"
-            subtitle="Last Updated"
-            icon="gauge"
-            color="purple"
-          />
-          <KPICard
-            title="Active Lines"
-            value="4"
-            unit="lines"
-            trend={15}
+            title="FACILITIES"
+            value="8"
+            subtitle="Online"
+            trend={-5}
             icon="activity"
             color="green"
+            chartType="bar"
+          />
+          <KPICard
+            title="ALERTS"
+            value="3"
+            subtitle="Active"
+            icon="activity"
+            color="orange"
+            chartType="circle"
+          />
+          <KPICard
+            title="QUALITY SCORE"
+            value="97"
+            subtitle="Excellent"
+            trend={15}
+            icon="water"
+            color="green"
+            chartType="line"
           />
         </div>
 

@@ -69,7 +69,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     { icon: <Home size={18} />, label: 'Main Dashboard', href: '/' },
     { icon: <LayoutDashboard size={18} />, label: 'Hercules Widgets', href: '/widgets' },
     { icon: <Settings size={18} />, label: 'Dashboard Editor', href: '/dashboard-editor' },
-    { icon: <Droplets size={18} />, label: 'Water Management System', href: '/water-system/dashboard' },
+    { icon: <Droplets size={18} />, label: 'Fakieh', href: '/water-system/dashboard' },
   ];
 
   return (

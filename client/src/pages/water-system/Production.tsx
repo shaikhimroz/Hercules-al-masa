@@ -117,30 +117,33 @@ export function Production() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             
             <KPICard
-              title="Total Output"
+              title="TOTAL OUTPUT"
               value="50.5"
               unit="MT"
               trend={12}
               icon="gauge"
               color="blue"
+              chartType="line"
             />
             
             <KPICard
-              title="Efficiency"
+              title="EFFICIENCY"
               value="42.8"
               unit="%"
               trend={8}
               icon="activity"
               color="green"
+              chartType="circle"
             />
             
             <KPICard
-              title="Quality Rate"
+              title="QUALITY RATE"
               value="94.7"
               unit="%"
               trend={-2}
               icon="water"
               color="cyan"
+              chartType="gauge"
             />
           </div>
         </div>

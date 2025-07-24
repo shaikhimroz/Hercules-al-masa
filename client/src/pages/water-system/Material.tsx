@@ -108,32 +108,36 @@ export function Material() {
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <KPICard
-            title="Active Materials"
+            title="ACTIVE MATERIALS"
             value="29.9K"
             subtitle="Programs & Recipes"
             icon="activity"
             color="blue"
+            chartType="line"
           />
           <KPICard
-            title="In Stock Items"
+            title="IN STOCK ITEMS"
             value="29.9K"
             subtitle="Ready to Handling"
             icon="gauge"
             color="green"
+            chartType="bar"
           />
           <KPICard
-            title="Urgent Stock Items"
+            title="URGENT STOCK"
             value="3"
             subtitle="Reorder Required"
             icon="activity"
             color="orange"
+            chartType="circle"
           />
           <KPICard
-            title="Expired Items"
+            title="EXPIRED ITEMS"
             value="1"
             subtitle="Requires Attention"
             icon="activity"
             color="purple"
+            chartType="gauge"
           />
         </div>
 

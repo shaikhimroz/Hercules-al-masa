@@ -124,32 +124,36 @@ export function Storage() {
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <KPICard
-            title="Total Silos"
+            title="TOTAL SILOS"
             value="6"
             subtitle="Available"
             icon="gauge"
             color="blue"
+            chartType="bar"
           />
           <KPICard
-            title="Capacity Used"
+            title="CAPACITY USED"
             value="59.2%"
             subtitle="Overall Capacity"
             icon="activity"
             color="cyan"
+            chartType="circle"
           />
           <KPICard
-            title="Active Silos"
-            value="60K"
+            title="ACTIVE SILOS"
+            value="4"
             subtitle="Units in Use"
             icon="water"
             color="green"
+            chartType="line"
           />
           <KPICard
-            title="Alerts"
+            title="ALERTS"
             value="2"
             subtitle="Low Capacity"
             icon="activity"
             color="orange"
+            chartType="gauge"
           />
         </div>
 
