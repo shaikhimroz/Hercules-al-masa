@@ -50,14 +50,6 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
             
             {/* Action Buttons */}
             <div className="flex items-center space-x-2">
-              <Link href="/dashboard-editor">
-                <button className="flex items-center px-3 py-2 rounded-lg bg-gradient-to-r from-cyan-600/20 to-blue-600/20 
-                                   border border-cyan-500/30 text-cyan-400 hover:from-cyan-600/30 
-                                   hover:to-blue-600/30 transition-all duration-300 group text-xs">
-                  <LayoutDashboard className="h-3 w-3 mr-1.5 group-hover:rotate-12 transition-transform duration-300" />
-                  <span className="font-medium">Dashboard Editor</span>
-                </button>
-              </Link>
               <button className="p-2 rounded-lg bg-slate-800/50 hover:bg-slate-700/50 
                                  text-slate-400 hover:text-cyan-400 transition-colors">
                 <Settings className="h-4 w-4" />

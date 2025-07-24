@@ -1,7 +1,10 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayout'
 import { KPICard } from '../../components/water-system/KPICard'
 import { ChartComponent } from '../../components/water-system/ChartComponent'
+import { InteractiveDashboardEditor } from '../../components/dashboard/InteractiveDashboardEditor'
+import { Settings, Save, Eye, Edit3 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 // Mock data for charts
 const productionTrendData = {
@@ -106,12 +109,73 @@ const orderStatusData = {
 }
 
 export function Dashboard() {
+  const [editMode, setEditMode] = useState(false)
+
+  const handleToggleEditMode = () => {
+    setEditMode(!editMode)
+  }
+
+  const handleSaveLayout = () => {
+    // Save layout to localStorage
+    localStorage.setItem('fakieh-dashboard-layout', JSON.stringify({ editMode: false }))
+    setEditMode(false)
+  }
+
   return (
     <WaterSystemLayout 
       title="Production Intelligence Dashboard" 
       subtitle="Real-time production monitoring, KPI tracking, and operational intelligence"
     >
       <div className="space-y-6">
+
+        {/* Dashboard Controls */}
+        <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg p-3 backdrop-blur-sm">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                editMode 
+                  ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' 
+                  : 'bg-green-500/20 text-green-400 border border-green-500/30'
+              }`}>
+                {editMode ? 'Edit Mode' : 'View Mode'}
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              {editMode && (
+                <Button
+                  onClick={handleSaveLayout}
+                  size="sm"
+                  className="bg-green-600 hover:bg-green-700 text-white text-xs"
+                >
+                  <Save className="h-3 w-3 mr-1" />
+                  Save Layout
+                </Button>
+              )}
+              <Button
+                onClick={handleToggleEditMode}
+                size="sm"
+                className={editMode 
+                  ? "bg-orange-600 hover:bg-orange-700 text-white text-xs" 
+                  : "bg-cyan-600 hover:bg-cyan-700 text-white text-xs"
+                }
+              >
+                {editMode ? <Eye className="h-3 w-3 mr-1" /> : <Edit3 className="h-3 w-3 mr-1" />}
+                {editMode ? 'View Mode' : 'Edit Layout'}
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Dashboard Content */}
+        {editMode ? (
+          /* Edit Mode - Dashboard Editor */
+          <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm overflow-hidden">
+            <InteractiveDashboardEditor />
+          </div>
+        ) : (
+          /* View Mode - Static Dashboard */
+          <div className="space-y-6">
         
         {/* KPI Cards Row */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -282,6 +346,9 @@ export function Dashboard() {
             </div>
           </div>
         </div>
+        
+          </div>
+        )}
       </div>
     </WaterSystemLayout>
   )
