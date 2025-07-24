@@ -67,14 +67,25 @@ function ChartWidget({
   onEdit: () => void
   onDelete: () => void
 }) {
-  // Mock data generation based on chart type and variable
+  // Generate realistic mock data with proper x/y axis values
   const generateMockData = () => {
-    const points = 20
-    return Array.from({ length: points }, (_, i) => ({
-      name: `Point ${i + 1}`,
-      value: Math.floor(Math.random() * 100) + 10,
-      time: new Date(Date.now() - (points - i) * 60000).toLocaleTimeString()
-    }))
+    const points = 12
+    const baseValue = 40 + Math.random() * 20 // Base value between 40-60
+    
+    return Array.from({ length: points }, (_, i) => {
+      const timeValue = i + 1 // X-axis: 1, 2, 3, etc.
+      const variance = (Math.random() - 0.5) * 20 // Random variance ±10
+      const trend = i * 2 // Slight upward trend
+      const value = Math.max(10, Math.min(100, baseValue + variance + trend)) // Y-axis: bounded 10-100
+      
+      return {
+        x: timeValue,
+        y: Math.round(value * 10) / 10, // Round to 1 decimal
+        name: `${timeValue}`,
+        value: Math.round(value * 10) / 10,
+        time: `${String(i + 1).padStart(2, '0')}:00`
+      }
+    })
   }
 
   const mockData = generateMockData()
@@ -166,6 +177,27 @@ function ChartWidget({
                       </feMerge>
                     </filter>
                   </defs>
+                  {/* X-axis */}
+                  <line x1="10" y1="130" x2="190" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  {/* Y-axis */}
+                  <line x1="10" y1="20" x2="10" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  
+                  {/* X-axis labels */}
+                  {mockData.slice(0, 6).map((d, i) => (
+                    <text key={`x-${i}`} x={(i / 5) * 180 + 10} y="145" 
+                          fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="middle">
+                      {d.x}
+                    </text>
+                  ))}
+                  
+                  {/* Y-axis labels */}
+                  {[0, 25, 50, 75, 100].map((val, i) => (
+                    <text key={`y-${i}`} x="5" y={130 - (val / 100) * 110} 
+                          fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="end">
+                      {val}
+                    </text>
+                  ))}
+                  
                   {/* Glow effect line */}
                   <polyline
                     fill="none"
@@ -173,21 +205,21 @@ function ChartWidget({
                     strokeWidth="4"
                     opacity="0.3"
                     filter="url(#glow)"
-                    points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')}
+                    points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')}
                   />
                   {/* Main line */}
                   <polyline
                     fill="none"
                     stroke="url(#lineGlow)"
                     strokeWidth="2"
-                    points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')}
+                    points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')}
                   />
                   {/* Data points with glow */}
-                  {mockData.slice(0, 10).map((d, i) => (
+                  {mockData.slice(0, 8).map((d, i) => (
                     <circle
                       key={i}
-                      cx={(i / 9) * 180 + 10}
-                      cy={130 - (d.value / 120) * 80}
+                      cx={(i / (mockData.length - 1)) * 180 + 10}
+                      cy={130 - (d.y / 100) * 110}
                       r="3"
                       fill={config.color}
                       filter="url(#glow)"
@@ -212,30 +244,52 @@ function ChartWidget({
                       </feMerge>
                     </filter>
                   </defs>
+                  {/* X-axis */}
+                  <line x1="10" y1="130" x2="190" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  {/* Y-axis */}
+                  <line x1="10" y1="20" x2="10" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  
                   {mockData.slice(0, 8).map((d, i) => (
                     <g key={i}>
+                      {/* X-axis label */}
+                      <text x={i * 22 + 15} y="145" fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="middle">
+                        {d.x}
+                      </text>
                       {/* Glow effect */}
                       <rect
-                        x={i * 24 + 5}
-                        y={130 - (d.value / 120) * 80}
-                        width="18"
-                        height={(d.value / 120) * 80}
+                        x={i * 22 + 8}
+                        y={130 - (d.y / 100) * 110}
+                        width="14"
+                        height={(d.y / 100) * 110}
                         fill={config.color}
                         opacity="0.3"
                         filter="url(#barGlow)"
                       />
                       {/* Main bar with gradient */}
                       <rect
-                        x={i * 24 + 5}
-                        y={130 - (d.value / 120) * 80}
-                        width="18"
-                        height={(d.value / 120) * 80}
+                        x={i * 22 + 8}
+                        y={130 - (d.y / 100) * 110}
+                        width="14"
+                        height={(d.y / 100) * 110}
                         fill="url(#barGradient)"
                         stroke={config.color}
                         strokeWidth="1"
                         className="hover:opacity-80 transition-opacity duration-300"
                       />
+                      {/* Value label */}
+                      <text x={i * 22 + 15} y={125 - (d.y / 100) * 110} 
+                            fill="rgba(255,255,255,0.8)" fontSize="7" textAnchor="middle">
+                        {d.y}
+                      </text>
                     </g>
+                  ))}
+                  
+                  {/* Y-axis labels */}
+                  {[0, 25, 50, 75, 100].map((val, i) => (
+                    <text key={`y-${i}`} x="5" y={130 - (val / 100) * 110} 
+                          fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="end">
+                      {val}
+                    </text>
                   ))}
                 </svg>
               )}
@@ -283,20 +337,40 @@ function ChartWidget({
                       </feMerge>
                     </filter>
                   </defs>
+                  {/* X-axis */}
+                  <line x1="10" y1="130" x2="190" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  {/* Y-axis */}
+                  <line x1="10" y1="20" x2="10" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  
                   {/* Glow effect */}
                   <polygon
                     fill={config.color}
                     fillOpacity="0.2"
                     filter="url(#areaGlow)"
-                    points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')} 190,130`}
+                    points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')} 190,130`}
                   />
                   {/* Main area */}
                   <polygon
                     fill="url(#areaGradient)"
                     stroke={config.color}
                     strokeWidth="2"
-                    points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.value / 120) * 80}`).join(' ')} 190,130`}
+                    points={`10,130 ${mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')} 190,130`}
                   />
+                  
+                  {/* Axis labels */}
+                  {mockData.slice(0, 6).map((d, i) => (
+                    <text key={`x-${i}`} x={(i / 5) * 180 + 10} y="145" 
+                          fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="middle">
+                      {d.x}
+                    </text>
+                  ))}
+                  
+                  {[0, 25, 50, 75, 100].map((val, i) => (
+                    <text key={`y-${i}`} x="5" y={130 - (val / 100) * 110} 
+                          fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="end">
+                      {val}
+                    </text>
+                  ))}
                 </svg>
               )}
               
@@ -315,18 +389,42 @@ function ChartWidget({
                       </feMerge>
                     </filter>
                   </defs>
+                  {/* X-axis */}
+                  <line x1="10" y1="130" x2="190" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  {/* Y-axis */}
+                  <line x1="10" y1="20" x2="10" y2="130" stroke="rgba(255,255,255,0.2)" strokeWidth="1"/>
+                  
                   {mockData.slice(0, 15).map((d, i) => {
-                    const x = Math.random() * 180 + 10
-                    const y = 130 - (d.value / 120) * 80
+                    const x = 10 + (d.x / mockData.length) * 180
+                    const y = 130 - (d.y / 100) * 110
                     return (
                       <g key={i}>
                         {/* Glow effect */}
                         <circle cx={x} cy={y} r="6" fill={config.color} opacity="0.3" filter="url(#scatterGlow)"/>
                         {/* Main point */}
                         <circle cx={x} cy={y} r="4" fill="url(#scatterGradient)" stroke={config.color} strokeWidth="1" className="animate-pulse"/>
+                        {/* Value label */}
+                        <text x={x} y={y - 8} fill="rgba(255,255,255,0.7)" fontSize="6" textAnchor="middle">
+                          {d.y}
+                        </text>
                       </g>
                     )
                   })}
+                  
+                  {/* Axis labels */}
+                  {[1, 3, 6, 9, 12].map((val, i) => (
+                    <text key={`x-${i}`} x={10 + (val / 12) * 180} y="145" 
+                          fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="middle">
+                      {val}
+                    </text>
+                  ))}
+                  
+                  {[0, 25, 50, 75, 100].map((val, i) => (
+                    <text key={`y-${i}`} x="5" y={130 - (val / 100) * 110} 
+                          fill="rgba(255,255,255,0.6)" fontSize="8" textAnchor="end">
+                      {val}
+                    </text>
+                  ))}
                 </svg>
               )}
             </div>
@@ -544,71 +642,78 @@ export function InteractiveDashboardEditor() {
     })
   }, [widgets, layouts, toast])
 
-  // Find next available position in grid
-  const findNextAvailablePosition = useCallback((widgets: WidgetConfig[], newWidth = 6, newHeight = 4) => {
+  // Find next available position in grid with improved algorithm
+  const findNextAvailablePosition = useCallback((widgets: WidgetConfig[], newWidth = 4, newHeight = 3) => {
     const gridCols = 12
-    let position = { x: 0, y: 0 }
     
-    // Create a grid map to track occupied spaces
-    const occupiedSpaces = new Set<string>()
+    if (widgets.length === 0) {
+      return { x: 0, y: 0 }
+    }
     
+    // Create a 2D grid to track occupied spaces more efficiently
+    const maxY = Math.max(...widgets.map(w => w.layout.y + w.layout.h)) + 5
+    const grid = Array(maxY + newHeight).fill(null).map(() => Array(gridCols).fill(false))
+    
+    // Mark occupied spaces
     widgets.forEach(widget => {
       const { x, y, w, h } = widget.layout
       for (let row = y; row < y + h; row++) {
         for (let col = x; col < x + w; col++) {
-          occupiedSpaces.add(`${col},${row}`)
+          if (row < grid.length && col < gridCols) {
+            grid[row][col] = true
+          }
         }
       }
     })
     
-    // Find the next available position
-    let found = false
-    let currentY = 0
-    
-    while (!found && currentY < 100) { // Prevent infinite loop
+    // Find the first available position by scanning left to right, top to bottom
+    for (let y = 0; y <= maxY; y++) {
       for (let x = 0; x <= gridCols - newWidth; x++) {
         let canPlace = true
         
-        // Check if this position is available
-        for (let row = currentY; row < currentY + newHeight && canPlace; row++) {
+        // Check if the area is clear
+        for (let row = y; row < y + newHeight && canPlace; row++) {
           for (let col = x; col < x + newWidth && canPlace; col++) {
-            if (occupiedSpaces.has(`${col},${row}`)) {
+            if (row >= grid.length || grid[row][col]) {
               canPlace = false
             }
           }
         }
         
         if (canPlace) {
-          position = { x, y: currentY }
-          found = true
-          break
+          return { x, y }
         }
-      }
-      
-      if (!found) {
-        currentY++
       }
     }
     
-    return position
+    // Fallback: place at the bottom
+    return { x: 0, y: maxY + 1 }
   }, [])
 
-  // Add new widget with smart positioning
+  // Add new widget with smart positioning and better defaults
   const addWidget = useCallback(() => {
-    const nextPosition = findNextAvailablePosition(widgets, 6, 4)
+    const defaultWidth = 4  // Professional default width
+    const defaultHeight = 3 // Professional default height
+    const nextPosition = findNextAvailablePosition(widgets, defaultWidth, defaultHeight)
+    
+    const widgetId = `widget_${Date.now()}`
     const newWidget: WidgetConfig = {
-      id: `widget_${Date.now()}`,
+      id: widgetId,
       title: 'New Chart Widget',
       chartType: 'line',
       dataSource: 'Database',
       variable: '',
       color: '#00bcd4',
       layout: { 
-        i: `widget_${Date.now()}`, 
+        i: widgetId, 
         x: nextPosition.x, 
         y: nextPosition.y, 
-        w: 6, 
-        h: 4 
+        w: defaultWidth, 
+        h: defaultHeight,
+        minW: 2,  // Minimum width
+        minH: 2,  // Minimum height
+        maxW: 12, // Maximum width (full row)
+        maxH: 8   // Maximum height
       }
     }
     setWidgets(prev => [...prev, newWidget])
@@ -888,16 +993,16 @@ export function InteractiveDashboardEditor() {
               onLayoutChange={handleLayoutChange}
               breakpoints={{ lg: 1200, md: 996, sm: 768, xs: 480, xxs: 0 }}
               cols={{ lg: 12, md: 10, sm: 6, xs: 4, xxs: 2 }}
-              rowHeight={70}
+              rowHeight={80}
               isDraggable={true}
               isResizable={true}
               useCSSTransforms={true}
-              margin={[16, 16]}
-              containerPadding={[0, 0]}
-              compactType="vertical"
-              preventCollision={false}
+              margin={[12, 12]}
+              containerPadding={[8, 8]}
+              compactType={null}
+              preventCollision={true}
               autoSize={true}
-              verticalCompact={true}
+              verticalCompact={false}
             >
               {widgets.map((widget) => (
                 <div key={widget.id} className="transform-gpu">
