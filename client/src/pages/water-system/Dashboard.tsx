@@ -153,7 +153,7 @@ interface ChartFormData {
   title: string
   type: 'line' | 'bar' | 'doughnut' | 'pie' | 'polarArea' | 'radar'
   color: string
-  dataSource: string
+  dataSource: string | string[]
 }
 
 // Available data sources for charts
@@ -194,6 +194,14 @@ function ChartManagementDialog({
     color: chart?.color || 'cyan',
     dataSource: chart?.dataSource || 'production-output'
   })
+
+  // Check if chart type supports multiple datasets
+  const supportsMultipleDatasets = ['line', 'bar', 'radar'].includes(formData.type)
+  
+  // Convert single dataSource to array for multi-select
+  const selectedDataSources = Array.isArray(formData.dataSource) 
+    ? formData.dataSource 
+    : [formData.dataSource]
 
   const chartTypes = [
     { value: 'line', label: 'Line Chart' },
@@ -249,14 +257,25 @@ function ChartManagementDialog({
 
           <div className="space-y-2">
             <Label htmlFor="type" className="text-sm text-slate-300">Chart Type</Label>
-            <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
+            <Select value={formData.type} onValueChange={(value: any) => {
+              // Reset dataSource to single when switching to single-dataset chart types
+              const newDataSource = ['doughnut', 'pie', 'polarArea'].includes(value)
+                ? (Array.isArray(formData.dataSource) ? formData.dataSource[0] : formData.dataSource)
+                : formData.dataSource
+              setFormData({ ...formData, type: value, dataSource: newDataSource })
+            }}>
               <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
                 <SelectValue placeholder="Select chart type" />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
                 {chartTypes.map((type) => (
                   <SelectItem key={type.value} value={type.value} className="text-white hover:bg-slate-700">
-                    {type.label}
+                    <div className="flex flex-col">
+                      <span>{type.label}</span>
+                      {['line', 'bar', 'radar'].includes(type.value) && (
+                        <span className="text-xs text-cyan-400">✓ Supports multiple datasets</span>
+                      )}
+                    </div>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -286,22 +305,60 @@ function ChartManagementDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="dataSource" className="text-sm text-slate-300">Data Source</Label>
-            <Select value={formData.dataSource} onValueChange={(value) => setFormData({ ...formData, dataSource: value })}>
-              <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
-                <SelectValue placeholder="Select data source" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-600">
-                {availableDataSources.map((source) => (
-                  <SelectItem key={source.value} value={source.value} className="text-white hover:bg-slate-700">
-                    <div className="flex flex-col">
-                      <span>{source.label}</span>
-                      <span className="text-xs text-slate-400">Unit: {source.unit}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label htmlFor="dataSource" className="text-sm text-slate-300">
+              Data Source{supportsMultipleDatasets ? 's (Select multiple)' : ''}
+            </Label>
+            
+            {supportsMultipleDatasets ? (
+              <div className="space-y-2">
+                <div className="text-xs text-cyan-400 mb-2">
+                  ✓ This chart type supports multiple data sources for comparison
+                </div>
+                <div className="max-h-32 overflow-y-auto border border-slate-600 rounded-md bg-slate-800">
+                  {availableDataSources.map((source) => (
+                    <label key={source.value} className="flex items-center p-2 hover:bg-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={selectedDataSources.includes(source.value)}
+                        onChange={(e) => {
+                          const newSources = e.target.checked
+                            ? [...selectedDataSources, source.value]
+                            : selectedDataSources.filter(s => s !== source.value)
+                          setFormData({ ...formData, dataSource: newSources })
+                        }}
+                        className="mr-3 w-4 h-4 text-cyan-600 bg-slate-700 border-slate-500 rounded focus:ring-cyan-500"
+                      />
+                      <div className="flex-1">
+                        <div className="text-sm text-white">{source.label}</div>
+                        <div className="text-xs text-slate-400">Unit: {source.unit}</div>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+                {selectedDataSources.length === 0 && (
+                  <div className="text-xs text-red-400">Please select at least one data source</div>
+                )}
+              </div>
+            ) : (
+              <Select 
+                value={Array.isArray(formData.dataSource) ? formData.dataSource[0] : formData.dataSource} 
+                onValueChange={(value) => setFormData({ ...formData, dataSource: value })}
+              >
+                <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                  <SelectValue placeholder="Select data source" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-600">
+                  {availableDataSources.map((source) => (
+                    <SelectItem key={source.value} value={source.value} className="text-white hover:bg-slate-700">
+                      <div className="flex flex-col">
+                        <span>{source.label}</span>
+                        <span className="text-xs text-slate-400">Unit: {source.unit}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
         </div>
 
@@ -331,7 +388,7 @@ function ChartManagementDialog({
               onClick={handleSave}
               size="sm"
               className="bg-cyan-600 hover:bg-cyan-700"
-              disabled={!formData.title.trim()}
+              disabled={!formData.title.trim() || (supportsMultipleDatasets && selectedDataSources.length === 0)}
             >
               {isEdit ? 'Update' : 'Add'} Chart
             </Button>
@@ -520,7 +577,7 @@ export function Dashboard() {
   }
 
   // Chart management functions
-  const generateSampleData = (type: string, color: string, dataSource: string = 'production-output'): any => {
+  const generateSampleData = (type: string, color: string, dataSource: string | string[] = 'production-output'): any => {
     const colorMap: { [key: string]: string } = {
       cyan: 'rgba(8, 145, 178, 0.8)',
       green: 'rgba(34, 197, 94, 0.8)',
@@ -530,25 +587,69 @@ export function Dashboard() {
       blue: 'rgba(59, 130, 246, 0.8)'
     }
 
-    const { labels: sampleLabels, data: sampleData } = generateDataBySource(dataSource)
     const selectedColor = colorMap[color] || colorMap.cyan
-    const sourceInfo = availableDataSources.find(s => s.value === dataSource)
-    const dataLabel = sourceInfo?.label || 'Data'
+    
+    // Handle multiple data sources for supported chart types
+    const dataSources = Array.isArray(dataSource) ? dataSource : [dataSource]
+    const isMultipleDatasets = Array.isArray(dataSource) && dataSource.length > 1
+    
+    // Generate datasets for each data source
+    const datasets = dataSources.map((source, index) => {
+      const { labels: sampleLabels, data: sampleData } = generateDataBySource(source)
+      const sourceInfo = availableDataSources.find(s => s.value === source)
+      const dataLabel = sourceInfo?.label || 'Data'
+      
+      // Use different colors for multiple datasets
+      const colors = [
+        'rgba(8, 145, 178, 0.8)',   // cyan
+        'rgba(34, 197, 94, 0.8)',   // green  
+        'rgba(245, 158, 11, 0.8)',  // orange
+        'rgba(168, 85, 247, 0.8)',  // purple
+        'rgba(239, 68, 68, 0.8)',   // red
+        'rgba(59, 130, 246, 0.8)'   // blue
+      ]
+      const datasetColor = isMultipleDatasets ? colors[index % colors.length] : selectedColor
+      
+      return {
+        label: dataLabel,
+        data: sampleData,
+        borderColor: datasetColor,
+        backgroundColor: datasetColor.replace('0.8)', '0.1)'),
+        tension: 0.4,
+        borderWidth: 2,
+        fill: type === 'line' ? true : undefined
+      }
+    })
+    
+    // Use labels from first dataset
+    const { labels: sampleLabels } = generateDataBySource(dataSources[0])
 
     switch (type) {
       case 'bar':
         return {
           labels: sampleLabels,
-          datasets: [{
-            label: dataLabel,
-            data: sampleData,
-            backgroundColor: selectedColor,
-            borderColor: selectedColor,
+          datasets: datasets.map(dataset => ({
+            ...dataset,
+            backgroundColor: dataset.borderColor,
             borderWidth: 1
-          }]
+          }))
+        }
+      case 'radar':
+        return {
+          labels: sampleLabels,
+          datasets: datasets.map(dataset => ({
+            ...dataset,
+            backgroundColor: dataset.backgroundColor,
+            pointBackgroundColor: dataset.borderColor,
+            pointBorderColor: '#fff',
+            borderWidth: 2
+          }))
         }
       case 'doughnut':
       case 'pie':
+        // Single dataset charts don't support multiple sources
+        const firstSource = dataSources[0]
+        const { data: pieData } = generateDataBySource(firstSource)
         return {
           labels: ['A', 'B', 'C', 'D'],
           datasets: [{
@@ -571,15 +672,7 @@ export function Dashboard() {
       default: // line
         return {
           labels: sampleLabels,
-          datasets: [{
-            label: dataLabel,
-            data: sampleData,
-            borderColor: selectedColor,
-            backgroundColor: selectedColor.replace('0.8)', '0.1)'),
-            tension: 0.4,
-            borderWidth: 2,
-            fill: true
-          }]
+          datasets: datasets
         }
     }
   }
