@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
-import herculesLogo from "../../assets/hercules-logo-final.png"
+
 
 interface WaterSystemLayoutProps {
   children: React.ReactNode
@@ -34,21 +34,9 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         {/* Top Header */}
         <header className="bg-slate-900/80 border-b border-slate-700/50 backdrop-blur-sm 
                           px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <img 
-              src={herculesLogo} 
-              alt="Hercules v2.0" 
-              className="h-10 w-auto object-contain"
-              style={{ 
-                filter: 'brightness(0) invert(1)',
-                opacity: 0.95,
-                imageRendering: 'crisp-edges'
-              }}
-            />
-            <div>
-              <h1 className="text-xl font-bold text-white">{title}</h1>
-              <p className="text-sm text-slate-400">{subtitle}</p>
-            </div>
+          <div>
+            <h1 className="text-xl font-bold text-white">{title}</h1>
+            <p className="text-sm text-slate-400">{subtitle}</p>
           </div>
           
           <div className="flex items-center space-x-4">

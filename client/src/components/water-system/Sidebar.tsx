@@ -96,8 +96,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 }}
               />
               <div>
-                <h1 className="text-lg font-bold text-white">HERCULES</h1>
-                <p className="text-xs text-slate-400">Water Management System</p>
+                <h1 className="text-lg font-bold text-white">FAKIEH</h1>
               </div>
             </div>
           )}

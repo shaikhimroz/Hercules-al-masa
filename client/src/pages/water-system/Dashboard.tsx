@@ -306,7 +306,7 @@ export function Dashboard() {
 
   return (
     <WaterSystemLayout 
-      title="Production Intelligence Dashboard" 
+      title="Fakieh Production Intelligence Dashboard" 
       subtitle="Real-time production monitoring, KPI tracking, and operational intelligence"
     >
       <div className="space-y-6 pb-8">
