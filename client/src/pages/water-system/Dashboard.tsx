@@ -5,8 +5,12 @@ import { ChartComponent } from '../../components/water-system/ChartComponent'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, RotateCcw } from 'lucide-react'
+import { GripVertical, RotateCcw, Plus, Edit2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 // Mock data for charts
 const productionTrendData = {
@@ -144,7 +148,169 @@ function SortableChart({ id, children }: { id: string; children: React.ReactNode
   )
 }
 
+// Chart Form Interface
+interface ChartFormData {
+  title: string
+  type: 'line' | 'bar' | 'doughnut' | 'pie' | 'polarArea' | 'radar'
+  color: string
+}
+
+// Chart Management Functions
+function ChartManagementDialog({ 
+  chart, 
+  isEdit = false, 
+  isOpen, 
+  setIsOpen, 
+  onSave, 
+  onDelete 
+}: {
+  chart?: any
+  isEdit?: boolean
+  isOpen: boolean
+  setIsOpen: (open: boolean) => void
+  onSave: (data: ChartFormData, chartId?: string) => void
+  onDelete?: (chartId: string) => void
+}) {
+  const [formData, setFormData] = useState<ChartFormData>({
+    title: chart?.title || '',
+    type: chart?.type || 'line',
+    color: chart?.color || 'cyan'
+  })
+
+  const chartTypes = [
+    { value: 'line', label: 'Line Chart' },
+    { value: 'bar', label: 'Bar Chart' },
+    { value: 'doughnut', label: 'Doughnut Chart' },
+    { value: 'pie', label: 'Pie Chart' },
+    { value: 'polarArea', label: 'Polar Area Chart' },
+    { value: 'radar', label: 'Radar Chart' }
+  ]
+
+  const colorOptions = [
+    { value: 'cyan', label: 'Cyan', color: 'rgba(8, 145, 178, 0.8)' },
+    { value: 'green', label: 'Green', color: 'rgba(34, 197, 94, 0.8)' },
+    { value: 'orange', label: 'Orange', color: 'rgba(245, 158, 11, 0.8)' },
+    { value: 'purple', label: 'Purple', color: 'rgba(168, 85, 247, 0.8)' },
+    { value: 'red', label: 'Red', color: 'rgba(239, 68, 68, 0.8)' },
+    { value: 'blue', label: 'Blue', color: 'rgba(59, 130, 246, 0.8)' }
+  ]
+
+  const handleSave = () => {
+    onSave(formData, chart?.id)
+    setIsOpen(false)
+    setFormData({ title: '', type: 'line', color: 'cyan' })
+  }
+
+  const handleDelete = () => {
+    if (chart?.id && onDelete) {
+      onDelete(chart.id)
+      setIsOpen(false)
+    }
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent className="bg-slate-900 border border-slate-700 text-white max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-cyan-400">
+            {isEdit ? 'Edit Chart' : 'Add New Chart'}
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="title" className="text-sm text-slate-300">Chart Title</Label>
+            <Input
+              id="title"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              placeholder="Enter chart title"
+              className="bg-slate-800 border-slate-600 text-white"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="type" className="text-sm text-slate-300">Chart Type</Label>
+            <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
+              <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                <SelectValue placeholder="Select chart type" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-600">
+                {chartTypes.map((type) => (
+                  <SelectItem key={type.value} value={type.value} className="text-white hover:bg-slate-700">
+                    {type.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="color" className="text-sm text-slate-300">Chart Color</Label>
+            <Select value={formData.color} onValueChange={(value) => setFormData({ ...formData, color: value })}>
+              <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                <SelectValue placeholder="Select color" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-600">
+                {colorOptions.map((color) => (
+                  <SelectItem key={color.value} value={color.value} className="text-white hover:bg-slate-700">
+                    <div className="flex items-center space-x-2">
+                      <div 
+                        className="w-4 h-4 rounded" 
+                        style={{ backgroundColor: color.color }}
+                      />
+                      <span>{color.label}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="flex justify-between pt-4 border-t border-slate-700">
+          {isEdit && onDelete && (
+            <Button
+              onClick={handleDelete}
+              variant="destructive"
+              size="sm"
+              className="bg-red-600 hover:bg-red-700"
+            >
+              <Trash2 className="h-4 w-4 mr-1" />
+              Delete
+            </Button>
+          )}
+          
+          <div className="flex space-x-2 ml-auto">
+            <Button
+              onClick={() => setIsOpen(false)}
+              variant="outline"
+              size="sm"
+              className="border-slate-600 text-slate-300 hover:bg-slate-800"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSave}
+              size="sm"
+              className="bg-cyan-600 hover:bg-cyan-700"
+              disabled={!formData.title.trim()}
+            >
+              {isEdit ? 'Update' : 'Add'} Chart
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function Dashboard() {
+  // Chart management state
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
+  const [addDialogOpen, setAddDialogOpen] = useState(false)
+  const [selectedChart, setSelectedChart] = useState<any>(null)
+
   // Define chart items with their data
   const [chartItems, setChartItems] = useState([
     {
@@ -277,6 +443,106 @@ export function Dashboard() {
     localStorage.setItem('fakieh-dashboard-charts', JSON.stringify(chartItems))
   }, [chartItems])
 
+  // Chart management functions
+  const generateSampleData = (type: string, color: string): any => {
+    const colorMap: { [key: string]: string } = {
+      cyan: 'rgba(8, 145, 178, 0.8)',
+      green: 'rgba(34, 197, 94, 0.8)',
+      orange: 'rgba(245, 158, 11, 0.8)',
+      purple: 'rgba(168, 85, 247, 0.8)',
+      red: 'rgba(239, 68, 68, 0.8)',
+      blue: 'rgba(59, 130, 246, 0.8)'
+    }
+
+    const sampleLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+    const sampleData = [65, 78, 85, 72, 88, 92]
+    const selectedColor = colorMap[color] || colorMap.cyan
+
+    switch (type) {
+      case 'bar':
+        return {
+          labels: sampleLabels,
+          datasets: [{
+            label: 'Data',
+            data: sampleData,
+            backgroundColor: selectedColor,
+            borderColor: selectedColor,
+            borderWidth: 1
+          }]
+        }
+      case 'doughnut':
+      case 'pie':
+        return {
+          labels: ['A', 'B', 'C', 'D'],
+          datasets: [{
+            data: [30, 25, 25, 20],
+            backgroundColor: [
+              selectedColor,
+              selectedColor.replace('0.8)', '0.6)'),
+              selectedColor.replace('0.8)', '0.4)'),
+              selectedColor.replace('0.8)', '0.2)')
+            ],
+            borderColor: [
+              selectedColor,
+              selectedColor,
+              selectedColor,
+              selectedColor
+            ],
+            borderWidth: 2
+          }]
+        }
+      default: // line
+        return {
+          labels: sampleLabels,
+          datasets: [{
+            label: 'Data',
+            data: sampleData,
+            borderColor: selectedColor,
+            backgroundColor: selectedColor.replace('0.8)', '0.1)'),
+            tension: 0.4,
+            borderWidth: 2,
+            fill: true
+          }]
+        }
+    }
+  }
+
+  const handleSaveChart = (formData: ChartFormData, chartId?: string) => {
+    if (chartId) {
+      // Edit existing chart
+      setChartItems(prev => prev.map(chart => 
+        chart.id === chartId 
+          ? { 
+              ...chart, 
+              title: formData.title, 
+              type: formData.type,
+              color: formData.color,
+              data: generateSampleData(formData.type, formData.color)
+            }
+          : chart
+      ))
+    } else {
+      // Add new chart
+      const newChart = {
+        id: `chart-${Date.now()}`,
+        type: formData.type,
+        title: formData.title,
+        color: formData.color,
+        data: generateSampleData(formData.type, formData.color)
+      }
+      setChartItems(prev => [...prev, newChart])
+    }
+  }
+
+  const handleDeleteChart = (chartId: string) => {
+    setChartItems(prev => prev.filter(chart => chart.id !== chartId))
+  }
+
+  const handleEditChart = (chart: any) => {
+    setSelectedChart(chart)
+    setEditDialogOpen(true)
+  }
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -324,6 +590,14 @@ export function Dashboard() {
             </div>
 
             <div className="flex items-center space-x-2">
+              <Button
+                onClick={() => setAddDialogOpen(true)}
+                size="sm"
+                className="bg-cyan-600 hover:bg-cyan-700 text-white text-xs"
+              >
+                <Plus className="h-3 w-3 mr-1" />
+                Add New Chart
+              </Button>
               <Button
                 onClick={resetLayout}
                 size="sm"
@@ -406,7 +680,26 @@ export function Dashboard() {
                   <div className="chart-container bg-slate-950/50 border border-slate-700/30 rounded-lg p-4 backdrop-blur-sm
                                   hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/20
                                   transition-all duration-300 group/chart cursor-pointer
-                                  hover:bg-slate-900/60 hover:scale-[1.02]">
+                                  hover:bg-slate-900/60 hover:scale-[1.02] relative">
+                    
+                    {/* Chart Management Buttons */}
+                    <div className="absolute top-2 left-2 opacity-0 group-hover/chart:opacity-100 transition-all duration-300 z-20 flex space-x-1">
+                      <button
+                        onClick={() => handleEditChart(chart)}
+                        className="p-1.5 bg-slate-800/90 hover:bg-cyan-600/90 rounded-md border border-slate-600 hover:border-cyan-500 transition-all duration-200"
+                        title="Edit Chart"
+                      >
+                        <Edit2 className="h-3 w-3 text-cyan-400 hover:text-white" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteChart(chart.id)}
+                        className="p-1.5 bg-slate-800/90 hover:bg-red-600/90 rounded-md border border-slate-600 hover:border-red-500 transition-all duration-200"
+                        title="Delete Chart"
+                      >
+                        <Trash2 className="h-3 w-3 text-red-400 hover:text-white" />
+                      </button>
+                    </div>
+
                     <ChartComponent
                       type={chart.type as 'line' | 'bar' | 'doughnut'}
                       data={chart.data}
@@ -483,6 +776,22 @@ export function Dashboard() {
             </div>
           </div>
         </div>
+
+        {/* Chart Management Dialogs */}
+        <ChartManagementDialog
+          isOpen={addDialogOpen}
+          setIsOpen={setAddDialogOpen}
+          onSave={handleSaveChart}
+        />
+
+        <ChartManagementDialog
+          chart={selectedChart}
+          isEdit={true}
+          isOpen={editDialogOpen}
+          setIsOpen={setEditDialogOpen}
+          onSave={handleSaveChart}
+          onDelete={handleDeleteChart}
+        />
       </div>
     </WaterSystemLayout>
   )
