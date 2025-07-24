@@ -99,7 +99,7 @@ function ChartWidget({
                       border border-cyan-500/30 backdrop-blur-sm rounded-lg 
                       shadow-2xl shadow-cyan-500/20 transform-gpu perspective-1000
                       hover:shadow-cyan-400/40 hover:border-cyan-400/50 
-                      transition-all duration-500 ease-out group-hover:scale-[1.02]
+                      transition-all duration-500 ease-out group-hover:scale-[1.01]
                       before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent 
                       before:via-cyan-500/10 before:to-transparent before:rounded-lg before:opacity-0 
                       before:hover:opacity-100 before:transition-opacity before:duration-500">
@@ -122,23 +122,35 @@ function ChartWidget({
               </div>
             </div>
             
-            {/* Control Buttons with Glow Effects */}
-            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            {/* Control Buttons with Enhanced Responsiveness */}
+            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30">
               <button
-                onClick={onEdit}
-                className="h-7 w-7 p-0 rounded-full bg-slate-800/50 border border-cyan-400/30 
-                           text-cyan-400 hover:text-cyan-300 hover:bg-cyan-400/10 hover:border-cyan-300/50
-                           hover:shadow-lg hover:shadow-cyan-400/30 transition-all duration-300 backdrop-blur-sm"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onEdit()
+                }}
+                className="h-7 w-7 p-0 rounded-full bg-slate-800/80 border border-cyan-400/30 
+                           text-cyan-400 hover:text-cyan-300 hover:bg-cyan-400/20 hover:border-cyan-300/70
+                           hover:shadow-lg hover:shadow-cyan-400/40 hover:scale-110
+                           transition-all duration-300 backdrop-blur-sm cursor-pointer"
+                title="Edit Chart Settings"
               >
                 <Settings className="h-3 w-3 mx-auto" />
               </button>
               <button
-                onClick={onDelete}
-                className="h-7 w-7 p-0 rounded-full bg-slate-800/50 border border-red-400/30 
-                           text-red-400 hover:text-red-300 hover:bg-red-400/10 hover:border-red-300/50
-                           hover:shadow-lg hover:shadow-red-400/30 transition-all duration-300 backdrop-blur-sm"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onDelete()
+                }}
+                className="h-7 w-7 p-0 rounded-full bg-slate-800/80 border border-red-400/30 
+                           text-red-400 hover:text-red-300 hover:bg-red-400/20 hover:border-red-300/70
+                           hover:shadow-lg hover:shadow-red-400/40 hover:scale-110
+                           transition-all duration-300 backdrop-blur-sm cursor-pointer"
+                title="Delete Chart"
               >
-                ×
+                <X className="h-3 w-3 mx-auto" />
               </button>
             </div>
           </div>
@@ -148,8 +160,8 @@ function ChartWidget({
         <div className="px-4 pb-4">
           <div className="h-48 relative rounded-lg bg-slate-950/50 border border-slate-700/30 
                           overflow-hidden backdrop-blur-sm group/chart cursor-pointer
-                          transition-all duration-700 hover:bg-slate-900/60 hover:border-cyan-400/60
-                          hover:shadow-2xl hover:shadow-cyan-500/30 hover:scale-[1.05]
+                          transition-all duration-500 hover:bg-slate-900/60 hover:border-cyan-400/60
+                          hover:shadow-2xl hover:shadow-cyan-500/30 hover:scale-[1.02]
                           hover:rotate-x-1 hover:rotate-y-1 transform-gpu perspective-1000">
             
             {/* Enhanced Floating Particles */}
