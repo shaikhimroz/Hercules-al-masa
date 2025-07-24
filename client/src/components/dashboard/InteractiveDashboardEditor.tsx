@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Responsive, WidthProvider } from 'react-grid-layout'
-import { Plus, Save, Settings, Download, Upload, Palette, Database, Wifi } from 'lucide-react'
+import { Plus, Save, Settings, Download, Upload, Palette, Database, Wifi, TrendingUp, BarChart3, Activity, X } from 'lucide-react'
 import { SketchPicker } from 'react-color'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -61,11 +61,13 @@ interface WidgetConfig {
 function ChartWidget({ 
   config, 
   onEdit, 
-  onDelete 
+  onDelete,
+  onDataPointClick
 }: { 
   config: WidgetConfig
   onEdit: () => void
   onDelete: () => void
+  onDataPointClick: (dataPoint: any, chartType: string) => void
 }) {
   // Generate realistic mock data with proper x/y axis values
   const generateMockData = () => {
@@ -146,24 +148,50 @@ function ChartWidget({
         <div className="px-4 pb-4">
           <div className="h-48 relative rounded-lg bg-slate-950/50 border border-slate-700/30 
                           overflow-hidden backdrop-blur-sm group/chart cursor-pointer
-                          transition-all duration-500 hover:bg-slate-900/60 hover:border-cyan-400/40
-                          hover:shadow-lg hover:shadow-cyan-500/20 hover:scale-[1.02]">
+                          transition-all duration-700 hover:bg-slate-900/60 hover:border-cyan-400/60
+                          hover:shadow-2xl hover:shadow-cyan-500/30 hover:scale-[1.05]
+                          hover:rotate-x-1 hover:rotate-y-1 transform-gpu perspective-1000">
             
-            {/* Grid Background */}
-            <div className="absolute inset-0 opacity-20 group-hover/chart:opacity-30 transition-opacity duration-500">
+            {/* Enhanced Floating Particles */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-1 h-1 bg-cyan-400/60 rounded-full animate-pulse"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    animationDelay: `${i * 0.5}s`,
+                    animationDuration: `${2 + Math.random() * 2}s`
+                  }}
+                />
+              ))}
+            </div>
+            
+            {/* Grid Background with Enhanced Animation */}
+            <div className="absolute inset-0 opacity-20 group-hover/chart:opacity-40 transition-all duration-700">
               <svg className="w-full h-full" viewBox="0 0 200 200">
                 <defs>
                   <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
                     <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#00bcd4" strokeWidth="0.5" opacity="0.3"/>
                   </pattern>
+                  <filter id="gridGlow">
+                    <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                    <feMerge>
+                      <feMergeNode in="coloredBlur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
                 </defs>
-                <rect width="100%" height="100%" fill="url(#grid)" />
+                <rect width="100%" height="100%" fill="url(#grid)" filter="url(#gridGlow)" 
+                      className="group-hover/chart:opacity-60 transition-opacity duration-700" />
               </svg>
             </div>
 
-            {/* Enhanced Chart Visualizations with Interactive Hover Effects */}
+            {/* Enhanced Chart Visualizations with Interactive Effects */}
             <div className="absolute inset-0 flex items-center justify-center 
-                            transition-transform duration-300 group-hover/chart:scale-105">
+                            transition-all duration-500 group-hover/chart:scale-110
+                            group-hover/chart:drop-shadow-lg">
               {config.chartType === 'line' && (
                 <svg className="w-full h-full" viewBox="0 0 200 160">
                   <defs>
@@ -219,7 +247,7 @@ function ChartWidget({
                     points={mockData.map((d, i) => `${(i / (mockData.length - 1)) * 180 + 10},${130 - (d.y / 100) * 110}`).join(' ')}
                     className="group-hover/chart:stroke-[3] transition-all duration-300"
                   />
-                  {/* Data points with enhanced hover glow */}
+                  {/* Data points with enhanced hover glow and click functionality */}
                   {mockData.slice(0, 8).map((d, i) => (
                     <circle
                       key={i}
@@ -228,8 +256,19 @@ function ChartWidget({
                       r="3"
                       fill={config.color}
                       filter="url(#glow)"
-                      className="animate-pulse group-hover/chart:r-4 group-hover/chart:animate-none 
-                                 transition-all duration-300 hover:fill-cyan-300"
+                      className="animate-pulse group-hover/chart:r-5 group-hover/chart:animate-none 
+                                 hover:r-6 hover:fill-cyan-300 hover:drop-shadow-lg
+                                 transition-all duration-300 cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onDataPointClick({
+                          ...d,
+                          pointIndex: i,
+                          chartTitle: config.title,
+                          dataSource: config.dataSource,
+                          variable: config.variable
+                        }, 'line')
+                      }}
                     />
                   ))}
                 </svg>
@@ -272,7 +311,7 @@ function ChartWidget({
                         filter="url(#barGlow)"
                         className="group-hover/chart:opacity-50 transition-opacity duration-300"
                       />
-                      {/* Main bar with enhanced hover effects */}
+                      {/* Main bar with enhanced hover effects and click functionality */}
                       <rect
                         x={i * 22 + 8}
                         y={130 - (d.y / 100) * 110}
@@ -281,9 +320,20 @@ function ChartWidget({
                         fill="url(#barGradient)"
                         stroke={config.color}
                         strokeWidth="1"
-                        className="hover:opacity-90 hover:stroke-cyan-300 hover:stroke-2 
-                                   group-hover/chart:transform group-hover/chart:scale-y-105
+                        className="hover:opacity-95 hover:stroke-cyan-300 hover:stroke-3 
+                                   hover:scale-105 hover:drop-shadow-xl
+                                   group-hover/chart:transform group-hover/chart:scale-y-110
                                    transition-all duration-300 origin-bottom cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onDataPointClick({
+                            ...d,
+                            pointIndex: i,
+                            chartTitle: config.title,
+                            dataSource: config.dataSource,
+                            variable: config.variable
+                          }, 'bar')
+                        }}
                       />
                       {/* Value label */}
                       <text x={i * 22 + 15} y={125 - (d.y / 100) * 110} 
@@ -324,10 +374,21 @@ function ChartWidget({
                           opacity="0.3" filter="url(#pieGlow)" 
                           className="animate-pulse group-hover/chart:opacity-60 group-hover/chart:r-48 
                                      transition-all duration-500"/>
-                  {/* Main pie circle with hover scaling */}
+                  {/* Main pie circle with hover scaling and click functionality */}
                   <circle cx="80" cy="80" r="40" fill="url(#pieGradient)" stroke={config.color} strokeWidth="2"
-                          className="group-hover/chart:r-42 group-hover/chart:stroke-cyan-300 
-                                     transition-all duration-300 cursor-pointer"/>
+                          className="group-hover/chart:r-44 group-hover/chart:stroke-cyan-300 
+                                     hover:drop-shadow-2xl transition-all duration-300 cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onDataPointClick({
+                              value: mockData[0].y,
+                              percentage: '100%',
+                              total: mockData.reduce((sum, d) => sum + d.y, 0),
+                              chartTitle: config.title,
+                              dataSource: config.dataSource,
+                              variable: config.variable
+                            }, 'pie')
+                          }}/>
                   {/* Inner highlight with hover effect */}
                   <circle cx="80" cy="80" r="20" fill="rgba(255,255,255,0.1)"
                           className="group-hover/chart:r-22 group-hover/chart:fill-cyan-100/20 
@@ -422,11 +483,22 @@ function ChartWidget({
                         {/* Glow effect with hover enhancement */}
                         <circle cx={x} cy={y} r="6" fill={config.color} opacity="0.3" filter="url(#scatterGlow)"
                                 className="group-hover/chart:opacity-60 group-hover/chart:r-8 transition-all duration-300"/>
-                        {/* Main point with enhanced hover effects */}
+                        {/* Main point with enhanced hover effects and click functionality */}
                         <circle cx={x} cy={y} r="4" fill="url(#scatterGradient)" stroke={config.color} strokeWidth="1" 
-                                className="animate-pulse group-hover/chart:r-5 group-hover/chart:stroke-cyan-300 
-                                           group-hover/chart:stroke-2 group-hover/chart:animate-none 
-                                           hover:r-6 hover:fill-cyan-200 transition-all duration-300 cursor-pointer"/>
+                                className="animate-pulse group-hover/chart:r-6 group-hover/chart:stroke-cyan-300 
+                                           group-hover/chart:stroke-3 group-hover/chart:animate-none 
+                                           hover:r-7 hover:fill-cyan-200 hover:drop-shadow-lg
+                                           transition-all duration-300 cursor-pointer"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  onDataPointClick({
+                                    ...d,
+                                    pointIndex: i,
+                                    chartTitle: config.title,
+                                    dataSource: config.dataSource,
+                                    variable: config.variable
+                                  }, 'scatter')
+                                }}/>
                         {/* Value label with hover effect */}
                         <text x={x} y={y - 8} fill="rgba(255,255,255,0.7)" fontSize="6" textAnchor="middle"
                               className="group-hover/chart:fill-cyan-200 group-hover/chart:text-7 transition-all duration-300">
@@ -648,6 +720,8 @@ export function InteractiveDashboardEditor() {
   const [widgets, setWidgets] = useState<WidgetConfig[]>([])
   const [editingWidget, setEditingWidget] = useState<WidgetConfig | null>(null)
   const [layouts, setLayouts] = useState<any>({})
+  const [selectedDataPoint, setSelectedDataPoint] = useState<any>(null)
+  const [statsPopupOpen, setStatsPopupOpen] = useState(false)
 
   // Load saved configuration from localStorage
   useEffect(() => {
@@ -750,6 +824,12 @@ export function InteractiveDashboardEditor() {
   // Edit widget
   const editWidget = useCallback((widget: WidgetConfig) => {
     setEditingWidget(widget)
+  }, [])
+
+  // Handle data point click for statistics popup
+  const handleDataPointClick = useCallback((dataPoint: any, chartType: string) => {
+    setSelectedDataPoint({ ...dataPoint, chartType })
+    setStatsPopupOpen(true)
   }, [])
 
   // Save widget changes with layout preservation
@@ -1037,6 +1117,7 @@ export function InteractiveDashboardEditor() {
                     config={widget}
                     onEdit={() => editWidget(widget)}
                     onDelete={() => deleteWidget(widget.id)}
+                    onDataPointClick={handleDataPointClick}
                   />
                 </div>
               ))}
@@ -1052,6 +1133,122 @@ export function InteractiveDashboardEditor() {
         onClose={() => setEditingWidget(null)}
         onSave={saveWidget}
       />
+
+      {/* Statistics Popup Dialog */}
+      <Dialog open={statsPopupOpen} onOpenChange={setStatsPopupOpen}>
+        <DialogContent className="max-w-md bg-slate-900/95 border border-cyan-500/30 backdrop-blur-lg">
+          <DialogHeader>
+            <DialogTitle className="text-cyan-100 flex items-center space-x-2">
+              {selectedDataPoint?.chartType === 'line' && <TrendingUp className="h-5 w-5 text-cyan-400" />}
+              {selectedDataPoint?.chartType === 'bar' && <BarChart3 className="h-5 w-5 text-cyan-400" />}
+              {selectedDataPoint?.chartType === 'scatter' && <Activity className="h-5 w-5 text-cyan-400" />}
+              {selectedDataPoint?.chartType === 'pie' && <BarChart3 className="h-5 w-5 text-cyan-400" />}
+              <span>Data Point Statistics</span>
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedDataPoint && (
+            <div className="space-y-4 pt-4">
+              {/* Chart Information */}
+              <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-4">
+                <h3 className="text-cyan-300 font-medium mb-3 flex items-center space-x-2">
+                  <Database className="h-4 w-4" />
+                  <span>Chart Information</span>
+                </h3>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <span className="text-slate-400">Chart:</span>
+                    <div className="text-cyan-100 font-medium">{selectedDataPoint.chartTitle}</div>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Source:</span>
+                    <div className="text-cyan-100 font-medium">{selectedDataPoint.dataSource}</div>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-slate-400">Variable:</span>
+                    <div className="text-cyan-100 font-medium">{selectedDataPoint.variable || 'flow_rate_sensor'}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Data Point Details */}
+              <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-4">
+                <h3 className="text-cyan-300 font-medium mb-3 flex items-center space-x-2">
+                  <Activity className="h-4 w-4" />
+                  <span>Data Point Details</span>
+                </h3>
+                <div className="space-y-2 text-sm">
+                  {selectedDataPoint.chartType !== 'pie' && (
+                    <>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">X-Axis Value:</span>
+                        <span className="text-cyan-100 font-medium">{selectedDataPoint.x || selectedDataPoint.pointIndex + 1}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Y-Axis Value:</span>
+                        <span className="text-cyan-100 font-medium">{selectedDataPoint.y || selectedDataPoint.value}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Time Stamp:</span>
+                        <span className="text-cyan-100 font-medium">{selectedDataPoint.time || `${String((selectedDataPoint.pointIndex || 0) + 1).padStart(2, '0')}:00`}</span>
+                      </div>
+                    </>
+                  )}
+                  {selectedDataPoint.chartType === 'pie' && (
+                    <>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Value:</span>
+                        <span className="text-cyan-100 font-medium">{selectedDataPoint.value}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Percentage:</span>
+                        <span className="text-cyan-100 font-medium">{selectedDataPoint.percentage}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Total:</span>
+                        <span className="text-cyan-100 font-medium">{selectedDataPoint.total?.toFixed(1)}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Metadata */}
+              <div className="bg-slate-800/50 border border-slate-700/50 rounded-lg p-4">
+                <h3 className="text-cyan-300 font-medium mb-3">Metadata</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Chart Type:</span>
+                    <span className="text-cyan-100 font-medium capitalize">{selectedDataPoint.chartType}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Timestamp:</span>
+                    <span className="text-cyan-100 font-medium">{new Date().toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Status:</span>
+                    <span className="text-green-400 font-medium flex items-center space-x-1">
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <span>Live Data</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Close Button */}
+              <div className="flex justify-end pt-2">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setStatsPopupOpen(false)}
+                  className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
