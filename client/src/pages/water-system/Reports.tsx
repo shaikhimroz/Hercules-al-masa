@@ -861,10 +861,16 @@ function ReportTable({
   // Define which columns are editable
   const getEditableColumns = (type: string) => {
     switch (type) {
+      case 'daily':
+        return ['No Of Batches', 'Sum SP', 'Sum Act', 'Err Kg', 'Err %', ...customColumns]
+      case 'weekly':
+        return ['No Of Batches', 'Sum SP', 'Sum Act', 'Err Kg', 'Err %', ...customColumns]
+      case 'monthly':
+        return ['No Of Batches', 'Sum SP', 'Sum Act', 'Err Kg', 'Err %', ...customColumns]
       case 'detailed':
-        return ['Batch ID', 'Product', 'Yield', 'Operator', 'Notes', 'Temperature', 'Pressure', 'pH Level', ...customColumns]
+        return ['Set Point', 'Actual', 'Err Kg', 'Err %', ...customColumns]
       case 'material':
-        return ['Material', 'Consumed', 'Unit Cost', 'Total Cost', 'Supplier', 'Quality Grade', 'Storage Location', ...customColumns]
+        return ['Planned KG', 'Actual KG', 'Difference %', ...customColumns]
       default:
         return customColumns
     }
@@ -1036,73 +1042,52 @@ const generateMockData = (type: string, columnValues?: Record<string, string[]>)
   switch (type) {
     case 'daily':
       return Array.from({ length: 12 }, (_, i) => ({
-        time: `${String(i + 6).padStart(2, '0')}:00`,
-        facility: facilities[i % facilities.length],
-        production: `${(2000 + Math.random() * 1000).toFixed(0)} L/hr`,
-        quality: `${(95 + Math.random() * 4).toFixed(1)}%`,
-        energy: `${(150 + Math.random() * 50).toFixed(0)} kWh`,
-        efficiency: `${(85 + Math.random() * 10).toFixed(1)}%`,
-        status: Math.random() > 0.8 ? 'Warning' : 'Normal'
+        product_name: products[i % products.length],
+        no_of_batches: Math.floor(Math.random() * 10 + 5),
+        sum_sp: (Math.random() * 1000 + 500).toFixed(1),
+        sum_act: (Math.random() * 1000 + 500).toFixed(1),
+        err_kg: (Math.random() * 50).toFixed(1),
+        err_percent: (Math.random() * 5).toFixed(2)
       }))
     
     case 'weekly':
-      return Array.from({ length: 7 }, (_, i) => {
-        const date = new Date()
-        date.setDate(date.getDate() - (6 - i))
-        return {
-          date: date.toLocaleDateString(),
-          facility: facilities[i % facilities.length],
-          total_production: `${(50000 + Math.random() * 20000).toFixed(0)} L`,
-          avg_quality: `${(94 + Math.random() * 5).toFixed(1)}%`,
-          total_energy: `${(3500 + Math.random() * 1000).toFixed(0)} kWh`,
-          downtime: `${(Math.random() * 4).toFixed(1)} hrs`,
-          efficiency: `${(88 + Math.random() * 10).toFixed(1)}%`
-        }
-      })
+      return Array.from({ length: 7 }, (_, i) => ({
+        product_name: products[i % products.length],
+        no_of_batches: Math.floor(Math.random() * 50 + 25),
+        sum_sp: (Math.random() * 7000 + 3000).toFixed(1),
+        sum_act: (Math.random() * 7000 + 3000).toFixed(1),
+        err_kg: (Math.random() * 200).toFixed(1),
+        err_percent: (Math.random() * 5).toFixed(2)
+      }))
     
     case 'monthly':
-      return Array.from({ length: 12 }, (_, i) => {
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-        return {
-          month: months[i],
-          facility: facilities[i % facilities.length],
-          production: `${(1.5 + Math.random() * 0.8).toFixed(1)}M L`,
-          quality: `${(92 + Math.random() * 6).toFixed(1)}%`,
-          energy: `${(100 + Math.random() * 40).toFixed(0)}K kWh`,
-          cost: `$${(50000 + Math.random() * 30000).toFixed(0)}`,
-          efficiency: `${(87 + Math.random() * 12).toFixed(1)}%`
-        }
-      })
+      return Array.from({ length: 12 }, (_, i) => ({
+        product_name: products[i % products.length],
+        no_of_batches: Math.floor(Math.random() * 200 + 100),
+        sum_sp: (Math.random() * 30000 + 15000).toFixed(1),
+        sum_act: (Math.random() * 30000 + 15000).toFixed(1),
+        err_kg: (Math.random() * 800).toFixed(1),
+        err_percent: (Math.random() * 5).toFixed(2)
+      }))
     
     case 'detailed':
-      return facilities.flatMap(facility =>
-        Array.from({ length: 3 }, (_, i) => ({
-          facility,
-          batch_id: batches[i % batches.length],
-          product: products[i % products.length],
-          start_time: new Date(Date.now() - Math.random() * 86400000).toLocaleTimeString(),
-          end_time: new Date(Date.now() - Math.random() * 43200000).toLocaleTimeString(),
-          yield: `${(85 + Math.random() * 12).toFixed(1)}%`,
-          operator: operators[i % operators.length],
-          notes: Math.random() > 0.7 ? 'Quality check required' : 'Completed successfully',
-          temperature: `${(75 + Math.random() * 10).toFixed(1)}°C`,
-          pressure: `${(2.1 + Math.random() * 0.8).toFixed(1)} bar`,
-          ph_level: `${(6.8 + Math.random() * 0.4).toFixed(1)}`
-        }))
-      )
+      return Array.from({ length: 15 }, (_, i) => ({
+        batch: `BATCH-${String(i + 1).padStart(3, '0')}`,
+        material_name: materials[i % materials.length],
+        code: `MAT-${String(i + 1).padStart(4, '0')}`,
+        set_point: (Math.random() * 100 + 50).toFixed(1),
+        actual: (Math.random() * 100 + 50).toFixed(1),
+        err_kg: (Math.random() * 10).toFixed(1),
+        err_percent: (Math.random() * 3).toFixed(2)
+      }))
     
     case 'material':
-      return materials.map((material, index) => ({
-        material,
-        consumed: `${(100 + Math.random() * 400).toFixed(0)} kg`,
-        unit_cost: `$${(2 + Math.random() * 8).toFixed(2)}/kg`,
-        total_cost: `$${(500 + Math.random() * 2000).toFixed(2)}`,
-        supplier: suppliers[index % suppliers.length],
-        delivery_date: new Date(Date.now() - Math.random() * 2592000000).toLocaleDateString(),
-        batch_number: batches[Math.floor(Math.random() * batches.length)],
-        quality_grade: ['A+', 'A', 'B+', 'B'][Math.floor(Math.random() * 4)],
-        storage_location: ['Warehouse A', 'Warehouse B', 'Cold Storage'][Math.floor(Math.random() * 3)],
-        expiry_date: new Date(Date.now() + Math.random() * 31536000000).toLocaleDateString()
+      return Array.from({ length: 10 }, (_, i) => ({
+        material_name: materials[i % materials.length],
+        code: `MAT-${String(i + 1).padStart(4, '0')}`,
+        planned_kg: (Math.random() * 500 + 100).toFixed(1),
+        actual_kg: (Math.random() * 500 + 100).toFixed(1),
+        difference_percent: ((Math.random() - 0.5) * 10).toFixed(2)
       }))
     
     default:
@@ -1114,15 +1099,15 @@ const generateMockData = (type: string, columnValues?: Record<string, string[]>)
 const getColumns = (type: string) => {
   switch (type) {
     case 'daily':
-      return ['Time', 'Facility', 'Production', 'Quality', 'Energy', 'Efficiency', 'Status']
+      return ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Err Kg', 'Err %']
     case 'weekly':
-      return ['Date', 'Facility', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime', 'Efficiency']
+      return ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Err Kg', 'Err %']
     case 'monthly':
-      return ['Month', 'Facility', 'Production', 'Quality', 'Energy', 'Cost', 'Efficiency']
+      return ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Err Kg', 'Err %']
     case 'detailed':
-      return ['Facility', 'Batch ID', 'Product', 'Start Time', 'End Time', 'Yield', 'Operator', 'Notes']
+      return ['Batch', 'Material Name', 'Code', 'Set Point', 'Actual', 'Err Kg', 'Err %']
     case 'material':
-      return ['Material', 'Consumed', 'Unit Cost', 'Total Cost', 'Supplier', 'Delivery Date', 'Batch Number']
+      return ['Material Name', 'Code', 'Planned KG', 'Actual KG', 'Difference %']
     default:
       return []
   }
@@ -1286,14 +1271,7 @@ export function Reports() {
   const getAllColumns = (type: string) => {
     const baseColumns = getColumns(type)
     const customCols = customColumns[type] || []
-    switch (type) {
-      case 'detailed':
-        return [...baseColumns, 'Temperature', 'Pressure', 'pH Level', ...customCols]
-      case 'material':
-        return [...baseColumns, 'Quality Grade', 'Storage Location', 'Expiry Date', ...customCols]
-      default:
-        return [...baseColumns, ...customCols]
-    }
+    return [...baseColumns, ...customCols]
   }
 
   return (
