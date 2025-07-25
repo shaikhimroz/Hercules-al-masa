@@ -125,7 +125,7 @@ function DraggableTab({ tab, isActive, onClick, onEdit, onDelete, isCustomizable
     opacity: isDragging ? 0.5 : 1,
   }
 
-  const Icon = tab.icon
+  const Icon = tab.icon || FileText
 
   return (
     <div
