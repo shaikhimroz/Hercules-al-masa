@@ -5,45 +5,140 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Calendar, FileText, Download, Printer, Filter, Moon, Sun, Settings, Shield, Search } from 'lucide-react'
+import { Textarea } from '@/components/ui/textarea'
+import { 
+  DndContext, 
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  horizontalListSortingStrategy
+} from '@dnd-kit/sortable'
+import {
+  useSortable
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Calendar, FileText, Download, Printer, Filter, Moon, Sun, Settings, Shield, Search, GripVertical, Edit3, Save, X } from 'lucide-react'
 
-// Report Tab Component
+// Draggable Tab Component
+interface DraggableTabProps {
+  tab: { id: string; label: string; icon: any }
+  activeTab: string
+  onTabChange: (tab: string) => void
+  isAdmin: boolean
+}
+
+function DraggableTab({ tab, activeTab, onTabChange, isAdmin }: DraggableTabProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: tab.id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  const Icon = tab.icon
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`
+        flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 
+        hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/25 cursor-pointer
+        ${activeTab === tab.id
+          ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-500/30 border border-cyan-400/50'
+          : 'bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 hover:text-cyan-300 border border-slate-600/50'
+        }
+        ${isDragging ? 'shadow-2xl shadow-cyan-500/50' : ''}
+      `}
+    >
+      {isAdmin && (
+        <div
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-cyan-300"
+        >
+          <GripVertical className="h-4 w-4" />
+        </div>
+      )}
+      <div onClick={() => onTabChange(tab.id)} className="flex items-center space-x-2">
+        <Icon className="h-4 w-4" />
+        <span>{tab.label}</span>
+      </div>
+    </div>
+  )
+}
+
+// Report Tab Component with Drag and Drop
 interface ReportTabsProps {
   activeTab: string
   onTabChange: (tab: string) => void
+  isAdmin: boolean
+  tabs: Array<{ id: string; label: string; icon: any }>
+  onTabsReorder: (tabs: Array<{ id: string; label: string; icon: any }>) => void
 }
 
-function ReportTabs({ activeTab, onTabChange }: ReportTabsProps) {
-  const tabs = [
-    { id: 'daily', label: 'Daily Report', icon: Calendar },
-    { id: 'weekly', label: 'Weekly Report', icon: Calendar },
-    { id: 'monthly', label: 'Monthly Report', icon: Calendar },
-    { id: 'detailed', label: 'Detailed Report', icon: FileText },
-    { id: 'material', label: 'Material Consumption Report', icon: Filter }
-  ]
+function ReportTabs({ activeTab, onTabChange, isAdmin, tabs, onTabsReorder }: ReportTabsProps) {
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (active.id !== over?.id) {
+      const oldIndex = tabs.findIndex((tab) => tab.id === active.id)
+      const newIndex = tabs.findIndex((tab) => tab.id === over?.id)
+      onTabsReorder(arrayMove(tabs, oldIndex, newIndex))
+    }
+  }
 
   return (
-    <div className="flex flex-wrap gap-2 mb-6">
-      {tabs.map((tab) => {
-        const Icon = tab.icon
-        return (
-          <button
-            key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            className={`
-              flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 
-              hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/25
-              ${activeTab === tab.id
-                ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-500/30 border border-cyan-400/50'
-                : 'bg-slate-800/70 text-slate-300 hover:bg-slate-700/80 hover:text-cyan-300 border border-slate-600/50'
-              }
-            `}
-          >
-            <Icon className="h-4 w-4" />
-            <span>{tab.label}</span>
-          </button>
-        )
-      })}
+    <div className="mb-6">
+      {isAdmin && (
+        <div className="mb-3 text-sm text-amber-300 flex items-center gap-2">
+          <Shield className="h-4 w-4" />
+          <span>Admin Mode: Drag tabs to reorder</span>
+        </div>
+      )}
+      <DndContext 
+        sensors={sensors} 
+        collisionDetection={closestCenter} 
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext items={tabs.map(tab => tab.id)} strategy={horizontalListSortingStrategy}>
+          <div className="flex flex-wrap gap-2">
+            {tabs.map((tab) => (
+              <DraggableTab
+                key={tab.id}
+                tab={tab}
+                activeTab={activeTab}
+                onTabChange={onTabChange}
+                isAdmin={isAdmin}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
     </div>
   )
 }
@@ -202,6 +297,82 @@ function ExportButtons({ onPrint, onExportCSV }: ExportButtonsProps) {
   )
 }
 
+// Admin Column Value Editor Component
+interface ColumnValueEditorProps {
+  column: string
+  currentValues: string[]
+  onValuesChange: (column: string, values: string[]) => void
+}
+
+function ColumnValueEditor({ column, currentValues, onValuesChange }: ColumnValueEditorProps) {
+  const [isEditing, setIsEditing] = useState(false)
+  const [tempValues, setTempValues] = useState(currentValues.join('\n'))
+
+  const handleSave = () => {
+    const newValues = tempValues.split('\n').filter(v => v.trim() !== '')
+    onValuesChange(column, newValues)
+    setIsEditing(false)
+  }
+
+  const handleCancel = () => {
+    setTempValues(currentValues.join('\n'))
+    setIsEditing(false)
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="text-sm font-medium text-cyan-300">{column}</label>
+        <Button
+          onClick={() => setIsEditing(!isEditing)}
+          variant="outline"
+          size="sm"
+          className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+        >
+          <Edit3 className="h-3 w-3" />
+        </Button>
+      </div>
+      
+      {isEditing ? (
+        <div className="space-y-2">
+          <Textarea
+            value={tempValues}
+            onChange={(e) => setTempValues(e.target.value)}
+            placeholder="Enter values (one per line)"
+            className="bg-slate-800/70 border-slate-600/50 text-white min-h-[100px]"
+          />
+          <div className="flex gap-2">
+            <Button
+              onClick={handleSave}
+              size="sm"
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              <Save className="h-3 w-3 mr-1" />
+              Save
+            </Button>
+            <Button
+              onClick={handleCancel}
+              variant="outline"
+              size="sm"
+              className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              <X className="h-3 w-3 mr-1" />
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-slate-800/50 p-2 rounded border border-slate-600/50 min-h-[60px]">
+          <div className="text-xs text-slate-400 mb-1">Current values ({currentValues.length}):</div>
+          <div className="text-sm text-slate-300 max-h-16 overflow-y-auto">
+            {currentValues.length > 0 ? currentValues.join(', ') : 'No values set'}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Admin Column Configuration Component
 interface AdminColumnConfigProps {
   reportType: string
@@ -209,9 +380,19 @@ interface AdminColumnConfigProps {
   visibleColumns: string[]
   onColumnToggle: (columns: string[]) => void
   isAdmin: boolean
+  columnValues: Record<string, string[]>
+  onColumnValuesChange: (column: string, values: string[]) => void
 }
 
-function AdminColumnConfig({ reportType, availableColumns, visibleColumns, onColumnToggle, isAdmin }: AdminColumnConfigProps) {
+function AdminColumnConfig({ 
+  reportType, 
+  availableColumns, 
+  visibleColumns, 
+  onColumnToggle, 
+  isAdmin,
+  columnValues,
+  onColumnValuesChange
+}: AdminColumnConfigProps) {
   if (!isAdmin) return null
 
   // Check if report type is batch-related
@@ -219,6 +400,12 @@ function AdminColumnConfig({ reportType, availableColumns, visibleColumns, onCol
     availableColumns.some(col => col.toLowerCase().includes('batch'))
 
   if (!isBatchRelated) return null
+
+  const batchRelatedColumns = availableColumns.filter(col => 
+    ['batch', 'product', 'material', 'supplier', 'operator'].some(keyword => 
+      col.toLowerCase().includes(keyword.toLowerCase())
+    )
+  )
 
   return (
     <Dialog>
@@ -235,64 +422,91 @@ function AdminColumnConfig({ reportType, availableColumns, visibleColumns, onCol
           Admin: Configure Columns
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-md">
+      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-2xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-amber-300 flex items-center gap-2">
             <Settings className="h-5 w-5" />
-            Admin Column Configuration
+            Admin Column Configuration - {reportType.charAt(0).toUpperCase() + reportType.slice(1)} Report
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-4">
-          <p className="text-slate-400 text-sm">
-            Configure which batch-related columns are visible in the {reportType} report:
-          </p>
-          <div className="space-y-3 max-h-64 overflow-y-auto">
-            {availableColumns.map((column) => (
-              <div key={column} className="flex items-center space-x-3">
-                <Checkbox
-                  id={column}
-                  checked={visibleColumns.includes(column)}
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      onColumnToggle([...visibleColumns, column])
-                    } else {
-                      onColumnToggle(visibleColumns.filter(col => col !== column))
-                    }
-                  }}
-                  className="border-slate-600 data-[state=checked]:bg-cyan-600 data-[state=checked]:border-cyan-600"
-                />
-                <label 
-                  htmlFor={column} 
-                  className="text-sm text-slate-300 hover:text-white cursor-pointer flex-1"
-                >
-                  {column}
-                </label>
+        
+        <div className="space-y-6">
+          {/* Column Visibility */}
+          <div>
+            <h4 className="text-lg font-semibold text-white mb-3">Column Visibility</h4>
+            <p className="text-slate-400 text-sm mb-4">
+              Select which columns are visible in the {reportType} report:
+            </p>
+            <div className="grid grid-cols-2 gap-3 max-h-48 overflow-y-auto">
+              {availableColumns.map((column) => (
+                <div key={column} className="flex items-center space-x-3">
+                  <Checkbox
+                    id={column}
+                    checked={visibleColumns.includes(column)}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        onColumnToggle([...visibleColumns, column])
+                      } else {
+                        onColumnToggle(visibleColumns.filter(col => col !== column))
+                      }
+                    }}
+                    className="border-slate-600 data-[state=checked]:bg-cyan-600 data-[state=checked]:border-cyan-600"
+                  />
+                  <label 
+                    htmlFor={column} 
+                    className="text-sm text-slate-300 hover:text-white cursor-pointer flex-1"
+                  >
+                    {column}
+                  </label>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 pt-4 border-t border-slate-700">
+              <Button
+                onClick={() => onColumnToggle(availableColumns)}
+                variant="outline"
+                size="sm"
+                className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+              >
+                Select All
+              </Button>
+              <Button
+                onClick={() => onColumnToggle([])}
+                variant="outline"
+                size="sm"
+                className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+              >
+                Clear All
+              </Button>
+            </div>
+          </div>
+
+          {/* Column Value Configuration for Batch-Related Columns */}
+          {batchRelatedColumns.length > 0 && (
+            <div>
+              <h4 className="text-lg font-semibold text-white mb-3">Batch-Related Column Values</h4>
+              <p className="text-slate-400 text-sm mb-4">
+                Configure custom values for batch-related columns. These values will be used in dropdown selectors and data generation:
+              </p>
+              <div className="space-y-4">
+                {batchRelatedColumns.map((column) => (
+                  <ColumnValueEditor
+                    key={column}
+                    column={column}
+                    currentValues={columnValues[column] || []}
+                    onValuesChange={onColumnValuesChange}
+                  />
+                ))}
               </div>
-            ))}
-          </div>
-          <div className="flex justify-end gap-2 pt-4 border-t border-slate-700">
-            <Button
-              onClick={() => onColumnToggle(availableColumns)}
-              variant="outline"
-              size="sm"
-              className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
-            >
-              Select All
-            </Button>
-            <Button
-              onClick={() => onColumnToggle([])}
-              variant="outline"
-              size="sm"
-              className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
-            >
-              Clear All
-            </Button>
-          </div>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
   )
 }
+
+
 
 // Report Table Component
 interface ReportTableProps {
@@ -301,9 +515,11 @@ interface ReportTableProps {
   title: string
   reportType: string
   isAdmin: boolean
+  columnValues: Record<string, string[]>
+  onColumnValuesChange: (column: string, values: string[]) => void
 }
 
-function ReportTable({ data, columns, title, reportType, isAdmin }: ReportTableProps) {
+function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, onColumnValuesChange }: ReportTableProps) {
   const [visibleColumns, setVisibleColumns] = useState(columns)
   
   // Define all available columns for batch-related reports
@@ -336,6 +552,8 @@ function ReportTable({ data, columns, title, reportType, isAdmin }: ReportTableP
             visibleColumns={visibleColumns}
             onColumnToggle={setVisibleColumns}
             isAdmin={isAdmin}
+            columnValues={columnValues}
+            onColumnValuesChange={onColumnValuesChange}
           />
         </div>
       )}
@@ -421,10 +639,13 @@ function DarkModeToggle() {
 
 
 // Mock Data Generator
-const generateMockData = (type: string) => {
+const generateMockData = (type: string, columnValues?: Record<string, string[]>) => {
   const facilities = ['Riyadh Central', 'Jeddah West', 'Dammam East', 'Medina North', 'Mecca South']
-  const products = ['Water Treatment A', 'Water Treatment B', 'Filtration System', 'Chemical Dosing']
-  const batches = ['BATCH-001', 'BATCH-002', 'BATCH-003', 'BATCH-004']
+  const products = columnValues?.['Product'] || ['Water Treatment A', 'Water Treatment B', 'Filtration System', 'Chemical Dosing']
+  const batches = columnValues?.['Batch ID'] || ['BATCH-001', 'BATCH-002', 'BATCH-003', 'BATCH-004']
+  const materials = columnValues?.['Material'] || ['Chlorine', 'Coagulant', 'pH Buffer', 'Flocculant', 'Carbon Filter']
+  const suppliers = columnValues?.['Supplier'] || ['ChemCorp', 'AquaSupply', 'WaterTech']
+  const operators = columnValues?.['Operator'] || ['Operator 1', 'Operator 2', 'Operator 3']
   
   switch (type) {
     case 'daily':
@@ -476,7 +697,7 @@ const generateMockData = (type: string) => {
           start_time: new Date(Date.now() - Math.random() * 86400000).toLocaleTimeString(),
           end_time: new Date(Date.now() - Math.random() * 43200000).toLocaleTimeString(),
           yield: `${(85 + Math.random() * 12).toFixed(1)}%`,
-          operator: `Operator ${i + 1}`,
+          operator: operators[i % operators.length],
           notes: Math.random() > 0.7 ? 'Quality check required' : 'Completed successfully',
           temperature: `${(75 + Math.random() * 10).toFixed(1)}°C`,
           pressure: `${(2.1 + Math.random() * 0.8).toFixed(1)} bar`,
@@ -485,13 +706,12 @@ const generateMockData = (type: string) => {
       )
     
     case 'material':
-      const materials = ['Chlorine', 'Coagulant', 'pH Buffer', 'Flocculant', 'Carbon Filter']
-      return materials.map(material => ({
+      return materials.map((material, index) => ({
         material,
         consumed: `${(100 + Math.random() * 400).toFixed(0)} kg`,
         unit_cost: `$${(2 + Math.random() * 8).toFixed(2)}/kg`,
         total_cost: `$${(500 + Math.random() * 2000).toFixed(2)}`,
-        supplier: ['ChemCorp', 'AquaSupply', 'WaterTech'][Math.floor(Math.random() * 3)],
+        supplier: suppliers[index % suppliers.length],
         delivery_date: new Date(Date.now() - Math.random() * 2592000000).toLocaleDateString(),
         batch_number: batches[Math.floor(Math.random() * batches.length)],
         quality_grade: ['A+', 'A', 'B+', 'B'][Math.floor(Math.random() * 4)],
@@ -536,12 +756,41 @@ export function Reports() {
     shift: ''
   })
 
+  // Default tabs configuration
+  const [tabs, setTabs] = useState([
+    { id: 'daily', label: 'Daily Report', icon: Calendar },
+    { id: 'weekly', label: 'Weekly Report', icon: Calendar },
+    { id: 'monthly', label: 'Monthly Report', icon: Calendar },
+    { id: 'detailed', label: 'Detailed Report', icon: FileText },
+    { id: 'material', label: 'Material Consumption Report', icon: Filter }
+  ])
+
+  // Column values configuration for batch-related columns
+  const [columnValues, setColumnValues] = useState<Record<string, string[]>>({
+    'Batch ID': ['BATCH-001', 'BATCH-002', 'BATCH-003', 'BATCH-004'],
+    'Product': ['Water Treatment A', 'Water Treatment B', 'Filtration System', 'Chemical Dosing'],
+    'Material': ['Chlorine', 'Coagulant', 'pH Buffer', 'Flocculant', 'Carbon Filter'],
+    'Supplier': ['ChemCorp', 'AquaSupply', 'WaterTech', 'PureTech Solutions'],
+    'Operator': ['Operator 1', 'Operator 2', 'Operator 3', 'Operator 4']
+  })
+
+  const handleTabsReorder = (newTabs: Array<{ id: string; label: string; icon: any }>) => {
+    setTabs(newTabs)
+  }
+
+  const handleColumnValuesChange = (column: string, values: string[]) => {
+    setColumnValues(prev => ({
+      ...prev,
+      [column]: values
+    }))
+  }
+
   const handlePrint = () => {
     window.print()
   }
 
   const handleExportCSV = () => {
-    const data = generateMockData(activeTab)
+    const data = generateMockData(activeTab, columnValues)
     const columns = getColumns(activeTab)
     
     const csvContent = "data:text/csv;charset=utf-8," + 
@@ -610,7 +859,13 @@ export function Reports() {
         </div>
 
         {/* Report Navigation Tabs */}
-        <ReportTabs activeTab={activeTab} onTabChange={setActiveTab} />
+        <ReportTabs 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab} 
+          isAdmin={isAdmin}
+          tabs={tabs}
+          onTabsReorder={handleTabsReorder}
+        />
 
         {/* Filters Section */}
         <ReportFilters filters={filters} onFilterChange={setFilters} />
@@ -620,11 +875,13 @@ export function Reports() {
 
         {/* Report Table */}
         <ReportTable
-          data={generateMockData(activeTab)}
+          data={generateMockData(activeTab, columnValues)}
           columns={getColumns(activeTab)}
           title={getReportTitle(activeTab)}
           reportType={activeTab}
           isAdmin={isAdmin}
+          columnValues={columnValues}
+          onColumnValuesChange={handleColumnValuesChange}
         />
 
         {/* Footer Stats */}
