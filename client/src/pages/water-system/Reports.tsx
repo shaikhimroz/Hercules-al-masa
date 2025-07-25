@@ -125,7 +125,16 @@ function DraggableTab({ tab, isActive, onClick, onEdit, onDelete, isCustomizable
     opacity: isDragging ? 0.5 : 1,
   }
 
-  const Icon = tab.icon || FileText
+  // Ensure icon is a proper React component
+  const getIcon = () => {
+    if (typeof tab.icon === 'function') {
+      return tab.icon
+    }
+    // Fallback to FileText if icon is invalid
+    return FileText
+  }
+  
+  const Icon = getIcon()
 
   return (
     <div
@@ -811,6 +820,22 @@ function TabSpecificFilters({ tabId }: { tabId: string }) {
   )
 }
 
+// Helper function to get proper icon component based on tab ID
+const getIconComponent = (tabId: string) => {
+  switch (tabId) {
+    case 'daily':
+    case 'weekly':
+    case 'monthly':
+      return Calendar
+    case 'detailed':
+      return FileText
+    case 'material':
+      return Filter
+    default:
+      return FileText
+  }
+}
+
 export function Reports() {
   const [activeTab, setActiveTab] = useState('daily')
   const [isCustomizable, setIsCustomizable] = useState(false)
@@ -840,7 +865,14 @@ export function Reports() {
     const savedCustomization = localStorage.getItem('reports-customization')
     if (savedCustomization) {
       const parsed = JSON.parse(savedCustomization)
-      setTabs(parsed.tabs || tabs)
+      // Restore tabs but ensure icons are proper React components
+      if (parsed.tabs) {
+        const restoredTabs = parsed.tabs.map((tab: any) => ({
+          ...tab,
+          icon: getIconComponent(tab.id) // Use a function to get the proper icon
+        }))
+        setTabs(restoredTabs)
+      }
       setCustomHeaders(parsed.headers || customHeaders)
     }
   }, [])
