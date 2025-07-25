@@ -881,7 +881,7 @@ function ReportTable({
 
   const handleCellSave = (rowIndex: number, column: string, newValue: string) => {
     const newData = [...tableData]
-    const columnKey = column.toLowerCase().replace(/\s+/g, '_')
+    const columnKey = column.toLowerCase().replace(/\s+/g, '_').replace(/%/g, 'percent')
     newData[rowIndex] = { ...newData[rowIndex], [columnKey]: newValue }
     setTableData(newData)
     if (onDataChange) {
@@ -992,7 +992,7 @@ function ReportTable({
                       `}
                     >
                       <EditableCell
-                        value={row[column.toLowerCase().replace(/\s+/g, '_')] || ''}
+                        value={row[column.toLowerCase().replace(/\s+/g, '_').replace(/%/g, 'percent')] || ''}
                         onSave={(newValue) => handleCellSave(rowIndex, column, newValue)}
                         isAdmin={isAdmin}
                         isEditable={editableColumns.includes(column)}
@@ -1042,73 +1042,78 @@ const generateMockData = (type: string, columnValues?: Record<string, string[]>)
   switch (type) {
     case 'daily':
       const dailyData = [
-        { product_name: 'Water Treatment A', no_of_batches: 8, sum_sp: 750.5, sum_act: 748.2, err_kg: 2.3, err_percent: 0.31 },
-        { product_name: 'Water Treatment B', no_of_batches: 12, sum_sp: 980.0, sum_act: 985.4, err_kg: 5.4, err_percent: 0.55 },
-        { product_name: 'Filtration System', no_of_batches: 6, sum_sp: 650.8, sum_act: 649.1, err_kg: 1.7, err_percent: 0.26 },
-        { product_name: 'Chemical Dosing', no_of_batches: 15, sum_sp: 1200.0, sum_act: 1205.8, err_kg: 5.8, err_percent: 0.48 },
-        { product_name: 'UV Treatment', no_of_batches: 9, sum_sp: 820.4, sum_act: 818.9, err_kg: 1.5, err_percent: 0.18 },
-        { product_name: 'Reverse Osmosis', no_of_batches: 11, sum_sp: 1150.2, sum_act: 1148.7, err_kg: 1.5, err_percent: 0.13 },
-        { product_name: 'Coagulation Process', no_of_batches: 7, sum_sp: 580.6, sum_act: 582.1, err_kg: 1.5, err_percent: 0.26 },
-        { product_name: 'Disinfection', no_of_batches: 14, sum_sp: 1080.0, sum_act: 1077.3, err_kg: 2.7, err_percent: 0.25 }
+        { product_name: 'Water Treatment A', no_of_batches: 8, sum_sp: '750.5', sum_act: '748.2', err_kg: '2.3', err_percent: '0.31%' },
+        { product_name: 'Water Treatment B', no_of_batches: 12, sum_sp: '980.0', sum_act: '985.4', err_kg: '5.4', err_percent: '0.55%' },
+        { product_name: 'Filtration System', no_of_batches: 6, sum_sp: '650.8', sum_act: '649.1', err_kg: '1.7', err_percent: '0.26%' },
+        { product_name: 'Chemical Dosing', no_of_batches: 15, sum_sp: '1200.0', sum_act: '1205.8', err_kg: '5.8', err_percent: '0.48%' },
+        { product_name: 'UV Treatment', no_of_batches: 9, sum_sp: '820.4', sum_act: '818.9', err_kg: '1.5', err_percent: '0.18%' },
+        { product_name: 'Reverse Osmosis', no_of_batches: 11, sum_sp: '1150.2', sum_act: '1148.7', err_kg: '1.5', err_percent: '0.13%' },
+        { product_name: 'Coagulation Process', no_of_batches: 7, sum_sp: '580.6', sum_act: '582.1', err_kg: '1.5', err_percent: '0.26%' },
+        { product_name: 'Disinfection', no_of_batches: 14, sum_sp: '1080.0', sum_act: '1077.3', err_kg: '2.7', err_percent: '0.25%' },
+        { product_name: 'Membrane Filtration', no_of_batches: 10, sum_sp: '945.3', sum_act: '943.8', err_kg: '1.5', err_percent: '0.16%' },
+        { product_name: 'Ion Exchange', no_of_batches: 13, sum_sp: '1125.7', sum_act: '1128.2', err_kg: '2.5', err_percent: '0.22%' },
+        { product_name: 'Ozonation', no_of_batches: 5, sum_sp: '456.8', sum_act: '455.3', err_kg: '1.5', err_percent: '0.33%' },
+        { product_name: 'Electrocoagulation', no_of_batches: 8, sum_sp: '678.9', sum_act: '680.4', err_kg: '1.5', err_percent: '0.22%' }
       ]
       return dailyData
     
     case 'weekly':
       const weeklyData = [
-        { product_name: 'Water Treatment A', no_of_batches: 45, sum_sp: 5240.5, sum_act: 5238.9, err_kg: 16.4, err_percent: 0.31 },
-        { product_name: 'Water Treatment B', no_of_batches: 78, sum_sp: 8960.0, sum_act: 8972.8, err_kg: 32.8, err_percent: 0.37 },
-        { product_name: 'Filtration System', no_of_batches: 38, sum_sp: 4120.6, sum_act: 4118.2, err_kg: 12.4, err_percent: 0.30 },
-        { product_name: 'Chemical Dosing', no_of_batches: 89, sum_sp: 9650.0, sum_act: 9668.4, err_kg: 38.4, err_percent: 0.40 },
-        { product_name: 'UV Treatment', no_of_batches: 52, sum_sp: 5820.8, sum_act: 5816.3, err_kg: 14.5, err_percent: 0.25 },
-        { product_name: 'Reverse Osmosis', no_of_batches: 67, sum_sp: 7380.2, sum_act: 7376.9, err_kg: 13.3, err_percent: 0.18 },
-        { product_name: 'Coagulation Process', no_of_batches: 41, sum_sp: 4560.4, sum_act: 4562.8, err_kg: 12.4, err_percent: 0.27 }
+        { product_name: 'Water Treatment A', no_of_batches: 45, sum_sp: '5240.5', sum_act: '5238.9', err_kg: '16.4', err_percent: '0.31%' },
+        { product_name: 'Water Treatment B', no_of_batches: 78, sum_sp: '8960.0', sum_act: '8972.8', err_kg: '32.8', err_percent: '0.37%' },
+        { product_name: 'Filtration System', no_of_batches: 38, sum_sp: '4120.6', sum_act: '4118.2', err_kg: '12.4', err_percent: '0.30%' },
+        { product_name: 'Chemical Dosing', no_of_batches: 89, sum_sp: '9650.0', sum_act: '9668.4', err_kg: '38.4', err_percent: '0.40%' },
+        { product_name: 'UV Treatment', no_of_batches: 52, sum_sp: '5820.8', sum_act: '5816.3', err_kg: '14.5', err_percent: '0.25%' },
+        { product_name: 'Reverse Osmosis', no_of_batches: 67, sum_sp: '7380.2', sum_act: '7376.9', err_kg: '13.3', err_percent: '0.18%' },
+        { product_name: 'Coagulation Process', no_of_batches: 41, sum_sp: '4560.4', sum_act: '4562.8', err_kg: '12.4', err_percent: '0.27%' },
+        { product_name: 'Membrane Filtration', no_of_batches: 56, sum_sp: '6245.3', sum_act: '6243.8', err_kg: '15.5', err_percent: '0.25%' },
+        { product_name: 'Ion Exchange', no_of_batches: 72, sum_sp: '7825.7', sum_act: '7828.2', err_kg: '22.5', err_percent: '0.29%' },
+        { product_name: 'Ozonation', no_of_batches: 29, sum_sp: '3156.8', sum_act: '3155.3', err_kg: '11.5', err_percent: '0.36%' },
+        { product_name: 'Electrocoagulation', no_of_batches: 44, sum_sp: '4678.9', sum_act: '4680.4', err_kg: '13.5', err_percent: '0.29%' },
+        { product_name: 'Biological Treatment', no_of_batches: 35, sum_sp: '3890.2', sum_act: '3888.7', err_kg: '12.5', err_percent: '0.32%' }
       ]
       return weeklyData
     
     case 'monthly':
       const monthlyData = [
-        { product_name: 'Water Treatment A', no_of_batches: 195, sum_sp: 22750.5, sum_act: 22738.2, err_kg: 82.3, err_percent: 0.36 },
-        { product_name: 'Water Treatment B', no_of_batches: 324, sum_sp: 38960.0, sum_act: 38985.4, err_kg: 125.4, err_percent: 0.32 },
-        { product_name: 'Filtration System', no_of_batches: 168, sum_sp: 18650.8, sum_act: 18649.1, err_kg: 51.7, err_percent: 0.28 },
-        { product_name: 'Chemical Dosing', no_of_batches: 387, sum_sp: 42200.0, sum_act: 42258.8, err_kg: 158.8, err_percent: 0.38 },
-        { product_name: 'UV Treatment', no_of_batches: 245, sum_sp: 28820.4, sum_act: 28818.9, err_kg: 71.5, err_percent: 0.25 },
-        { product_name: 'Reverse Osmosis', no_of_batches: 298, sum_sp: 33150.2, sum_act: 33148.7, err_kg: 61.5, err_percent: 0.19 },
-        { product_name: 'Coagulation Process', no_of_batches: 172, sum_sp: 19580.6, sum_act: 19582.1, err_kg: 51.5, err_percent: 0.26 },
-        { product_name: 'Disinfection', no_of_batches: 356, sum_sp: 40800.0, sum_act: 40773.3, err_kg: 126.7, err_percent: 0.31 }
+        { product_name: 'Water Treatment A', no_of_batches: 195, sum_sp: '22750.5', sum_act: '22738.2', err_kg: '82.3', err_percent: '0.36%' },
+        { product_name: 'Water Treatment B', no_of_batches: 324, sum_sp: '38960.0', sum_act: '38985.4', err_kg: '125.4', err_percent: '0.32%' },
+        { product_name: 'Filtration System', no_of_batches: 168, sum_sp: '18650.8', sum_act: '18649.1', err_kg: '51.7', err_percent: '0.28%' },
+        { product_name: 'Chemical Dosing', no_of_batches: 387, sum_sp: '42200.0', sum_act: '42258.8', err_kg: '158.8', err_percent: '0.38%' },
+        { product_name: 'UV Treatment', no_of_batches: 245, sum_sp: '28820.4', sum_act: '28818.9', err_kg: '71.5', err_percent: '0.25%' },
+        { product_name: 'Reverse Osmosis', no_of_batches: 298, sum_sp: '33150.2', sum_act: '33148.7', err_kg: '61.5', err_percent: '0.19%' },
+        { product_name: 'Coagulation Process', no_of_batches: 172, sum_sp: '19580.6', sum_act: '19582.1', err_kg: '51.5', err_percent: '0.26%' },
+        { product_name: 'Disinfection', no_of_batches: 356, sum_sp: '40800.0', sum_act: '40773.3', err_kg: '126.7', err_percent: '0.31%' },
+        { product_name: 'Membrane Filtration', no_of_batches: 278, sum_sp: '31245.3', sum_act: '31243.8', err_kg: '75.5', err_percent: '0.24%' },
+        { product_name: 'Ion Exchange', no_of_batches: 312, sum_sp: '34825.7', sum_act: '34828.2', err_kg: '92.5', err_percent: '0.27%' },
+        { product_name: 'Ozonation', no_of_batches: 134, sum_sp: '15156.8', sum_act: '15155.3', err_kg: '45.5', err_percent: '0.30%' },
+        { product_name: 'Electrocoagulation', no_of_batches: 189, sum_sp: '20678.9', sum_act: '20680.4', err_kg: '53.5', err_percent: '0.26%' },
+        { product_name: 'Biological Treatment', no_of_batches: 156, sum_sp: '17890.2', sum_act: '17888.7', err_kg: '48.5', err_percent: '0.27%' },
+        { product_name: 'Advanced Oxidation', no_of_batches: 98, sum_sp: '11234.6', sum_act: '11236.1', err_kg: '31.5', err_percent: '0.28%' }
       ]
       return monthlyData
     
     case 'detailed':
       const detailedData = [
-        { batch: 'BATCH-001', material_name: 'Chlorine', code: 'CLR-2501', set_point: 125.0, actual: 124.8, err_kg: 0.2, err_percent: 0.16 },
-        { batch: 'BATCH-002', material_name: 'Coagulant', code: 'COG-3402', set_point: 89.5, actual: 90.2, err_kg: 0.7, err_percent: 0.78 },
-        { batch: 'BATCH-003', material_name: 'pH Buffer', code: 'PHB-1205', set_point: 156.8, actual: 156.1, err_kg: 0.7, err_percent: 0.45 },
-        { batch: 'BATCH-004', material_name: 'Flocculant', code: 'FLC-4503', set_point: 78.2, actual: 78.9, err_kg: 0.7, err_percent: 0.89 },
-        { batch: 'BATCH-005', material_name: 'Carbon Filter', code: 'CRB-6701', set_point: 245.0, actual: 244.3, err_kg: 0.7, err_percent: 0.29 },
-        { batch: 'BATCH-006', material_name: 'Chlorine', code: 'CLR-2502', set_point: 132.4, actual: 133.1, err_kg: 0.7, err_percent: 0.53 },
-        { batch: 'BATCH-007', material_name: 'Aluminum Sulfate', code: 'ALS-8901', set_point: 98.7, actual: 98.2, err_kg: 0.5, err_percent: 0.51 },
-        { batch: 'BATCH-008', material_name: 'Lime', code: 'LIM-3304', set_point: 167.3, actual: 167.8, err_kg: 0.5, err_percent: 0.30 },
-        { batch: 'BATCH-009', material_name: 'Sodium Hypochlorite', code: 'SOH-5506', set_point: 110.5, actual: 109.9, err_kg: 0.6, err_percent: 0.54 },
-        { batch: 'BATCH-010', material_name: 'Potassium Permanganate', code: 'PPM-7708', set_point: 76.8, actual: 77.2, err_kg: 0.4, err_percent: 0.52 },
-        { batch: 'BATCH-011', material_name: 'Ferric Chloride', code: 'FRC-9909', set_point: 143.2, actual: 142.8, err_kg: 0.4, err_percent: 0.28 },
-        { batch: 'BATCH-012', material_name: 'Activated Carbon', code: 'ATC-1011', set_point: 198.5, actual: 199.1, err_kg: 0.6, err_percent: 0.30 }
+        { batch: 'BATCH-001', material_name: 'Chlorine', code: 'CLR-2501', set_point: '125.0', actual: '124.8', err_kg: '0.2', err_percent: '0.16%' },
+        { batch: 'BATCH-002', material_name: 'Coagulant', code: 'COG-3402', set_point: '89.5', actual: '90.2', err_kg: '0.7', err_percent: '0.78%' },
+        { batch: 'BATCH-003', material_name: 'pH Buffer', code: 'PHB-1205', set_point: '156.8', actual: '156.1', err_kg: '0.7', err_percent: '0.45%' },
+        { batch: 'BATCH-004', material_name: 'Flocculant', code: 'FLC-4503', set_point: '78.2', actual: '78.9', err_kg: '0.7', err_percent: '0.89%' },
+        { batch: 'BATCH-005', material_name: 'Carbon Filter', code: 'CRB-6701', set_point: '245.0', actual: '244.3', err_kg: '0.7', err_percent: '0.29%' },
+        { batch: 'BATCH-006', material_name: 'Chlorine', code: 'CLR-2502', set_point: '132.4', actual: '133.1', err_kg: '0.7', err_percent: '0.53%' },
+        { batch: 'BATCH-007', material_name: 'Aluminum Sulfate', code: 'ALS-8901', set_point: '98.7', actual: '98.2', err_kg: '0.5', err_percent: '0.51%' },
+        { batch: 'BATCH-008', material_name: 'Lime', code: 'LIM-3304', set_point: '167.3', actual: '167.8', err_kg: '0.5', err_percent: '0.30%' },
+        { batch: 'BATCH-009', material_name: 'Sodium Hypochlorite', code: 'SOH-5506', set_point: '110.5', actual: '109.9', err_kg: '0.6', err_percent: '0.54%' },
+        { batch: 'BATCH-010', material_name: 'Potassium Permanganate', code: 'PPM-7708', set_point: '76.8', actual: '77.2', err_kg: '0.4', err_percent: '0.52%' },
+        { batch: 'BATCH-011', material_name: 'Ferric Chloride', code: 'FRC-9909', set_point: '143.2', actual: '142.8', err_kg: '0.4', err_percent: '0.28%' },
+        { batch: 'BATCH-012', material_name: 'Activated Carbon', code: 'ATC-1011', set_point: '198.5', actual: '199.1', err_kg: '0.6', err_percent: '0.30%' },
+        { batch: 'BATCH-013', material_name: 'Polymer', code: 'PLY-4402', set_point: '65.3', actual: '65.8', err_kg: '0.5', err_percent: '0.77%' },
+        { batch: 'BATCH-014', material_name: 'Calcium Hydroxide', code: 'CAH-7703', set_point: '189.4', actual: '188.9', err_kg: '0.5', err_percent: '0.26%' },
+        { batch: 'BATCH-015', material_name: 'Sodium Carbonate', code: 'SOC-5504', set_point: '112.7', actual: '113.2', err_kg: '0.5', err_percent: '0.44%' }
       ]
       return detailedData
     
-    case 'material':
-      const materialData = [
-        { material_name: 'Chlorine', code: 'CLR-2501', planned_kg: 450.0, actual_kg: 448.5, difference_percent: -0.33 },
-        { material_name: 'Coagulant', code: 'COG-3402', planned_kg: 320.5, actual_kg: 322.8, difference_percent: 0.72 },
-        { material_name: 'pH Buffer', code: 'PHB-1205', planned_kg: 280.0, actual_kg: 278.9, difference_percent: -0.39 },
-        { material_name: 'Flocculant', code: 'FLC-4503', planned_kg: 185.3, actual_kg: 187.1, difference_percent: 0.97 },
-        { material_name: 'Carbon Filter', code: 'CRB-6701', planned_kg: 520.0, actual_kg: 518.2, difference_percent: -0.35 },
-        { material_name: 'Aluminum Sulfate', code: 'ALS-8901', planned_kg: 395.7, actual_kg: 397.2, difference_percent: 0.38 },
-        { material_name: 'Lime', code: 'LIM-3304', planned_kg: 265.0, actual_kg: 266.4, difference_percent: 0.53 },
-        { material_name: 'Sodium Hypochlorite', code: 'SOH-5506', planned_kg: 380.2, actual_kg: 378.9, difference_percent: -0.34 },
-        { material_name: 'Potassium Permanganate', code: 'PPM-7708', planned_kg: 125.5, actual_kg: 126.8, difference_percent: 1.04 },
-        { material_name: 'Ferric Chloride', code: 'FRC-9909', planned_kg: 340.0, actual_kg: 338.7, difference_percent: -0.38 }
-      ]
-      return materialData
+
     
     default:
       return []
