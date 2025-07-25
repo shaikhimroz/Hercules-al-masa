@@ -3,7 +3,9 @@ import { WaterSystemLayout } from '@/components/water-system/WaterSystemLayout'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
-import { Calendar, FileText, Download, Printer, Filter, Moon, Sun } from 'lucide-react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Calendar, FileText, Download, Printer, Filter, Moon, Sun, Settings, Shield } from 'lucide-react'
 
 // Report Tab Component
 interface ReportTabsProps {
@@ -148,7 +150,7 @@ interface ExportButtonsProps {
 
 function ExportButtons({ onPrint, onExportCSV }: ExportButtonsProps) {
   return (
-    <div className="flex gap-3 mb-6">
+    <div className="flex justify-end gap-3 mb-6">
       <Button
         onClick={onPrint}
         className="
@@ -178,59 +180,198 @@ function ExportButtons({ onPrint, onExportCSV }: ExportButtonsProps) {
   )
 }
 
+// Admin Column Configuration Component
+interface AdminColumnConfigProps {
+  reportType: string
+  availableColumns: string[]
+  visibleColumns: string[]
+  onColumnToggle: (columns: string[]) => void
+  isAdmin: boolean
+}
+
+function AdminColumnConfig({ reportType, availableColumns, visibleColumns, onColumnToggle, isAdmin }: AdminColumnConfigProps) {
+  if (!isAdmin) return null
+
+  // Check if report type is batch-related
+  const isBatchRelated = ['detailed', 'material'].includes(reportType) || 
+    availableColumns.some(col => col.toLowerCase().includes('batch'))
+
+  if (!isBatchRelated) return null
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          className="
+            bg-slate-800/70 border-slate-600/50 text-amber-300 hover:text-amber-200
+            hover:bg-slate-700/80 hover:border-amber-400/50 transition-all duration-300
+            flex items-center gap-2
+          "
+        >
+          <Shield className="h-4 w-4" />
+          Admin: Configure Columns
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-amber-300 flex items-center gap-2">
+            <Settings className="h-5 w-5" />
+            Admin Column Configuration
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <p className="text-slate-400 text-sm">
+            Configure which batch-related columns are visible in the {reportType} report:
+          </p>
+          <div className="space-y-3 max-h-64 overflow-y-auto">
+            {availableColumns.map((column) => (
+              <div key={column} className="flex items-center space-x-3">
+                <Checkbox
+                  id={column}
+                  checked={visibleColumns.includes(column)}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      onColumnToggle([...visibleColumns, column])
+                    } else {
+                      onColumnToggle(visibleColumns.filter(col => col !== column))
+                    }
+                  }}
+                  className="border-slate-600 data-[state=checked]:bg-cyan-600 data-[state=checked]:border-cyan-600"
+                />
+                <label 
+                  htmlFor={column} 
+                  className="text-sm text-slate-300 hover:text-white cursor-pointer flex-1"
+                >
+                  {column}
+                </label>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end gap-2 pt-4 border-t border-slate-700">
+            <Button
+              onClick={() => onColumnToggle(availableColumns)}
+              variant="outline"
+              size="sm"
+              className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Select All
+            </Button>
+            <Button
+              onClick={() => onColumnToggle([])}
+              variant="outline"
+              size="sm"
+              className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Clear All
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 // Report Table Component
 interface ReportTableProps {
   data: any[]
   columns: string[]
   title: string
+  reportType: string
+  isAdmin: boolean
 }
 
-function ReportTable({ data, columns, title }: ReportTableProps) {
+function ReportTable({ data, columns, title, reportType, isAdmin }: ReportTableProps) {
+  const [visibleColumns, setVisibleColumns] = useState(columns)
+  
+  // Define all available columns for batch-related reports
+  const getAllAvailableColumns = (type: string) => {
+    switch (type) {
+      case 'detailed':
+        return ['Facility', 'Batch ID', 'Product', 'Start Time', 'End Time', 'Yield', 'Operator', 'Notes', 'Temperature', 'Pressure', 'pH Level']
+      case 'material':
+        return ['Material', 'Consumed', 'Unit Cost', 'Total Cost', 'Supplier', 'Delivery Date', 'Batch Number', 'Quality Grade', 'Storage Location', 'Expiry Date']
+      default:
+        return columns
+    }
+  }
+
+  const availableColumns = getAllAvailableColumns(reportType)
+  const displayColumns = isAdmin ? visibleColumns : columns
+
   return (
-    <div className="bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-xl border border-slate-600/50 shadow-2xl overflow-hidden">
-      {/* Table Header */}
-      <div className="bg-gradient-to-r from-slate-800/80 to-slate-700/80 px-6 py-4 border-b border-slate-600/50">
-        <h3 className="text-xl font-bold text-white">{title}</h3>
-        <p className="text-slate-400 text-sm mt-1">Showing {data.length} records</p>
-      </div>
-      
-      {/* Scrollable Table */}
-      <div className="overflow-x-auto max-h-96">
-        <table className="w-full">
-          <thead className="bg-gradient-to-r from-cyan-900/50 to-blue-900/50 sticky top-0">
-            <tr>
-              {columns.map((column, index) => (
-                <th
-                  key={index}
-                  className="px-6 py-4 text-left text-sm font-semibold text-cyan-300 uppercase tracking-wider border-b border-cyan-500/30"
-                >
-                  {column}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((row, rowIndex) => (
-              <tr
-                key={rowIndex}
-                className={`
-                  transition-all duration-200 hover:bg-slate-700/50 hover:shadow-lg hover:shadow-cyan-500/10
-                  ${rowIndex % 2 === 0 ? 'bg-slate-800/30' : 'bg-slate-700/30'}
-                  border-b border-slate-700/50 hover:border-cyan-500/30
-                `}
-              >
-                {columns.map((column, colIndex) => (
-                  <td
-                    key={colIndex}
-                    className="px-6 py-4 text-sm text-slate-300 hover:text-white transition-colors"
+    <div className="space-y-4">
+      {/* Admin Controls */}
+      {isAdmin && (
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-2 text-amber-300">
+            <Shield className="h-4 w-4" />
+            <span className="text-sm font-medium">Admin Mode Active</span>
+          </div>
+          <AdminColumnConfig
+            reportType={reportType}
+            availableColumns={availableColumns}
+            visibleColumns={visibleColumns}
+            onColumnToggle={setVisibleColumns}
+            isAdmin={isAdmin}
+          />
+        </div>
+      )}
+
+      <div className="bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-sm rounded-xl border border-slate-600/50 shadow-2xl overflow-hidden">
+        {/* Table Header */}
+        <div className="bg-gradient-to-r from-slate-800/80 to-slate-700/80 px-6 py-4 border-b border-slate-600/50">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-xl font-bold text-white">{title}</h3>
+              <p className="text-slate-400 text-sm mt-1">Showing {data.length} records</p>
+            </div>
+            {isAdmin && (
+              <div className="text-xs text-amber-300 bg-amber-900/20 px-2 py-1 rounded border border-amber-700/30">
+                Admin View: {displayColumns.length}/{availableColumns.length} columns
+              </div>
+            )}
+          </div>
+        </div>
+        
+        {/* Scrollable Table */}
+        <div className="overflow-x-auto max-h-96">
+          <table className="w-full">
+            <thead className="bg-gradient-to-r from-cyan-900/50 to-blue-900/50 sticky top-0">
+              <tr>
+                {displayColumns.map((column, index) => (
+                  <th
+                    key={index}
+                    className="px-6 py-4 text-left text-sm font-semibold text-cyan-300 uppercase tracking-wider border-b border-cyan-500/30"
                   >
-                    {row[column.toLowerCase().replace(/\s+/g, '_')] || '-'}
-                  </td>
+                    {column}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {data.map((row, rowIndex) => (
+                <tr
+                  key={rowIndex}
+                  className={`
+                    transition-all duration-200 hover:bg-slate-700/50 hover:shadow-lg hover:shadow-cyan-500/10
+                    ${rowIndex % 2 === 0 ? 'bg-slate-800/30' : 'bg-slate-700/30'}
+                    border-b border-slate-700/50 hover:border-cyan-500/30
+                  `}
+                >
+                  {displayColumns.map((column, colIndex) => (
+                    <td
+                      key={colIndex}
+                      className="px-6 py-4 text-sm text-slate-300 hover:text-white transition-colors"
+                    >
+                      {row[column.toLowerCase().replace(/\s+/g, '_')] || '-'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   )
@@ -254,6 +395,8 @@ function DarkModeToggle() {
     </Button>
   )
 }
+
+
 
 // Mock Data Generator
 const generateMockData = (type: string) => {
@@ -312,7 +455,10 @@ const generateMockData = (type: string) => {
           end_time: new Date(Date.now() - Math.random() * 43200000).toLocaleTimeString(),
           yield: `${(85 + Math.random() * 12).toFixed(1)}%`,
           operator: `Operator ${i + 1}`,
-          notes: Math.random() > 0.7 ? 'Quality check required' : 'Completed successfully'
+          notes: Math.random() > 0.7 ? 'Quality check required' : 'Completed successfully',
+          temperature: `${(75 + Math.random() * 10).toFixed(1)}°C`,
+          pressure: `${(2.1 + Math.random() * 0.8).toFixed(1)} bar`,
+          ph_level: `${(6.8 + Math.random() * 0.4).toFixed(1)}`
         }))
       )
     
@@ -325,7 +471,10 @@ const generateMockData = (type: string) => {
         total_cost: `$${(500 + Math.random() * 2000).toFixed(2)}`,
         supplier: ['ChemCorp', 'AquaSupply', 'WaterTech'][Math.floor(Math.random() * 3)],
         delivery_date: new Date(Date.now() - Math.random() * 2592000000).toLocaleDateString(),
-        batch_number: batches[Math.floor(Math.random() * batches.length)]
+        batch_number: batches[Math.floor(Math.random() * batches.length)],
+        quality_grade: ['A+', 'A', 'B+', 'B'][Math.floor(Math.random() * 4)],
+        storage_location: ['Warehouse A', 'Warehouse B', 'Cold Storage'][Math.floor(Math.random() * 3)],
+        expiry_date: new Date(Date.now() + Math.random() * 31536000000).toLocaleDateString()
       }))
     
     default:
@@ -354,6 +503,7 @@ const getColumns = (type: string) => {
 // Main Reports Component
 export function Reports() {
   const [activeTab, setActiveTab] = useState('daily')
+  const [isAdmin, setIsAdmin] = useState(true) // For demo purposes, set to true
   const [filters, setFilters] = useState({
     dateRange: {
       start: new Date().toISOString().split('T')[0],
@@ -410,7 +560,7 @@ export function Reports() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(6,182,212,0.1),transparent_50%)] pointer-events-none" />
       
       <div className="relative space-y-8">
-        {/* Header with Dark Mode Toggle */}
+        {/* Header with Admin Toggle and Dark Mode Toggle */}
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
@@ -418,7 +568,23 @@ export function Reports() {
             </h1>
             <p className="text-slate-400 mt-2">Comprehensive facility monitoring and analysis</p>
           </div>
-          <DarkModeToggle />
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={() => setIsAdmin(!isAdmin)}
+              variant="outline"
+              className={`
+                transition-all duration-300 flex items-center gap-2
+                ${isAdmin 
+                  ? 'bg-amber-900/30 border-amber-600/50 text-amber-300 hover:bg-amber-800/40' 
+                  : 'bg-slate-800/70 border-slate-600/50 text-slate-300 hover:bg-slate-700/80'
+                }
+              `}
+            >
+              <Shield className="h-4 w-4" />
+              {isAdmin ? 'Admin Mode' : 'User Mode'}
+            </Button>
+            <DarkModeToggle />
+          </div>
         </div>
 
         {/* Report Navigation Tabs */}
@@ -435,6 +601,8 @@ export function Reports() {
           data={generateMockData(activeTab)}
           columns={getColumns(activeTab)}
           title={getReportTitle(activeTab)}
+          reportType={activeTab}
+          isAdmin={isAdmin}
         />
 
         {/* Footer Stats */}
