@@ -992,7 +992,11 @@ function ReportTable({
                       `}
                     >
                       <EditableCell
-                        value={row[column.toLowerCase().replace(/\s+/g, '_').replace(/%/g, 'percent')] || ''}
+                        value={(() => {
+                          const columnKey = column.toLowerCase().replace(/\s+/g, '_').replace(/%/g, 'percent')
+                          const value = row[columnKey]
+                          return value !== undefined ? String(value) : ''
+                        })()}
                         onSave={(newValue) => handleCellSave(rowIndex, column, newValue)}
                         isAdmin={isAdmin}
                         isEditable={editableColumns.includes(column)}
@@ -1113,7 +1117,22 @@ const generateMockData = (type: string, columnValues?: Record<string, string[]>)
       ]
       return detailedData
     
-
+    case 'material':
+      const materialData = [
+        { material_name: 'Chlorine', code: 'CLR-2501', planned_kg: '450.0', actual_kg: '448.5', difference_percent: '-0.33%' },
+        { material_name: 'Coagulant', code: 'COG-3402', planned_kg: '320.5', actual_kg: '322.8', difference_percent: '+0.72%' },
+        { material_name: 'pH Buffer', code: 'PHB-1205', planned_kg: '280.0', actual_kg: '278.9', difference_percent: '-0.39%' },
+        { material_name: 'Flocculant', code: 'FLC-4503', planned_kg: '185.3', actual_kg: '187.1', difference_percent: '+0.97%' },
+        { material_name: 'Carbon Filter', code: 'CRB-6701', planned_kg: '520.0', actual_kg: '518.2', difference_percent: '-0.35%' },
+        { material_name: 'Aluminum Sulfate', code: 'ALS-8901', planned_kg: '395.7', actual_kg: '397.2', difference_percent: '+0.38%' },
+        { material_name: 'Lime', code: 'LIM-3304', planned_kg: '265.0', actual_kg: '266.4', difference_percent: '+0.53%' },
+        { material_name: 'Sodium Hypochlorite', code: 'SOH-5506', planned_kg: '380.2', actual_kg: '378.9', difference_percent: '-0.34%' },
+        { material_name: 'Potassium Permanganate', code: 'PPM-7708', planned_kg: '125.5', actual_kg: '126.8', difference_percent: '+1.04%' },
+        { material_name: 'Ferric Chloride', code: 'FRC-9909', planned_kg: '340.0', actual_kg: '338.7', difference_percent: '-0.38%' },
+        { material_name: 'Activated Carbon', code: 'ATC-1011', planned_kg: '485.0', actual_kg: '487.3', difference_percent: '+0.47%' },
+        { material_name: 'Polymer', code: 'PLY-4402', planned_kg: '156.8', actual_kg: '155.2', difference_percent: '-1.02%' }
+      ]
+      return materialData
     
     default:
       return []
