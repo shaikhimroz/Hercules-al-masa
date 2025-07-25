@@ -26,7 +26,7 @@ import {
   useSortable
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Calendar, FileText, Download, Printer, Filter, Moon, Sun, Settings, Shield, Search, GripVertical, Edit3, Save, X } from 'lucide-react'
+import { Calendar, FileText, Download, Printer, Filter, Moon, Sun, Settings, Shield, Search, GripVertical, Edit3, Save, X, Plus, Trash2 } from 'lucide-react'
 
 // Draggable Tab Component
 interface DraggableTabProps {
@@ -85,6 +85,100 @@ function DraggableTab({ tab, activeTab, onTabChange, isAdmin }: DraggableTabProp
   )
 }
 
+// Add New Tab Dialog Component
+interface AddTabDialogProps {
+  isOpen: boolean
+  onClose: () => void
+  onAddTab: (tab: { id: string; label: string; icon: any }) => void
+}
+
+function AddTabDialog({ isOpen, onClose, onAddTab }: AddTabDialogProps) {
+  const [tabName, setTabName] = useState('')
+  const [tabIcon, setTabIcon] = useState('FileText')
+
+  const iconOptions = [
+    { value: 'FileText', label: 'File Text', icon: FileText },
+    { value: 'Calendar', label: 'Calendar', icon: Calendar },
+    { value: 'Filter', label: 'Filter', icon: Filter },
+    { value: 'Settings', label: 'Settings', icon: Settings },
+    { value: 'Download', label: 'Download', icon: Download }
+  ]
+
+  const handleAdd = () => {
+    if (tabName.trim()) {
+      const selectedIcon = iconOptions.find(opt => opt.value === tabIcon)?.icon || FileText
+      const newTab = {
+        id: tabName.toLowerCase().replace(/\s+/g, '-'),
+        label: tabName,
+        icon: selectedIcon
+      }
+      onAddTab(newTab)
+      setTabName('')
+      setTabIcon('FileText')
+      onClose()
+    }
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="bg-slate-900 border-slate-700 text-white">
+        <DialogHeader>
+          <DialogTitle className="text-amber-300 flex items-center gap-2">
+            <Plus className="h-5 w-5" />
+            Add New Report Tab
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-cyan-300">Tab Name</label>
+            <Input
+              value={tabName}
+              onChange={(e) => setTabName(e.target.value)}
+              placeholder="Enter tab name (e.g., Custom Report)"
+              className="bg-slate-800/70 border-slate-600/50 text-white"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-cyan-300">Icon</label>
+            <Select value={tabIcon} onValueChange={setTabIcon}>
+              <SelectTrigger className="bg-slate-800/70 border-slate-600/50 text-white">
+                <SelectValue placeholder="Select Icon" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-600">
+                {iconOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    <div className="flex items-center gap-2">
+                      <option.icon className="h-4 w-4" />
+                      {option.label}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex justify-end gap-2 pt-4">
+            <Button
+              onClick={onClose}
+              variant="outline"
+              className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleAdd}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              Add Tab
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 // Report Tab Component with Drag and Drop
 interface ReportTabsProps {
   activeTab: string
@@ -92,9 +186,13 @@ interface ReportTabsProps {
   isAdmin: boolean
   tabs: Array<{ id: string; label: string; icon: any }>
   onTabsReorder: (tabs: Array<{ id: string; label: string; icon: any }>) => void
+  onAddTab: (tab: { id: string; label: string; icon: any }) => void
+  onDeleteTab: (tabId: string) => void
 }
 
-function ReportTabs({ activeTab, onTabChange, isAdmin, tabs, onTabsReorder }: ReportTabsProps) {
+function ReportTabs({ activeTab, onTabChange, isAdmin, tabs, onTabsReorder, onAddTab, onDeleteTab }: ReportTabsProps) {
+  const [showAddDialog, setShowAddDialog] = useState(false)
+  
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -112,12 +210,36 @@ function ReportTabs({ activeTab, onTabChange, isAdmin, tabs, onTabsReorder }: Re
     }
   }
 
+  const handleDeleteTab = (tabId: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (tabs.length > 1) { // Prevent deleting all tabs
+      onDeleteTab(tabId)
+      if (activeTab === tabId) {
+        // Switch to first remaining tab
+        const remainingTabs = tabs.filter(tab => tab.id !== tabId)
+        if (remainingTabs.length > 0) {
+          onTabChange(remainingTabs[0].id)
+        }
+      }
+    }
+  }
+
   return (
     <div className="mb-6">
       {isAdmin && (
-        <div className="mb-3 text-sm text-amber-300 flex items-center gap-2">
-          <Shield className="h-4 w-4" />
-          <span>Admin Mode: Drag tabs to reorder</span>
+        <div className="mb-3 flex justify-between items-center">
+          <div className="text-sm text-amber-300 flex items-center gap-2">
+            <Shield className="h-4 w-4" />
+            <span>Admin Mode: Drag tabs to reorder, click + to add new tab</span>
+          </div>
+          <Button
+            onClick={() => setShowAddDialog(true)}
+            className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
+            size="sm"
+          >
+            <Plus className="h-4 w-4" />
+            Add Tab
+          </Button>
         </div>
       )}
       <DndContext 
@@ -128,17 +250,33 @@ function ReportTabs({ activeTab, onTabChange, isAdmin, tabs, onTabsReorder }: Re
         <SortableContext items={tabs.map(tab => tab.id)} strategy={horizontalListSortingStrategy}>
           <div className="flex flex-wrap gap-2">
             {tabs.map((tab) => (
-              <DraggableTab
-                key={tab.id}
-                tab={tab}
-                activeTab={activeTab}
-                onTabChange={onTabChange}
-                isAdmin={isAdmin}
-              />
+              <div key={tab.id} className="relative group">
+                <DraggableTab
+                  tab={tab}
+                  activeTab={activeTab}
+                  onTabChange={onTabChange}
+                  isAdmin={isAdmin}
+                />
+                {isAdmin && tabs.length > 1 && (
+                  <Button
+                    onClick={(e) => handleDeleteTab(tab.id, e)}
+                    className="absolute -top-2 -right-2 h-6 w-6 p-0 bg-red-600 hover:bg-red-700 opacity-0 group-hover:opacity-100 transition-opacity"
+                    size="sm"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                )}
+              </div>
             ))}
           </div>
         </SortableContext>
       </DndContext>
+      
+      <AddTabDialog
+        isOpen={showAddDialog}
+        onClose={() => setShowAddDialog(false)}
+        onAddTab={onAddTab}
+      />
     </div>
   )
 }
@@ -371,6 +509,71 @@ function ColumnValueEditor({ column, currentValues, onValuesChange }: ColumnValu
   )
 }
 
+// Add New Column Dialog Component
+interface AddColumnDialogProps {
+  isOpen: boolean
+  onClose: () => void
+  onAddColumn: (column: string) => void
+  existingColumns: string[]
+}
+
+function AddColumnDialog({ isOpen, onClose, onAddColumn, existingColumns }: AddColumnDialogProps) {
+  const [columnName, setColumnName] = useState('')
+
+  const handleAdd = () => {
+    if (columnName.trim() && !existingColumns.includes(columnName.trim())) {
+      onAddColumn(columnName.trim())
+      setColumnName('')
+      onClose()
+    }
+  }
+
+  if (!isOpen) return null
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="bg-slate-900 border-slate-700 text-white">
+        <DialogHeader>
+          <DialogTitle className="text-amber-300 flex items-center gap-2">
+            <Plus className="h-5 w-5" />
+            Add New Column
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-cyan-300">Column Name</label>
+            <Input
+              value={columnName}
+              onChange={(e) => setColumnName(e.target.value)}
+              placeholder="Enter column name (e.g., Custom Field)"
+              className="bg-slate-800/70 border-slate-600/50 text-white"
+            />
+            {existingColumns.includes(columnName.trim()) && columnName.trim() && (
+              <p className="text-red-400 text-xs">Column already exists</p>
+            )}
+          </div>
+          <div className="flex justify-end gap-2 pt-4">
+            <Button
+              onClick={onClose}
+              variant="outline"
+              className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleAdd}
+              disabled={!columnName.trim() || existingColumns.includes(columnName.trim())}
+              className="bg-green-600 hover:bg-green-700 text-white disabled:opacity-50"
+            >
+              Add Column
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 // Admin Column Configuration Component
 interface AdminColumnConfigProps {
   reportType: string
@@ -380,6 +583,9 @@ interface AdminColumnConfigProps {
   isAdmin: boolean
   columnValues: Record<string, string[]>
   onColumnValuesChange: (column: string, values: string[]) => void
+  onAddColumn: (column: string) => void
+  onDeleteColumn: (column: string) => void
+  customColumns: string[]
 }
 
 function AdminColumnConfig({ 
@@ -389,21 +595,30 @@ function AdminColumnConfig({
   onColumnToggle, 
   isAdmin,
   columnValues,
-  onColumnValuesChange
+  onColumnValuesChange,
+  onAddColumn,
+  onDeleteColumn,
+  customColumns
 }: AdminColumnConfigProps) {
+  const [showAddColumnDialog, setShowAddColumnDialog] = useState(false)
+  
   if (!isAdmin) return null
-
-  // Check if report type is batch-related
-  const isBatchRelated = ['detailed', 'material'].includes(reportType) || 
-    availableColumns.some(col => col.toLowerCase().includes('batch'))
-
-  if (!isBatchRelated) return null
 
   const batchRelatedColumns = availableColumns.filter(col => 
     ['batch', 'product', 'material', 'supplier', 'operator'].some(keyword => 
       col.toLowerCase().includes(keyword.toLowerCase())
     )
   )
+
+  const handleDeleteColumn = (column: string) => {
+    if (customColumns.includes(column)) {
+      onDeleteColumn(column)
+      // Remove from visible columns if present
+      if (visibleColumns.includes(column)) {
+        onColumnToggle(visibleColumns.filter(col => col !== column))
+      }
+    }
+  }
 
   return (
     <Dialog>
@@ -420,7 +635,7 @@ function AdminColumnConfig({
           Admin: Configure Columns
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-3xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-amber-300 flex items-center gap-2">
             <Settings className="h-5 w-5" />
@@ -429,33 +644,57 @@ function AdminColumnConfig({
         </DialogHeader>
         
         <div className="space-y-6">
-          {/* Column Visibility */}
+          {/* Column Management */}
           <div>
-            <h4 className="text-lg font-semibold text-white mb-3">Column Visibility</h4>
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="text-lg font-semibold text-white">Column Management</h4>
+              <Button
+                onClick={() => setShowAddColumnDialog(true)}
+                className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
+                size="sm"
+              >
+                <Plus className="h-4 w-4" />
+                Add Column
+              </Button>
+            </div>
             <p className="text-slate-400 text-sm mb-4">
-              Select which columns are visible in the {reportType} report:
+              Select which columns are visible and manage custom columns:
             </p>
-            <div className="grid grid-cols-2 gap-3 max-h-48 overflow-y-auto">
+            <div className="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto">
               {availableColumns.map((column) => (
-                <div key={column} className="flex items-center space-x-3">
-                  <Checkbox
-                    id={column}
-                    checked={visibleColumns.includes(column)}
-                    onCheckedChange={(checked) => {
-                      if (checked) {
-                        onColumnToggle([...visibleColumns, column])
-                      } else {
-                        onColumnToggle(visibleColumns.filter(col => col !== column))
-                      }
-                    }}
-                    className="border-slate-600 data-[state=checked]:bg-cyan-600 data-[state=checked]:border-cyan-600"
-                  />
-                  <label 
-                    htmlFor={column} 
-                    className="text-sm text-slate-300 hover:text-white cursor-pointer flex-1"
-                  >
-                    {column}
-                  </label>
+                <div key={column} className="flex items-center justify-between space-x-3 p-2 rounded bg-slate-800/30">
+                  <div className="flex items-center space-x-3 flex-1">
+                    <Checkbox
+                      id={column}
+                      checked={visibleColumns.includes(column)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          onColumnToggle([...visibleColumns, column])
+                        } else {
+                          onColumnToggle(visibleColumns.filter(col => col !== column))
+                        }
+                      }}
+                      className="border-slate-600 data-[state=checked]:bg-cyan-600 data-[state=checked]:border-cyan-600"
+                    />
+                    <label 
+                      htmlFor={column} 
+                      className="text-sm text-slate-300 hover:text-white cursor-pointer flex-1"
+                    >
+                      {column}
+                      {customColumns.includes(column) && (
+                        <span className="ml-2 text-xs text-green-400">(Custom)</span>
+                      )}
+                    </label>
+                  </div>
+                  {customColumns.includes(column) && (
+                    <Button
+                      onClick={() => handleDeleteColumn(column)}
+                      size="sm"
+                      className="h-6 w-6 p-0 bg-red-600 hover:bg-red-700"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>
@@ -486,7 +725,7 @@ function AdminColumnConfig({
               <p className="text-slate-400 text-sm mb-4">
                 Configure custom values for batch-related columns. These values will be used in dropdown selectors and data generation:
               </p>
-              <div className="space-y-4">
+              <div className="space-y-4 max-h-60 overflow-y-auto">
                 {batchRelatedColumns.map((column) => (
                   <ColumnValueEditor
                     key={column}
@@ -500,6 +739,13 @@ function AdminColumnConfig({
           )}
         </div>
       </DialogContent>
+      
+      <AddColumnDialog
+        isOpen={showAddColumnDialog}
+        onClose={() => setShowAddColumnDialog(false)}
+        onAddColumn={onAddColumn}
+        existingColumns={availableColumns}
+      />
     </Dialog>
   )
 }
@@ -589,37 +835,41 @@ interface ReportTableProps {
   columnValues: Record<string, string[]>
   onColumnValuesChange: (column: string, values: string[]) => void
   onDataChange?: (newData: any[]) => void
+  customColumns: string[]
+  availableColumns: string[]
+  onAddColumn: (column: string) => void
+  onDeleteColumn: (column: string) => void
 }
 
-function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, onColumnValuesChange, onDataChange }: ReportTableProps) {
+function ReportTable({ 
+  data, 
+  columns, 
+  title, 
+  reportType, 
+  isAdmin, 
+  columnValues, 
+  onColumnValuesChange, 
+  onDataChange,
+  customColumns = [],
+  availableColumns,
+  onAddColumn,
+  onDeleteColumn
+}: ReportTableProps) {
   const [visibleColumns, setVisibleColumns] = useState(columns)
   const [tableData, setTableData] = useState(data)
-  
-  // Define all available columns for batch-related reports
-  const getAllAvailableColumns = (type: string) => {
-    switch (type) {
-      case 'detailed':
-        return ['Facility', 'Batch ID', 'Product', 'Start Time', 'End Time', 'Yield', 'Operator', 'Notes', 'Temperature', 'Pressure', 'pH Level']
-      case 'material':
-        return ['Material', 'Consumed', 'Unit Cost', 'Total Cost', 'Supplier', 'Delivery Date', 'Batch Number', 'Quality Grade', 'Storage Location', 'Expiry Date']
-      default:
-        return columns
-    }
-  }
 
   // Define which columns are editable
   const getEditableColumns = (type: string) => {
     switch (type) {
       case 'detailed':
-        return ['Batch ID', 'Product', 'Yield', 'Operator', 'Notes', 'Temperature', 'Pressure', 'pH Level']
+        return ['Batch ID', 'Product', 'Yield', 'Operator', 'Notes', 'Temperature', 'Pressure', 'pH Level', ...customColumns]
       case 'material':
-        return ['Material', 'Consumed', 'Unit Cost', 'Total Cost', 'Supplier', 'Quality Grade', 'Storage Location']
+        return ['Material', 'Consumed', 'Unit Cost', 'Total Cost', 'Supplier', 'Quality Grade', 'Storage Location', ...customColumns]
       default:
-        return []
+        return customColumns
     }
   }
 
-  const availableColumns = getAllAvailableColumns(reportType)
   const editableColumns = getEditableColumns(reportType)
   const displayColumns = isAdmin ? visibleColumns : columns
 
@@ -660,6 +910,9 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
             isAdmin={isAdmin}
             columnValues={columnValues}
             onColumnValuesChange={onColumnValuesChange}
+            onAddColumn={onAddColumn}
+            onDeleteColumn={onDeleteColumn}
+            customColumns={customColumns}
           />
         </div>
       )}
@@ -674,6 +927,9 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
                 Showing {tableData.length} records
                 {isAdmin && editableColumns.length > 0 && (
                   <span className="ml-2 text-amber-300">• {editableColumns.length} editable columns</span>
+                )}
+                {isAdmin && customColumns.length > 0 && (
+                  <span className="ml-2 text-green-400">• {customColumns.length} custom columns</span>
                 )}
               </p>
             </div>
@@ -696,11 +952,15 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
                     className={`
                       px-6 py-4 text-left text-sm font-semibold text-cyan-300 uppercase tracking-wider border-b border-cyan-500/30
                       ${isAdmin && editableColumns.includes(column) ? 'bg-amber-900/20' : ''}
+                      ${customColumns.includes(column) ? 'bg-green-900/20' : ''}
                     `}
                   >
                     {column}
                     {isAdmin && editableColumns.includes(column) && (
                       <Edit3 className="h-3 w-3 inline ml-1 opacity-60" />
+                    )}
+                    {customColumns.includes(column) && (
+                      <Plus className="h-3 w-3 inline ml-1 opacity-60 text-green-400" />
                     )}
                   </th>
                 ))}
@@ -722,6 +982,7 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
                       className={`
                         px-6 py-4 text-sm text-slate-300 hover:text-white transition-colors
                         ${isAdmin && editableColumns.includes(column) ? 'bg-amber-900/10' : ''}
+                        ${customColumns.includes(column) ? 'bg-green-900/10' : ''}
                       `}
                     >
                       <EditableCell
@@ -890,6 +1151,15 @@ export function Reports() {
     { id: 'material', label: 'Material Consumption Report', icon: Filter }
   ])
 
+  // Custom columns for each tab
+  const [customColumns, setCustomColumns] = useState<Record<string, string[]>>({
+    daily: [],
+    weekly: [],
+    monthly: [],
+    detailed: [],
+    material: []
+  })
+
   // Column values configuration for batch-related columns
   const [columnValues, setColumnValues] = useState<Record<string, string[]>>({
     'Batch ID': ['BATCH-001', 'BATCH-002', 'BATCH-003', 'BATCH-004'],
@@ -901,6 +1171,33 @@ export function Reports() {
 
   const handleTabsReorder = (newTabs: Array<{ id: string; label: string; icon: any }>) => {
     setTabs(newTabs)
+  }
+
+  const handleAddTab = (newTab: { id: string; label: string; icon: any }) => {
+    setTabs(prev => [...prev, newTab])
+    setCustomColumns(prev => ({ ...prev, [newTab.id]: [] }))
+  }
+
+  const handleDeleteTab = (tabId: string) => {
+    setTabs(prev => prev.filter(tab => tab.id !== tabId))
+    setCustomColumns(prev => {
+      const { [tabId]: deleted, ...rest } = prev
+      return rest
+    })
+  }
+
+  const handleAddColumn = (column: string) => {
+    setCustomColumns(prev => ({
+      ...prev,
+      [activeTab]: [...(prev[activeTab] || []), column]
+    }))
+  }
+
+  const handleDeleteColumn = (column: string) => {
+    setCustomColumns(prev => ({
+      ...prev,
+      [activeTab]: (prev[activeTab] || []).filter(col => col !== column)
+    }))
   }
 
   const handleColumnValuesChange = (column: string, values: string[]) => {
@@ -916,7 +1213,7 @@ export function Reports() {
 
   const handleExportCSV = () => {
     const data = generateMockData(activeTab, columnValues)
-    const columns = getColumns(activeTab)
+    const columns = getAllColumns(activeTab)
     
     const csvContent = "data:text/csv;charset=utf-8," + 
       columns.join(',') + '\n' +
@@ -936,14 +1233,32 @@ export function Reports() {
   }
 
   const getReportTitle = (type: string) => {
-    const titles = {
+    const tabConfig = tabs.find(tab => tab.id === type)
+    if (tabConfig) {
+      return `${tabConfig.label} Analysis`
+    }
+    const titles: Record<string, string> = {
       daily: 'Daily Production Report',
       weekly: 'Weekly Performance Summary',
       monthly: 'Monthly Operations Overview',
       detailed: 'Detailed Batch Analysis',
       material: 'Material Consumption Report'
     }
-    return titles[type as keyof typeof titles] || 'Report'
+    return titles[type] || 'Custom Report'
+  }
+
+  // Get all available columns including custom ones
+  const getAllColumns = (type: string) => {
+    const baseColumns = getColumns(type)
+    const customCols = customColumns[type] || []
+    switch (type) {
+      case 'detailed':
+        return [...baseColumns, 'Temperature', 'Pressure', 'pH Level', ...customCols]
+      case 'material':
+        return [...baseColumns, 'Quality Grade', 'Storage Location', 'Expiry Date', ...customCols]
+      default:
+        return [...baseColumns, ...customCols]
+    }
   }
 
   return (
@@ -990,6 +1305,8 @@ export function Reports() {
           isAdmin={isAdmin}
           tabs={tabs}
           onTabsReorder={handleTabsReorder}
+          onAddTab={handleAddTab}
+          onDeleteTab={handleDeleteTab}
         />
 
         {/* Filters Section */}
@@ -1011,6 +1328,10 @@ export function Reports() {
             // Handle data changes if needed
             console.log('Table data updated:', newData)
           }}
+          customColumns={customColumns[activeTab] || []}
+          availableColumns={getAllColumns(activeTab)}
+          onAddColumn={handleAddColumn}
+          onDeleteColumn={handleDeleteColumn}
         />
 
         {/* Footer Stats */}
