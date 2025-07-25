@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Calendar, FileText, Download, Printer, Filter, Moon, Sun, Settings, Shield } from 'lucide-react'
+import { Calendar, FileText, Download, Printer, Filter, Moon, Sun, Settings, Shield, Search } from 'lucide-react'
 
 // Report Tab Component
 interface ReportTabsProps {
@@ -60,6 +60,11 @@ interface ReportFiltersProps {
 }
 
 function ReportFilters({ filters, onFilterChange }: ReportFiltersProps) {
+  const handleViewReport = () => {
+    // This could trigger data refresh or other actions in the future
+    console.log('Applying filters:', filters)
+  }
+
   return (
     <div className="bg-gradient-to-r from-slate-900/80 to-slate-800/80 backdrop-blur-sm p-6 rounded-xl border border-slate-600/50 shadow-2xl mb-6">
       <div className="flex items-center mb-4">
@@ -67,7 +72,7 @@ function ReportFilters({ filters, onFilterChange }: ReportFiltersProps) {
         <h3 className="text-lg font-semibold text-white">Report Filters</h3>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="space-y-2">
           <label className="text-sm font-medium text-cyan-300">Start Date</label>
           <Input
@@ -137,6 +142,23 @@ function ReportFilters({ filters, onFilterChange }: ReportFiltersProps) {
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      {/* View Button */}
+      <div className="flex justify-center">
+        <Button
+          onClick={handleViewReport}
+          className="
+            bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500
+            text-white font-semibold px-8 py-3 rounded-lg transition-all duration-300
+            hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/25
+            border border-cyan-400/30 hover:border-cyan-300/50
+            flex items-center gap-2
+          "
+        >
+          <Search className="h-4 w-4" />
+          View Report
+        </Button>
       </div>
     </div>
   )
