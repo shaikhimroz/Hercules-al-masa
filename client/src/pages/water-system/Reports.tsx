@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Calendar, Download, FileText, Filter, Printer, Search, Sun, Moon, GripVertical, Edit3, Save, X, Plus, Settings, Move, Trash2 } from 'lucide-react'
+import { Calendar, Download, FileText, Filter, Printer, Search, Sun, Moon, GripVertical, Edit3, Save, X, Plus, Settings, Move, Trash2, Eye, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -49,6 +49,57 @@ const materialConsumptionData = [
   { material: 'Filter Media', consumed: '12.3 m³', unit: 'm³/week', cost: '$567.23', supplier: 'FilterMax Pro' },
   { material: 'Membrane', consumed: '2.1 units', unit: 'units/month', cost: '$1,234.50', supplier: 'MemTech Solutions' }
 ]
+
+// Edit Tab Dialog Component
+function EditTabDialog({ 
+  tab, 
+  isOpen, 
+  onClose, 
+  onSave 
+}: {
+  tab: { id: string; label: string; icon: any; editable?: boolean }
+  isOpen: boolean
+  onClose: () => void
+  onSave: (newLabel: string) => void
+}) {
+  const [editLabel, setEditLabel] = useState(tab.label)
+
+  const handleSave = () => {
+    if (editLabel.trim() && editLabel !== tab.label) {
+      onSave(editLabel.trim())
+    }
+    onClose()
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="bg-slate-900 border-slate-700">
+        <DialogHeader>
+          <DialogTitle className="text-white">Edit Tab Name</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 pt-4">
+          <div className="space-y-2">
+            <Label className="text-slate-300">Tab Name</Label>
+            <Input
+              value={editLabel}
+              onChange={(e) => setEditLabel(e.target.value)}
+              className="bg-slate-800 border-slate-600 text-white"
+              onKeyPress={(e) => e.key === 'Enter' && handleSave()}
+            />
+          </div>
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button onClick={handleSave}>
+              Save Changes
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 // Draggable Tab Component
 function DraggableTab({ tab, isActive, onClick, onEdit, onDelete, isCustomizable }: {
@@ -143,6 +194,7 @@ function CustomizableReportTabs({
 
   const [showAddDialog, setShowAddDialog] = useState(false)
   const [newTabLabel, setNewTabLabel] = useState('')
+  const [editingTab, setEditingTab] = useState<{ id: string; label: string; icon: any; editable?: boolean } | null>(null)
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -177,12 +229,7 @@ function CustomizableReportTabs({
                 tab={tab}
                 isActive={activeTab === tab.id}
                 onClick={() => onTabChange(tab.id)}
-                onEdit={() => {
-                  const newLabel = prompt('Edit tab name:', tab.label)
-                  if (newLabel && newLabel !== tab.label) {
-                    onTabEdit(tab.id, newLabel)
-                  }
-                }}
+                onEdit={() => setEditingTab(tab)}
                 onDelete={() => onTabDelete(tab.id)}
                 isCustomizable={isCustomizable}
               />
@@ -190,6 +237,15 @@ function CustomizableReportTabs({
           </SortableContext>
         </DndContext>
       </div>
+      
+      {editingTab && (
+        <EditTabDialog
+          tab={editingTab}
+          isOpen={!!editingTab}
+          onClose={() => setEditingTab(null)}
+          onSave={(newLabel) => onTabEdit(editingTab.id, newLabel)}
+        />
+      )}
       
       {isCustomizable && (
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
@@ -548,98 +604,209 @@ function DarkModeToggle() {
   )
 }
 
-// Editable Section Component
-function EditableSection({ 
-  title, 
-  content, 
-  onTitleChange, 
-  onContentChange, 
-  isCustomizable 
-}: {
-  title: string
-  content: string
-  onTitleChange: (newTitle: string) => void
-  onContentChange: (newContent: string) => void
-  isCustomizable: boolean
-}) {
-  const [isEditingTitle, setIsEditingTitle] = useState(false)
-  const [isEditingContent, setIsEditingContent] = useState(false)
-  const [editTitle, setEditTitle] = useState(title)
-  const [editContent, setEditContent] = useState(content)
+// Per-Tab Report Filters Component
+function TabSpecificFilters({ tabId }: { tabId: string }) {
+  const [dateRange, setDateRange] = useState({ start: '', end: '' })
+  const [viewType, setViewType] = useState('table')
 
-  const saveTitle = () => {
-    onTitleChange(editTitle)
-    setIsEditingTitle(false)
-  }
-
-  const saveContent = () => {
-    onContentChange(editContent)
-    setIsEditingContent(false)
+  const getTabSpecificFilters = () => {
+    switch (tabId) {
+      case 'daily':
+        return (
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Select Date:</label>
+              <Input 
+                type="date" 
+                value={dateRange.start}
+                onChange={(e) => setDateRange({...dateRange, start: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-40" 
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Shift:</label>
+              <Select>
+                <SelectTrigger className="bg-slate-800 border-slate-600 text-white w-32">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-600">
+                  <SelectItem value="all">All Shifts</SelectItem>
+                  <SelectItem value="morning">Morning</SelectItem>
+                  <SelectItem value="afternoon">Afternoon</SelectItem>
+                  <SelectItem value="night">Night</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )
+      case 'weekly':
+        return (
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Week Range:</label>
+              <Input 
+                type="week" 
+                value={dateRange.start}
+                onChange={(e) => setDateRange({...dateRange, start: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-40" 
+              />
+              <span className="text-slate-400">to</span>
+              <Input 
+                type="week" 
+                value={dateRange.end}
+                onChange={(e) => setDateRange({...dateRange, end: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-40" 
+              />
+            </div>
+          </div>
+        )
+      case 'monthly':
+        return (
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Select Month Start Date and Time:</label>
+              <Input 
+                type="month" 
+                value={dateRange.start}
+                onChange={(e) => setDateRange({...dateRange, start: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-40" 
+              />
+            </div>
+          </div>
+        )
+      case 'detailed':
+        return (
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Date Range:</label>
+              <Input 
+                type="date" 
+                value={dateRange.start}
+                onChange={(e) => setDateRange({...dateRange, start: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-36" 
+              />
+              <span className="text-slate-400">to</span>
+              <Input 
+                type="date" 
+                value={dateRange.end}
+                onChange={(e) => setDateRange({...dateRange, end: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-36" 
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Facility:</label>
+              <Select>
+                <SelectTrigger className="bg-slate-800 border-slate-600 text-white w-40">
+                  <SelectValue placeholder="All Facilities" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-600">
+                  <SelectItem value="all">All Facilities</SelectItem>
+                  <SelectItem value="riyadh">Riyadh Plant</SelectItem>
+                  <SelectItem value="jeddah">Jeddah Plant</SelectItem>
+                  <SelectItem value="dammam">Dammam Plant</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )
+      case 'material':
+        return (
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Period:</label>
+              <Input 
+                type="date" 
+                value={dateRange.start}
+                onChange={(e) => setDateRange({...dateRange, start: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-36" 
+              />
+              <span className="text-slate-400">to</span>
+              <Input 
+                type="date" 
+                value={dateRange.end}
+                onChange={(e) => setDateRange({...dateRange, end: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-36" 
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Material Type:</label>
+              <Select>
+                <SelectTrigger className="bg-slate-800 border-slate-600 text-white w-40">
+                  <SelectValue placeholder="All Materials" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-600">
+                  <SelectItem value="all">All Materials</SelectItem>
+                  <SelectItem value="chemicals">Chemicals</SelectItem>
+                  <SelectItem value="filters">Filters</SelectItem>
+                  <SelectItem value="membranes">Membranes</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )
+      default:
+        return (
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <label className="text-sm text-slate-300">Date Range:</label>
+              <Input 
+                type="date" 
+                value={dateRange.start}
+                onChange={(e) => setDateRange({...dateRange, start: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-36" 
+              />
+              <span className="text-slate-400">to</span>
+              <Input 
+                type="date" 
+                value={dateRange.end}
+                onChange={(e) => setDateRange({...dateRange, end: e.target.value})}
+                className="bg-slate-800 border-slate-600 text-white w-36" 
+              />
+            </div>
+          </div>
+        )
+    }
   }
 
   return (
-    <div className="bg-slate-950/50 p-4 rounded-lg border border-slate-700/30 hover:border-cyan-500/40 transition-all duration-300">
-      <div className="flex items-center justify-between mb-3">
-        {isEditingTitle ? (
-          <div className="flex items-center space-x-2 flex-1">
-            <Input
-              value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              className="bg-slate-800 border-slate-600 text-white text-lg font-semibold"
-              onKeyPress={(e) => e.key === 'Enter' && saveTitle()}
-            />
-            <Button size="sm" onClick={saveTitle}>
-              <Save className="h-4 w-4" />
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setIsEditingTitle(false)}>
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center space-x-2">
-            <h3 className="text-lg font-semibold text-white">{title}</h3>
-            {isCustomizable && (
-              <button
-                onClick={() => setIsEditingTitle(true)}
-                className="p-1 hover:bg-slate-700 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <Edit3 className="h-4 w-4 text-slate-400" />
-              </button>
-            )}
-          </div>
-        )}
+    <div className="bg-slate-950/50 p-4 rounded-lg border border-slate-700/30">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-6">
+          {getTabSpecificFilters()}
+        </div>
+        <div className="flex items-center space-x-3">
+          <Button
+            onClick={() => setViewType('table')}
+            variant={viewType === 'table' ? 'default' : 'outline'}
+            size="sm"
+            className={`
+              ${viewType === 'table'
+                ? 'bg-cyan-600 hover:bg-cyan-700 text-white'
+                : 'border-slate-600 text-slate-300 hover:bg-slate-700'
+              }
+            `}
+          >
+            <Eye className="h-4 w-4 mr-2" />
+            VIEW
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-slate-600 text-slate-300 hover:bg-slate-700"
+          >
+            <Printer className="h-4 w-4 mr-2" />
+            PRINT
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-slate-600 text-slate-300 hover:bg-slate-700"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            EXPORT TO CSV
+          </Button>
+        </div>
       </div>
-      
-      {isEditingContent ? (
-        <div className="space-y-2">
-          <textarea
-            value={editContent}
-            onChange={(e) => setEditContent(e.target.value)}
-            className="w-full h-32 bg-slate-800 border border-slate-600 text-white p-3 rounded-md resize-none"
-            placeholder="Enter content..."
-          />
-          <div className="flex justify-end space-x-2">
-            <Button size="sm" variant="outline" onClick={() => setIsEditingContent(false)}>
-              Cancel
-            </Button>
-            <Button size="sm" onClick={saveContent}>
-              Save
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="group relative">
-          <p className="text-slate-300">{content}</p>
-          {isCustomizable && (
-            <button
-              onClick={() => setIsEditingContent(true)}
-              className="absolute top-0 right-0 p-1 hover:bg-slate-700 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-            >
-              <Edit3 className="h-4 w-4 text-slate-400" />
-            </button>
-          )}
-        </div>
-      )}
     </div>
   )
 }
@@ -666,24 +833,7 @@ export function Reports() {
     material: ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier']
   })
 
-  // Editable sections state
-  const [editableSections, setEditableSections] = useState([
-    { 
-      id: 'summary', 
-      title: 'Report Summary', 
-      content: 'This section provides a comprehensive overview of the production metrics, quality indicators, and operational efficiency for the selected time period.' 
-    },
-    { 
-      id: 'analysis', 
-      title: 'Data Analysis', 
-      content: 'Key insights and trends identified from the data analysis, including performance benchmarks and areas for improvement.' 
-    },
-    { 
-      id: 'recommendations', 
-      title: 'Recommendations', 
-      content: 'Strategic recommendations based on the data analysis to optimize production efficiency and maintain quality standards.' 
-    }
-  ])
+
 
   // Load customization from localStorage
   useEffect(() => {
@@ -692,7 +842,6 @@ export function Reports() {
       const parsed = JSON.parse(savedCustomization)
       setTabs(parsed.tabs || tabs)
       setCustomHeaders(parsed.headers || customHeaders)
-      setEditableSections(parsed.sections || editableSections)
     }
   }, [])
 
@@ -700,8 +849,7 @@ export function Reports() {
   const saveCustomization = () => {
     localStorage.setItem('reports-customization', JSON.stringify({
       tabs,
-      headers: customHeaders,
-      sections: editableSections
+      headers: customHeaders
     }))
   }
 
@@ -709,7 +857,7 @@ export function Reports() {
     if (isCustomizable) {
       saveCustomization()
     }
-  }, [tabs, customHeaders, editableSections, isCustomizable])
+  }, [tabs, customHeaders, isCustomizable])
 
   // Tab management functions
   const handleTabsReorder = (newTabs: Array<{ id: string; label: string; icon: any; editable?: boolean }>) => {
@@ -755,22 +903,7 @@ export function Reports() {
     setCustomHeaders({ ...customHeaders, [tabId]: updatedHeaders })
   }
 
-  // Section management functions
-  const handleSectionTitleChange = (sectionId: string, newTitle: string) => {
-    setEditableSections(sections => 
-      sections.map(section => 
-        section.id === sectionId ? { ...section, title: newTitle } : section
-      )
-    )
-  }
 
-  const handleSectionContentChange = (sectionId: string, newContent: string) => {
-    setEditableSections(sections => 
-      sections.map(section => 
-        section.id === sectionId ? { ...section, content: newContent } : section
-      )
-    )
-  }
 
   const getReportData = () => {
     switch (activeTab) {
@@ -874,16 +1007,13 @@ export function Reports() {
           isCustomizable={isCustomizable}
         />
 
-        {/* Filters */}
-        <ReportFilters />
+        {/* Per-Tab Filters */}
+        <TabSpecificFilters tabId={activeTab} />
 
-        {/* Export Buttons */}
-        <div className="flex justify-between items-center">
-          <div className="flex items-center space-x-2 text-sm text-slate-400">
-            <Search className="h-4 w-4" />
-            <span>Showing {getReportData().data.length} records</span>
-          </div>
-          <ExportButtons onPrint={handlePrint} onExport={handleExport} />
+        {/* Record Count */}
+        <div className="flex items-center space-x-2 text-sm text-slate-400">
+          <Search className="h-4 w-4" />
+          <span>Showing {getReportData().data.length} records for {tabs.find(t => t.id === activeTab)?.label || activeTab}</span>
         </div>
 
         {/* Customizable Report Table */}
@@ -897,24 +1027,7 @@ export function Reports() {
           isCustomizable={isCustomizable}
         />
 
-        {/* Editable Sections */}
-        {isCustomizable && (
-          <div className="space-y-4">
-            <h3 className="text-xl font-semibold text-white">Editable Report Sections</h3>
-            <div className="grid grid-cols-1 gap-4">
-              {editableSections.map((section) => (
-                <EditableSection
-                  key={section.id}
-                  title={section.title}
-                  content={section.content}
-                  onTitleChange={(newTitle) => handleSectionTitleChange(section.id, newTitle)}
-                  onContentChange={(newContent) => handleSectionContentChange(section.id, newContent)}
-                  isCustomizable={isCustomizable}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+
 
         {/* Summary Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
