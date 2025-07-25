@@ -1,9 +1,15 @@
-import { useState } from 'react'
-import { Calendar, Download, FileText, Filter, Printer, Search, Sun, Moon } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Calendar, Download, FileText, Filter, Printer, Search, Sun, Moon, GripVertical, Edit3, Save, X, Plus, Settings, Move, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { WaterSystemLayout } from '@/components/water-system/WaterSystemLayout'
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, horizontalListSortingStrategy } from '@dnd-kit/sortable'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Label } from '@/components/ui/label'
 
 // Mock data for different report types
 const dailyReportData = [
@@ -44,37 +50,181 @@ const materialConsumptionData = [
   { material: 'Membrane', consumed: '2.1 units', unit: 'units/month', cost: '$1,234.50', supplier: 'MemTech Solutions' }
 ]
 
-// Report Tabs Component
-function ReportTabs({ activeTab, onTabChange }: { activeTab: string; onTabChange: (tab: string) => void }) {
-  const tabs = [
-    { id: 'daily', label: 'Daily Report', icon: Calendar },
-    { id: 'weekly', label: 'Weekly Report', icon: Calendar },
-    { id: 'monthly', label: 'Monthly Report', icon: Calendar },
-    { id: 'detailed', label: 'Detailed Report', icon: FileText },
-    { id: 'material', label: 'Material Consumption', icon: Filter }
-  ]
+// Draggable Tab Component
+function DraggableTab({ tab, isActive, onClick, onEdit, onDelete, isCustomizable }: {
+  tab: { id: string; label: string; icon: any; editable?: boolean }
+  isActive: boolean
+  onClick: () => void
+  onEdit: () => void
+  onDelete: () => void
+  isCustomizable: boolean
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: tab.id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  const Icon = tab.icon
 
   return (
-    <div className="flex space-x-1 bg-slate-950/50 p-1 rounded-lg border border-slate-700/30">
-      {tabs.map((tab) => {
-        const Icon = tab.icon
-        return (
-          <button
-            key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            className={`
-              flex items-center space-x-2 px-4 py-2 rounded-md transition-all duration-300
-              ${activeTab === tab.id
-                ? 'bg-cyan-600/20 text-cyan-400 border border-cyan-500/40 shadow-lg shadow-cyan-500/20'
-                : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800/50'
-              }
-            `}
-          >
-            <Icon className="h-4 w-4" />
-            <span className="text-sm font-medium">{tab.label}</span>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`
+        relative group flex items-center space-x-2 px-4 py-2 rounded-md transition-all duration-300
+        ${isActive
+          ? 'bg-cyan-600/20 text-cyan-400 border border-cyan-500/40 shadow-lg shadow-cyan-500/20'
+          : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800/50'
+        }
+        ${isDragging ? 'z-50' : ''}
+      `}
+    >
+      {isCustomizable && (
+        <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
+          <GripVertical className="h-3 w-3 text-slate-500" />
+        </div>
+      )}
+      <Icon className="h-4 w-4" />
+      <button onClick={onClick} className="text-sm font-medium flex-1 text-left">
+        {tab.label}
+      </button>
+      {isCustomizable && (
+        <div className="opacity-0 group-hover:opacity-100 flex space-x-1 transition-opacity">
+          <button onClick={onEdit} className="p-1 hover:bg-slate-700 rounded">
+            <Edit3 className="h-3 w-3" />
           </button>
-        )
-      })}
+          {tab.editable && (
+            <button onClick={onDelete} className="p-1 hover:bg-red-600 rounded">
+              <Trash2 className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Customizable Report Tabs Component
+function CustomizableReportTabs({ 
+  tabs, 
+  activeTab, 
+  onTabChange, 
+  onTabsReorder, 
+  onTabEdit, 
+  onTabDelete, 
+  onTabAdd,
+  isCustomizable 
+}: {
+  tabs: Array<{ id: string; label: string; icon: any; editable?: boolean }>
+  activeTab: string
+  onTabChange: (tab: string) => void
+  onTabsReorder: (tabs: Array<{ id: string; label: string; icon: any; editable?: boolean }>) => void
+  onTabEdit: (tabId: string, newLabel: string) => void
+  onTabDelete: (tabId: string) => void
+  onTabAdd: (label: string) => void
+  isCustomizable: boolean
+}) {
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const [showAddDialog, setShowAddDialog] = useState(false)
+  const [newTabLabel, setNewTabLabel] = useState('')
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+
+    if (over && active.id !== over.id) {
+      const oldIndex = tabs.findIndex(tab => tab.id === active.id)
+      const newIndex = tabs.findIndex(tab => tab.id === over.id)
+      onTabsReorder(arrayMove(tabs, oldIndex, newIndex))
+    }
+  }
+
+  const handleAddTab = () => {
+    if (newTabLabel.trim()) {
+      onTabAdd(newTabLabel.trim())
+      setNewTabLabel('')
+      setShowAddDialog(false)
+    }
+  }
+
+  return (
+    <div className="flex items-center space-x-2">
+      <div className="flex space-x-1 bg-slate-950/50 p-1 rounded-lg border border-slate-700/30 flex-1 overflow-x-auto">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext items={tabs.map(tab => tab.id)} strategy={horizontalListSortingStrategy}>
+            {tabs.map((tab) => (
+              <DraggableTab
+                key={tab.id}
+                tab={tab}
+                isActive={activeTab === tab.id}
+                onClick={() => onTabChange(tab.id)}
+                onEdit={() => {
+                  const newLabel = prompt('Edit tab name:', tab.label)
+                  if (newLabel && newLabel !== tab.label) {
+                    onTabEdit(tab.id, newLabel)
+                  }
+                }}
+                onDelete={() => onTabDelete(tab.id)}
+                isCustomizable={isCustomizable}
+              />
+            ))}
+          </SortableContext>
+        </DndContext>
+      </div>
+      
+      {isCustomizable && (
+        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+          <DialogTrigger asChild>
+            <Button size="sm" variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
+              <Plus className="h-4 w-4" />
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="bg-slate-900 border-slate-700">
+            <DialogHeader>
+              <DialogTitle className="text-white">Add New Report Tab</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 pt-4">
+              <div className="space-y-2">
+                <Label className="text-slate-300">Tab Name</Label>
+                <Input
+                  value={newTabLabel}
+                  onChange={(e) => setNewTabLabel(e.target.value)}
+                  placeholder="Enter tab name..."
+                  className="bg-slate-800 border-slate-600 text-white"
+                  onKeyPress={(e) => e.key === 'Enter' && handleAddTab()}
+                />
+              </div>
+              <div className="flex justify-end space-x-2">
+                <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleAddTab} disabled={!newTabLabel.trim()}>
+                  Add Tab
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   )
 }
@@ -173,19 +323,189 @@ function ReportFilters() {
   )
 }
 
-// Generic Report Table Component
-function ReportTable({ headers, data }: { headers: string[]; data: any[] }) {
+// Draggable Column Header
+function DraggableColumnHeader({ 
+  header, 
+  index, 
+  onEdit, 
+  onDelete, 
+  isCustomizable 
+}: {
+  header: string
+  index: number
+  onEdit: (index: number, newHeader: string) => void
+  onDelete: (index: number) => void
+  isCustomizable: boolean
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: `header-${index}` })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  return (
+    <th
+      ref={setNodeRef}
+      style={style}
+      className={`
+        group relative px-6 py-3 text-left text-xs font-medium text-cyan-400 uppercase tracking-wider
+        ${isDragging ? 'z-50' : ''}
+      `}
+    >
+      <div className="flex items-center space-x-2">
+        {isCustomizable && (
+          <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
+            <GripVertical className="h-3 w-3 text-slate-500" />
+          </div>
+        )}
+        <span className="flex-1">{header}</span>
+        {isCustomizable && (
+          <div className="opacity-0 group-hover:opacity-100 flex space-x-1 transition-opacity">
+            <button
+              onClick={() => {
+                const newHeader = prompt('Edit column header:', header)
+                if (newHeader && newHeader !== header) {
+                  onEdit(index, newHeader)
+                }
+              }}
+              className="p-1 hover:bg-slate-700 rounded"
+            >
+              <Edit3 className="h-3 w-3" />
+            </button>
+            <button
+              onClick={() => onDelete(index)}
+              className="p-1 hover:bg-red-600 rounded"
+            >
+              <Trash2 className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+      </div>
+    </th>
+  )
+}
+
+// Customizable Report Table Component
+function CustomizableReportTable({ 
+  headers, 
+  data, 
+  onHeadersReorder, 
+  onHeaderEdit, 
+  onHeaderDelete, 
+  onHeaderAdd,
+  isCustomizable 
+}: {
+  headers: string[]
+  data: any[]
+  onHeadersReorder: (headers: string[]) => void
+  onHeaderEdit: (index: number, newHeader: string) => void
+  onHeaderDelete: (index: number) => void
+  onHeaderAdd: (header: string) => void
+  isCustomizable: boolean
+}) {
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const [showAddDialog, setShowAddDialog] = useState(false)
+  const [newHeaderName, setNewHeaderName] = useState('')
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+
+    if (over && active.id !== over.id) {
+      const activeIndex = parseInt(active.id.toString().split('-')[1])
+      const overIndex = parseInt(over.id.toString().split('-')[1])
+      onHeadersReorder(arrayMove(headers, activeIndex, overIndex))
+    }
+  }
+
+  const handleAddHeader = () => {
+    if (newHeaderName.trim()) {
+      onHeaderAdd(newHeaderName.trim())
+      setNewHeaderName('')
+      setShowAddDialog(false)
+    }
+  }
+
   return (
     <div className="bg-slate-950/50 rounded-lg border border-slate-700/30 overflow-hidden">
+      {isCustomizable && (
+        <div className="p-4 border-b border-slate-700/30 flex justify-between items-center">
+          <span className="text-sm text-slate-400">Drag column headers to reorder</span>
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Column
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-slate-900 border-slate-700">
+              <DialogHeader>
+                <DialogTitle className="text-white">Add New Column</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 pt-4">
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Column Header</Label>
+                  <Input
+                    value={newHeaderName}
+                    onChange={(e) => setNewHeaderName(e.target.value)}
+                    placeholder="Enter column header..."
+                    className="bg-slate-800 border-slate-600 text-white"
+                    onKeyPress={(e) => e.key === 'Enter' && handleAddHeader()}
+                  />
+                </div>
+                <div className="flex justify-end space-x-2">
+                  <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={handleAddHeader} disabled={!newHeaderName.trim()}>
+                    Add Column
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
+      
       <div className="overflow-x-auto max-h-96">
         <table className="w-full">
           <thead>
             <tr className="bg-slate-800/50 border-b border-slate-700">
-              {headers.map((header, index) => (
-                <th key={index} className="px-6 py-3 text-left text-xs font-medium text-cyan-400 uppercase tracking-wider">
-                  {header}
-                </th>
-              ))}
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext 
+                  items={headers.map((_, index) => `header-${index}`)} 
+                  strategy={horizontalListSortingStrategy}
+                >
+                  {headers.map((header, index) => (
+                    <DraggableColumnHeader
+                      key={`header-${index}`}
+                      header={header}
+                      index={index}
+                      onEdit={onHeaderEdit}
+                      onDelete={onHeaderDelete}
+                      isCustomizable={isCustomizable}
+                    />
+                  ))}
+                </SortableContext>
+              </DndContext>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-700">
@@ -228,8 +548,267 @@ function DarkModeToggle() {
   )
 }
 
+// Editable Section Component
+function EditableSection({ 
+  title, 
+  content, 
+  onTitleChange, 
+  onContentChange, 
+  isCustomizable 
+}: {
+  title: string
+  content: string
+  onTitleChange: (newTitle: string) => void
+  onContentChange: (newContent: string) => void
+  isCustomizable: boolean
+}) {
+  const [isEditingTitle, setIsEditingTitle] = useState(false)
+  const [isEditingContent, setIsEditingContent] = useState(false)
+  const [editTitle, setEditTitle] = useState(title)
+  const [editContent, setEditContent] = useState(content)
+
+  const saveTitle = () => {
+    onTitleChange(editTitle)
+    setIsEditingTitle(false)
+  }
+
+  const saveContent = () => {
+    onContentChange(editContent)
+    setIsEditingContent(false)
+  }
+
+  return (
+    <div className="bg-slate-950/50 p-4 rounded-lg border border-slate-700/30 hover:border-cyan-500/40 transition-all duration-300">
+      <div className="flex items-center justify-between mb-3">
+        {isEditingTitle ? (
+          <div className="flex items-center space-x-2 flex-1">
+            <Input
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              className="bg-slate-800 border-slate-600 text-white text-lg font-semibold"
+              onKeyPress={(e) => e.key === 'Enter' && saveTitle()}
+            />
+            <Button size="sm" onClick={saveTitle}>
+              <Save className="h-4 w-4" />
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setIsEditingTitle(false)}>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <div className="flex items-center space-x-2">
+            <h3 className="text-lg font-semibold text-white">{title}</h3>
+            {isCustomizable && (
+              <button
+                onClick={() => setIsEditingTitle(true)}
+                className="p-1 hover:bg-slate-700 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <Edit3 className="h-4 w-4 text-slate-400" />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      
+      {isEditingContent ? (
+        <div className="space-y-2">
+          <textarea
+            value={editContent}
+            onChange={(e) => setEditContent(e.target.value)}
+            className="w-full h-32 bg-slate-800 border border-slate-600 text-white p-3 rounded-md resize-none"
+            placeholder="Enter content..."
+          />
+          <div className="flex justify-end space-x-2">
+            <Button size="sm" variant="outline" onClick={() => setIsEditingContent(false)}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={saveContent}>
+              Save
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="group relative">
+          <p className="text-slate-300">{content}</p>
+          {isCustomizable && (
+            <button
+              onClick={() => setIsEditingContent(true)}
+              className="absolute top-0 right-0 p-1 hover:bg-slate-700 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <Edit3 className="h-4 w-4 text-slate-400" />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function Reports() {
   const [activeTab, setActiveTab] = useState('daily')
+  const [isCustomizable, setIsCustomizable] = useState(false)
+  
+  // Customizable tabs state
+  const [tabs, setTabs] = useState([
+    { id: 'daily', label: 'Daily Report', icon: Calendar },
+    { id: 'weekly', label: 'Weekly Report', icon: Calendar },
+    { id: 'monthly', label: 'Monthly Report', icon: Calendar },
+    { id: 'detailed', label: 'Detailed Report', icon: FileText },
+    { id: 'material', label: 'Material Consumption', icon: Filter }
+  ])
+
+  // Customizable headers state
+  const [customHeaders, setCustomHeaders] = useState<{ [key: string]: string[] }>({
+    daily: ['Time', 'Production', 'Quality', 'Energy', 'Alerts'],
+    weekly: ['Week', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime'],
+    monthly: ['Month', 'Production', 'Quality', 'Energy', 'Efficiency'],
+    detailed: ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes'],
+    material: ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier']
+  })
+
+  // Editable sections state
+  const [editableSections, setEditableSections] = useState([
+    { 
+      id: 'summary', 
+      title: 'Report Summary', 
+      content: 'This section provides a comprehensive overview of the production metrics, quality indicators, and operational efficiency for the selected time period.' 
+    },
+    { 
+      id: 'analysis', 
+      title: 'Data Analysis', 
+      content: 'Key insights and trends identified from the data analysis, including performance benchmarks and areas for improvement.' 
+    },
+    { 
+      id: 'recommendations', 
+      title: 'Recommendations', 
+      content: 'Strategic recommendations based on the data analysis to optimize production efficiency and maintain quality standards.' 
+    }
+  ])
+
+  // Load customization from localStorage
+  useEffect(() => {
+    const savedCustomization = localStorage.getItem('reports-customization')
+    if (savedCustomization) {
+      const parsed = JSON.parse(savedCustomization)
+      setTabs(parsed.tabs || tabs)
+      setCustomHeaders(parsed.headers || customHeaders)
+      setEditableSections(parsed.sections || editableSections)
+    }
+  }, [])
+
+  // Save customization to localStorage
+  const saveCustomization = () => {
+    localStorage.setItem('reports-customization', JSON.stringify({
+      tabs,
+      headers: customHeaders,
+      sections: editableSections
+    }))
+  }
+
+  useEffect(() => {
+    if (isCustomizable) {
+      saveCustomization()
+    }
+  }, [tabs, customHeaders, editableSections, isCustomizable])
+
+  // Tab management functions
+  const handleTabsReorder = (newTabs: Array<{ id: string; label: string; icon: any; editable?: boolean }>) => {
+    setTabs(newTabs)
+  }
+
+  const handleTabEdit = (tabId: string, newLabel: string) => {
+    setTabs(tabs.map(tab => tab.id === tabId ? { ...tab, label: newLabel } : tab))
+  }
+
+  const handleTabDelete = (tabId: string) => {
+    const newTabs = tabs.filter(tab => tab.id !== tabId)
+    setTabs(newTabs)
+    if (activeTab === tabId && newTabs.length > 0) {
+      setActiveTab(newTabs[0].id)
+    }
+  }
+
+  const handleTabAdd = (label: string) => {
+    const newId = `custom-${Date.now()}`
+    setTabs([...tabs, { id: newId, label, icon: FileText, editable: true }])
+    setCustomHeaders({ ...customHeaders, [newId]: ['Column 1', 'Column 2', 'Column 3'] })
+  }
+
+  // Header management functions
+  const handleHeadersReorder = (tabId: string, newHeaders: string[]) => {
+    setCustomHeaders({ ...customHeaders, [tabId]: newHeaders })
+  }
+
+  const handleHeaderEdit = (tabId: string, index: number, newHeader: string) => {
+    const updatedHeaders = [...customHeaders[tabId]]
+    updatedHeaders[index] = newHeader
+    setCustomHeaders({ ...customHeaders, [tabId]: updatedHeaders })
+  }
+
+  const handleHeaderDelete = (tabId: string, index: number) => {
+    const updatedHeaders = customHeaders[tabId].filter((_, i) => i !== index)
+    setCustomHeaders({ ...customHeaders, [tabId]: updatedHeaders })
+  }
+
+  const handleHeaderAdd = (tabId: string, header: string) => {
+    const updatedHeaders = [...customHeaders[tabId], header]
+    setCustomHeaders({ ...customHeaders, [tabId]: updatedHeaders })
+  }
+
+  // Section management functions
+  const handleSectionTitleChange = (sectionId: string, newTitle: string) => {
+    setEditableSections(sections => 
+      sections.map(section => 
+        section.id === sectionId ? { ...section, title: newTitle } : section
+      )
+    )
+  }
+
+  const handleSectionContentChange = (sectionId: string, newContent: string) => {
+    setEditableSections(sections => 
+      sections.map(section => 
+        section.id === sectionId ? { ...section, content: newContent } : section
+      )
+    )
+  }
+
+  const getReportData = () => {
+    switch (activeTab) {
+      case 'daily':
+        return {
+          headers: customHeaders['daily'] || ['Time', 'Production', 'Quality', 'Energy', 'Alerts'],
+          data: dailyReportData
+        }
+      case 'weekly':
+        return {
+          headers: customHeaders['weekly'] || ['Week', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime'],
+          data: weeklyReportData
+        }
+      case 'monthly':
+        return {
+          headers: customHeaders['monthly'] || ['Month', 'Production', 'Quality', 'Energy', 'Efficiency'],
+          data: monthlyReportData
+        }
+      case 'detailed':
+        return {
+          headers: customHeaders['detailed'] || ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes'],
+          data: detailedReportData
+        }
+      case 'material':
+        return {
+          headers: customHeaders['material'] || ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier'],
+          data: materialConsumptionData
+        }
+      default:
+        return { 
+          headers: customHeaders[activeTab] || ['Column 1', 'Column 2', 'Column 3'], 
+          data: [
+            { 'Column 1': 'Sample Data 1', 'Column 2': 'Value 1', 'Column 3': 'Info 1' },
+            { 'Column 1': 'Sample Data 2', 'Column 2': 'Value 2', 'Column 3': 'Info 2' }
+          ] 
+        }
+    }
+  }
 
   const handlePrint = () => {
     window.print()
@@ -250,39 +829,7 @@ export function Reports() {
     document.body.removeChild(link)
   }
 
-  const getReportData = () => {
-    switch (activeTab) {
-      case 'daily':
-        return {
-          headers: ['Time', 'Production', 'Quality', 'Energy', 'Alerts'],
-          data: dailyReportData
-        }
-      case 'weekly':
-        return {
-          headers: ['Week', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime'],
-          data: weeklyReportData
-        }
-      case 'monthly':
-        return {
-          headers: ['Month', 'Production', 'Quality', 'Energy', 'Efficiency'],
-          data: monthlyReportData
-        }
-      case 'detailed':
-        return {
-          headers: ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes'],
-          data: detailedReportData
-        }
-      case 'material':
-        return {
-          headers: ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier'],
-          data: materialConsumptionData
-        }
-      default:
-        return { headers: [], data: [] }
-    }
-  }
 
-  const { headers, data } = getReportData()
 
   return (
     <WaterSystemLayout 
@@ -290,17 +837,42 @@ export function Reports() {
       subtitle="Comprehensive reporting and analytics dashboard"
     >
       <div className="space-y-6">
-        {/* Header with Dark Mode Toggle */}
+        {/* Header with Customization Toggle */}
         <div className="flex justify-between items-center">
           <div>
             <h2 className="text-2xl font-bold text-white mb-2">Production Reports</h2>
             <p className="text-slate-400">Generate and export detailed production analytics</p>
           </div>
-          <DarkModeToggle />
+          <div className="flex items-center space-x-3">
+            <Button
+              onClick={() => setIsCustomizable(!isCustomizable)}
+              variant={isCustomizable ? "default" : "outline"}
+              size="sm"
+              className={`
+                ${isCustomizable 
+                  ? 'bg-cyan-600 hover:bg-cyan-700 text-white' 
+                  : 'border-slate-600 text-slate-300 hover:bg-slate-700'
+                }
+              `}
+            >
+              <Settings className="h-4 w-4 mr-2" />
+              {isCustomizable ? 'Exit Customize' : 'Customize'}
+            </Button>
+            <DarkModeToggle />
+          </div>
         </div>
 
-        {/* Report Tabs */}
-        <ReportTabs activeTab={activeTab} onTabChange={setActiveTab} />
+        {/* Customizable Report Tabs */}
+        <CustomizableReportTabs
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onTabsReorder={handleTabsReorder}
+          onTabEdit={handleTabEdit}
+          onTabDelete={handleTabDelete}
+          onTabAdd={handleTabAdd}
+          isCustomizable={isCustomizable}
+        />
 
         {/* Filters */}
         <ReportFilters />
@@ -309,13 +881,40 @@ export function Reports() {
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-2 text-sm text-slate-400">
             <Search className="h-4 w-4" />
-            <span>Showing {data.length} records</span>
+            <span>Showing {getReportData().data.length} records</span>
           </div>
           <ExportButtons onPrint={handlePrint} onExport={handleExport} />
         </div>
 
-        {/* Report Table */}
-        <ReportTable headers={headers} data={data} />
+        {/* Customizable Report Table */}
+        <CustomizableReportTable
+          headers={customHeaders[activeTab] || []}
+          data={getReportData().data}
+          onHeadersReorder={(newHeaders) => handleHeadersReorder(activeTab, newHeaders)}
+          onHeaderEdit={(index, newHeader) => handleHeaderEdit(activeTab, index, newHeader)}
+          onHeaderDelete={(index) => handleHeaderDelete(activeTab, index)}
+          onHeaderAdd={(header) => handleHeaderAdd(activeTab, header)}
+          isCustomizable={isCustomizable}
+        />
+
+        {/* Editable Sections */}
+        {isCustomizable && (
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold text-white">Editable Report Sections</h3>
+            <div className="grid grid-cols-1 gap-4">
+              {editableSections.map((section) => (
+                <EditableSection
+                  key={section.id}
+                  title={section.title}
+                  content={section.content}
+                  onTitleChange={(newTitle) => handleSectionTitleChange(section.id, newTitle)}
+                  onContentChange={(newContent) => handleSectionContentChange(section.id, newContent)}
+                  isCustomizable={isCustomizable}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Summary Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -323,7 +922,7 @@ export function Reports() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-400">Total Records</p>
-                <p className="text-2xl font-bold text-cyan-400">{data.length}</p>
+                <p className="text-2xl font-bold text-cyan-400">{getReportData().data.length}</p>
               </div>
               <FileText className="h-8 w-8 text-cyan-400/60" />
             </div>
@@ -342,10 +941,10 @@ export function Reports() {
           <div className="bg-slate-950/50 p-4 rounded-lg border border-slate-700/30 hover:border-orange-500/40 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-400">Last Updated</p>
-                <p className="text-lg font-semibold text-orange-400">Just Now</p>
+                <p className="text-sm text-slate-400">Customization</p>
+                <p className="text-lg font-semibold text-orange-400">{isCustomizable ? 'Active' : 'Disabled'}</p>
               </div>
-              <Download className="h-8 w-8 text-orange-400/60" />
+              <Settings className="h-8 w-8 text-orange-400/60" />
             </div>
           </div>
 
