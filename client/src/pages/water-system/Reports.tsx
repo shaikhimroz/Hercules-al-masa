@@ -817,11 +817,11 @@ export function Reports() {
   
   // Customizable tabs state
   const [tabs, setTabs] = useState([
-    { id: 'daily', label: 'Daily Report', icon: Calendar },
-    { id: 'weekly', label: 'Weekly Report', icon: Calendar },
-    { id: 'monthly', label: 'Monthly Report', icon: Calendar },
-    { id: 'detailed', label: 'Detailed Report', icon: FileText },
-    { id: 'material', label: 'Material Consumption', icon: Filter }
+    { id: 'daily', label: 'Daily Report', icon: Calendar, editable: false },
+    { id: 'weekly', label: 'Weekly Report', icon: Calendar, editable: false },
+    { id: 'monthly', label: 'Monthly Report', icon: Calendar, editable: false },
+    { id: 'detailed', label: 'Detailed Report', icon: FileText, editable: false },
+    { id: 'material', label: 'Material Consumption', icon: Filter, editable: false }
   ])
 
   // Customizable headers state
