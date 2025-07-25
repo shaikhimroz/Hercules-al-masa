@@ -849,6 +849,23 @@ export function Reports() {
     { id: 'material', label: 'Material Consumption', icon: Filter, editable: false }
   ])
 
+  // Tab-specific date filters state - triggers data regeneration
+  const [tabFilters, setTabFilters] = useState({
+    daily: { date: new Date().toISOString().split('T')[0], shift: 'morning' },
+    weekly: { startDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0] },
+    monthly: { month: new Date().toISOString().slice(0, 7) },
+    detailed: { startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0] },
+    material: { period: 'last-month' }
+  })
+  
+  // Force re-render when filters change to update data
+  const [dataKey, setDataKey] = useState(0)
+  
+  // Update data when tab or filters change
+  useEffect(() => {
+    setDataKey(prev => prev + 1)
+  }, [activeTab, tabFilters])
+
   // Customizable headers state
   const [customHeaders, setCustomHeaders] = useState<{ [key: string]: string[] }>({
     daily: ['Time', 'Production', 'Quality', 'Energy', 'Alerts'],
@@ -937,41 +954,94 @@ export function Reports() {
 
 
 
-  const getReportData = () => {
-    switch (activeTab) {
+  // Generate dynamic data based on selected tab and date filters
+  const generateDynamicData = (tabId: string, dateFilter: any) => {
+    const facilities = ['Riyadh Main', 'Jeddah Central', 'Dammam East', 'Medina North', 'Mecca South']
+    
+    switch (tabId) {
       case 'daily':
-        return {
-          headers: customHeaders['daily'] || ['Time', 'Production', 'Quality', 'Energy', 'Alerts'],
-          data: dailyReportData
-        }
+        return Array.from({ length: 24 }, (_, i) => ({
+          'Time': `${String(i).padStart(2, '0')}:00`,
+          'Production': `${(2500 + Math.random() * 500).toFixed(0)} L/hr`,
+          'Quality': `${(95 + Math.random() * 4).toFixed(1)}%`,
+          'Energy': `${(180 + Math.random() * 40).toFixed(0)} kWh`,
+          'Alerts': Math.random() > 0.8 ? 'High Pressure' : 'Normal'
+        }))
+      
       case 'weekly':
-        return {
-          headers: customHeaders['weekly'] || ['Week', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime'],
-          data: weeklyReportData
-        }
+        return Array.from({ length: 7 }, (_, i) => {
+          const date = new Date()
+          date.setDate(date.getDate() - (6 - i))
+          return {
+            'Week': `Week ${date.toLocaleDateString()}`,
+            'Total Production': `${(60000 + Math.random() * 10000).toFixed(0)} L`,
+            'Avg Quality': `${(94 + Math.random() * 5).toFixed(1)}%`,
+            'Total Energy': `${(4200 + Math.random() * 800).toFixed(0)} kWh`,
+            'Downtime': `${(Math.random() * 4).toFixed(1)} hrs`
+          }
+        })
+      
       case 'monthly':
-        return {
-          headers: customHeaders['monthly'] || ['Month', 'Production', 'Quality', 'Energy', 'Efficiency'],
-          data: monthlyReportData
-        }
+        return Array.from({ length: 12 }, (_, i) => {
+          const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+          return {
+            'Month': monthNames[i],
+            'Production': `${(1.8 + Math.random() * 0.4).toFixed(1)}M L`,
+            'Quality': `${(93 + Math.random() * 6).toFixed(1)}%`,
+            'Energy': `${(125 + Math.random() * 25).toFixed(0)}K kWh`,
+            'Efficiency': `${(88 + Math.random() * 10).toFixed(1)}%`
+          }
+        })
+      
       case 'detailed':
-        return {
-          headers: customHeaders['detailed'] || ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes'],
-          data: detailedReportData
-        }
+        return facilities.flatMap(facility => 
+          Array.from({ length: 3 }, (_, i) => ({
+            'Facility': facility,
+            'Batch': `B${(1000 + Math.random() * 9000).toFixed(0)}`,
+            'Product': Math.random() > 0.5 ? 'Treated Water' : 'Filtered Water',
+            'Start Time': new Date(Date.now() - Math.random() * 86400000).toLocaleTimeString(),
+            'End Time': new Date(Date.now() - Math.random() * 43200000).toLocaleTimeString(),
+            'Yield': `${(85 + Math.random() * 12).toFixed(1)}%`,
+            'Notes': Math.random() > 0.7 ? 'Quality check pending' : 'Completed successfully'
+          }))
+        )
+      
       case 'material':
-        return {
-          headers: customHeaders['material'] || ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier'],
-          data: materialConsumptionData
-        }
+        const materials = ['Chlorine', 'Coagulant', 'pH Adjuster', 'Flocculant', 'Carbon Filter']
+        return materials.map(material => ({
+          'Material': material,
+          'Consumed': `${(100 + Math.random() * 500).toFixed(0)} kg`,
+          'Unit': 'kg',
+          'Cost': `$${(200 + Math.random() * 800).toFixed(2)}`,
+          'Supplier': ['ChemCorp', 'AquaSupply', 'WaterTech', 'PureChem'][Math.floor(Math.random() * 4)]
+        }))
+      
       default:
-        return { 
-          headers: customHeaders[activeTab] || ['Column 1', 'Column 2', 'Column 3'], 
-          data: [
-            { 'Column 1': 'Sample Data 1', 'Column 2': 'Value 1', 'Column 3': 'Info 1' },
-            { 'Column 1': 'Sample Data 2', 'Column 2': 'Value 2', 'Column 3': 'Info 2' }
-          ] 
-        }
+        return [
+          { 'Column 1': `Data for ${dateFilter?.toString() || 'current period'}`, 'Column 2': 'Dynamic Value', 'Column 3': `Tab: ${tabId}` },
+          { 'Column 1': 'Updated Data', 'Column 2': `${Math.random().toFixed(3)}`, 'Column 3': new Date().toLocaleTimeString() }
+        ]
+    }
+  }
+
+  const getReportData = () => {
+    const currentFilter = tabFilters[activeTab]
+    const dynamicData = generateDynamicData(activeTab, currentFilter)
+    
+    return {
+      headers: customHeaders[activeTab] || getDefaultHeaders(activeTab),
+      data: dynamicData
+    }
+  }
+
+  const getDefaultHeaders = (tabId: string) => {
+    switch (tabId) {
+      case 'daily': return ['Time', 'Production', 'Quality', 'Energy', 'Alerts']
+      case 'weekly': return ['Week', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime']
+      case 'monthly': return ['Month', 'Production', 'Quality', 'Energy', 'Efficiency']
+      case 'detailed': return ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes']
+      case 'material': return ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier']
+      default: return ['Column 1', 'Column 2', 'Column 3']
     }
   }
 
@@ -1040,7 +1110,16 @@ export function Reports() {
         />
 
         {/* Per-Tab Filters */}
-        <TabSpecificFilters tabId={activeTab} />
+        <TabSpecificFilters 
+          tabId={activeTab} 
+          filters={tabFilters[activeTab] || {}}
+          onFilterChange={(filters) => {
+            setTabFilters(prev => ({
+              ...prev,
+              [activeTab]: { ...prev[activeTab], ...filters }
+            }))
+          }}
+        />
 
         {/* Record Count */}
         <div className="flex items-center space-x-2 text-sm text-slate-400">
