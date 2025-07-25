@@ -1132,6 +1132,7 @@ const getColumns = (type: string) => {
 export function Reports() {
   const [activeTab, setActiveTab] = useState('daily')
   const [isAdmin, setIsAdmin] = useState(true) // For demo purposes, set to true
+  const [isCustomizeMode, setIsCustomizeMode] = useState(false) // New customization mode
   const [filters, setFilters] = useState({
     dateRange: {
       start: new Date().toISOString().split('T')[0],
@@ -1151,17 +1152,16 @@ export function Reports() {
     { id: 'material', label: 'Material Consumption Report', icon: Filter }
   ])
 
-  // Custom columns for each tab
-  const [customColumns, setCustomColumns] = useState<Record<string, string[]>>({
+  // Saved state for tabs and columns
+  const [savedTabs, setSavedTabs] = useState(tabs)
+  const [savedCustomColumns, setSavedCustomColumns] = useState<Record<string, string[]>>({
     daily: [],
     weekly: [],
     monthly: [],
     detailed: [],
     material: []
   })
-
-  // Column values configuration for batch-related columns
-  const [columnValues, setColumnValues] = useState<Record<string, string[]>>({
+  const [savedColumnValues, setSavedColumnValues] = useState<Record<string, string[]>>({
     'Batch ID': ['BATCH-001', 'BATCH-002', 'BATCH-003', 'BATCH-004'],
     'Product': ['Water Treatment A', 'Water Treatment B', 'Filtration System', 'Chemical Dosing'],
     'Material': ['Chlorine', 'Coagulant', 'pH Buffer', 'Flocculant', 'Carbon Filter'],
@@ -1169,42 +1169,77 @@ export function Reports() {
     'Operator': ['Operator 1', 'Operator 2', 'Operator 3', 'Operator 4']
   })
 
+  // Working state (editable during customize mode)
+  const [customColumns, setCustomColumns] = useState(savedCustomColumns)
+  const [columnValues, setColumnValues] = useState(savedColumnValues)
+
+  // Customization mode handlers
+  const handleEnterCustomizeMode = () => {
+    setIsCustomizeMode(true)
+  }
+
+  const handleSaveCustomizations = () => {
+    setSavedTabs([...tabs])
+    setSavedCustomColumns({ ...customColumns })
+    setSavedColumnValues({ ...columnValues })
+    setIsCustomizeMode(false)
+  }
+
+  const handleCancelCustomizations = () => {
+    setTabs([...savedTabs])
+    setCustomColumns({ ...savedCustomColumns })
+    setColumnValues({ ...savedColumnValues })
+    setIsCustomizeMode(false)
+  }
+
   const handleTabsReorder = (newTabs: Array<{ id: string; label: string; icon: any }>) => {
-    setTabs(newTabs)
+    if (isCustomizeMode) {
+      setTabs(newTabs)
+    }
   }
 
   const handleAddTab = (newTab: { id: string; label: string; icon: any }) => {
-    setTabs(prev => [...prev, newTab])
-    setCustomColumns(prev => ({ ...prev, [newTab.id]: [] }))
+    if (isCustomizeMode) {
+      setTabs(prev => [...prev, newTab])
+      setCustomColumns(prev => ({ ...prev, [newTab.id]: [] }))
+    }
   }
 
   const handleDeleteTab = (tabId: string) => {
-    setTabs(prev => prev.filter(tab => tab.id !== tabId))
-    setCustomColumns(prev => {
-      const { [tabId]: deleted, ...rest } = prev
-      return rest
-    })
+    if (isCustomizeMode) {
+      setTabs(prev => prev.filter(tab => tab.id !== tabId))
+      setCustomColumns(prev => {
+        const { [tabId]: deleted, ...rest } = prev
+        return rest
+      })
+    }
   }
 
   const handleAddColumn = (column: string) => {
-    setCustomColumns(prev => ({
-      ...prev,
-      [activeTab]: [...(prev[activeTab] || []), column]
-    }))
+    if (isCustomizeMode) {
+      setCustomColumns(prev => ({
+        ...prev,
+        [activeTab]: [...(prev[activeTab] || []), column]
+      }))
+    }
   }
 
   const handleDeleteColumn = (column: string) => {
-    setCustomColumns(prev => ({
-      ...prev,
-      [activeTab]: (prev[activeTab] || []).filter(col => col !== column)
-    }))
+    if (isCustomizeMode) {
+      setCustomColumns(prev => ({
+        ...prev,
+        [activeTab]: (prev[activeTab] || []).filter(col => col !== column)
+      }))
+    }
   }
 
   const handleColumnValuesChange = (column: string, values: string[]) => {
-    setColumnValues(prev => ({
-      ...prev,
-      [column]: values
-    }))
+    if (isCustomizeMode) {
+      setColumnValues(prev => ({
+        ...prev,
+        [column]: values
+      }))
+    }
   }
 
   const handlePrint = () => {
@@ -1280,6 +1315,42 @@ export function Reports() {
             <p className="text-slate-400 mt-2">Comprehensive facility monitoring and analysis</p>
           </div>
           <div className="flex items-center gap-3">
+            {/* Customization Mode Controls */}
+            {isAdmin && !isCustomizeMode && (
+              <Button
+                onClick={handleEnterCustomizeMode}
+                className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
+              >
+                <Settings className="h-4 w-4" />
+                Customize
+              </Button>
+            )}
+            
+            {isCustomizeMode && (
+              <div className="flex items-center gap-2">
+                <div className="text-sm text-amber-300 bg-amber-900/20 px-3 py-1 rounded border border-amber-700/30">
+                  Customization Mode Active
+                </div>
+                <Button
+                  onClick={handleSaveCustomizations}
+                  className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-1"
+                  size="sm"
+                >
+                  <Save className="h-4 w-4" />
+                  Save
+                </Button>
+                <Button
+                  onClick={handleCancelCustomizations}
+                  variant="outline"
+                  className="bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700"
+                  size="sm"
+                >
+                  <X className="h-4 w-4" />
+                  Cancel
+                </Button>
+              </div>
+            )}
+
             <Button
               onClick={() => setIsAdmin(!isAdmin)}
               variant="outline"
@@ -1302,7 +1373,7 @@ export function Reports() {
         <ReportTabs 
           activeTab={activeTab} 
           onTabChange={setActiveTab} 
-          isAdmin={isAdmin}
+          isAdmin={isCustomizeMode}
           tabs={tabs}
           onTabsReorder={handleTabsReorder}
           onAddTab={handleAddTab}
@@ -1321,7 +1392,7 @@ export function Reports() {
           columns={getColumns(activeTab)}
           title={getReportTitle(activeTab)}
           reportType={activeTab}
-          isAdmin={isAdmin}
+          isAdmin={isCustomizeMode}
           columnValues={columnValues}
           onColumnValuesChange={handleColumnValuesChange}
           onDataChange={(newData) => {
