@@ -1041,54 +1041,74 @@ const generateMockData = (type: string, columnValues?: Record<string, string[]>)
   
   switch (type) {
     case 'daily':
-      return Array.from({ length: 12 }, (_, i) => ({
-        product_name: products[i % products.length],
-        no_of_batches: Math.floor(Math.random() * 10 + 5),
-        sum_sp: (Math.random() * 1000 + 500).toFixed(1),
-        sum_act: (Math.random() * 1000 + 500).toFixed(1),
-        err_kg: (Math.random() * 50).toFixed(1),
-        err_percent: (Math.random() * 5).toFixed(2)
-      }))
+      const dailyData = [
+        { product_name: 'Water Treatment A', no_of_batches: 8, sum_sp: 750.5, sum_act: 748.2, err_kg: 2.3, err_percent: 0.31 },
+        { product_name: 'Water Treatment B', no_of_batches: 12, sum_sp: 980.0, sum_act: 985.4, err_kg: 5.4, err_percent: 0.55 },
+        { product_name: 'Filtration System', no_of_batches: 6, sum_sp: 650.8, sum_act: 649.1, err_kg: 1.7, err_percent: 0.26 },
+        { product_name: 'Chemical Dosing', no_of_batches: 15, sum_sp: 1200.0, sum_act: 1205.8, err_kg: 5.8, err_percent: 0.48 },
+        { product_name: 'UV Treatment', no_of_batches: 9, sum_sp: 820.4, sum_act: 818.9, err_kg: 1.5, err_percent: 0.18 },
+        { product_name: 'Reverse Osmosis', no_of_batches: 11, sum_sp: 1150.2, sum_act: 1148.7, err_kg: 1.5, err_percent: 0.13 },
+        { product_name: 'Coagulation Process', no_of_batches: 7, sum_sp: 580.6, sum_act: 582.1, err_kg: 1.5, err_percent: 0.26 },
+        { product_name: 'Disinfection', no_of_batches: 14, sum_sp: 1080.0, sum_act: 1077.3, err_kg: 2.7, err_percent: 0.25 }
+      ]
+      return dailyData
     
     case 'weekly':
-      return Array.from({ length: 7 }, (_, i) => ({
-        product_name: products[i % products.length],
-        no_of_batches: Math.floor(Math.random() * 50 + 25),
-        sum_sp: (Math.random() * 7000 + 3000).toFixed(1),
-        sum_act: (Math.random() * 7000 + 3000).toFixed(1),
-        err_kg: (Math.random() * 200).toFixed(1),
-        err_percent: (Math.random() * 5).toFixed(2)
-      }))
+      const weeklyData = [
+        { product_name: 'Water Treatment A', no_of_batches: 45, sum_sp: 5240.5, sum_act: 5238.9, err_kg: 16.4, err_percent: 0.31 },
+        { product_name: 'Water Treatment B', no_of_batches: 78, sum_sp: 8960.0, sum_act: 8972.8, err_kg: 32.8, err_percent: 0.37 },
+        { product_name: 'Filtration System', no_of_batches: 38, sum_sp: 4120.6, sum_act: 4118.2, err_kg: 12.4, err_percent: 0.30 },
+        { product_name: 'Chemical Dosing', no_of_batches: 89, sum_sp: 9650.0, sum_act: 9668.4, err_kg: 38.4, err_percent: 0.40 },
+        { product_name: 'UV Treatment', no_of_batches: 52, sum_sp: 5820.8, sum_act: 5816.3, err_kg: 14.5, err_percent: 0.25 },
+        { product_name: 'Reverse Osmosis', no_of_batches: 67, sum_sp: 7380.2, sum_act: 7376.9, err_kg: 13.3, err_percent: 0.18 },
+        { product_name: 'Coagulation Process', no_of_batches: 41, sum_sp: 4560.4, sum_act: 4562.8, err_kg: 12.4, err_percent: 0.27 }
+      ]
+      return weeklyData
     
     case 'monthly':
-      return Array.from({ length: 12 }, (_, i) => ({
-        product_name: products[i % products.length],
-        no_of_batches: Math.floor(Math.random() * 200 + 100),
-        sum_sp: (Math.random() * 30000 + 15000).toFixed(1),
-        sum_act: (Math.random() * 30000 + 15000).toFixed(1),
-        err_kg: (Math.random() * 800).toFixed(1),
-        err_percent: (Math.random() * 5).toFixed(2)
-      }))
+      const monthlyData = [
+        { product_name: 'Water Treatment A', no_of_batches: 195, sum_sp: 22750.5, sum_act: 22738.2, err_kg: 82.3, err_percent: 0.36 },
+        { product_name: 'Water Treatment B', no_of_batches: 324, sum_sp: 38960.0, sum_act: 38985.4, err_kg: 125.4, err_percent: 0.32 },
+        { product_name: 'Filtration System', no_of_batches: 168, sum_sp: 18650.8, sum_act: 18649.1, err_kg: 51.7, err_percent: 0.28 },
+        { product_name: 'Chemical Dosing', no_of_batches: 387, sum_sp: 42200.0, sum_act: 42258.8, err_kg: 158.8, err_percent: 0.38 },
+        { product_name: 'UV Treatment', no_of_batches: 245, sum_sp: 28820.4, sum_act: 28818.9, err_kg: 71.5, err_percent: 0.25 },
+        { product_name: 'Reverse Osmosis', no_of_batches: 298, sum_sp: 33150.2, sum_act: 33148.7, err_kg: 61.5, err_percent: 0.19 },
+        { product_name: 'Coagulation Process', no_of_batches: 172, sum_sp: 19580.6, sum_act: 19582.1, err_kg: 51.5, err_percent: 0.26 },
+        { product_name: 'Disinfection', no_of_batches: 356, sum_sp: 40800.0, sum_act: 40773.3, err_kg: 126.7, err_percent: 0.31 }
+      ]
+      return monthlyData
     
     case 'detailed':
-      return Array.from({ length: 15 }, (_, i) => ({
-        batch: `BATCH-${String(i + 1).padStart(3, '0')}`,
-        material_name: materials[i % materials.length],
-        code: `MAT-${String(i + 1).padStart(4, '0')}`,
-        set_point: (Math.random() * 100 + 50).toFixed(1),
-        actual: (Math.random() * 100 + 50).toFixed(1),
-        err_kg: (Math.random() * 10).toFixed(1),
-        err_percent: (Math.random() * 3).toFixed(2)
-      }))
+      const detailedData = [
+        { batch: 'BATCH-001', material_name: 'Chlorine', code: 'CLR-2501', set_point: 125.0, actual: 124.8, err_kg: 0.2, err_percent: 0.16 },
+        { batch: 'BATCH-002', material_name: 'Coagulant', code: 'COG-3402', set_point: 89.5, actual: 90.2, err_kg: 0.7, err_percent: 0.78 },
+        { batch: 'BATCH-003', material_name: 'pH Buffer', code: 'PHB-1205', set_point: 156.8, actual: 156.1, err_kg: 0.7, err_percent: 0.45 },
+        { batch: 'BATCH-004', material_name: 'Flocculant', code: 'FLC-4503', set_point: 78.2, actual: 78.9, err_kg: 0.7, err_percent: 0.89 },
+        { batch: 'BATCH-005', material_name: 'Carbon Filter', code: 'CRB-6701', set_point: 245.0, actual: 244.3, err_kg: 0.7, err_percent: 0.29 },
+        { batch: 'BATCH-006', material_name: 'Chlorine', code: 'CLR-2502', set_point: 132.4, actual: 133.1, err_kg: 0.7, err_percent: 0.53 },
+        { batch: 'BATCH-007', material_name: 'Aluminum Sulfate', code: 'ALS-8901', set_point: 98.7, actual: 98.2, err_kg: 0.5, err_percent: 0.51 },
+        { batch: 'BATCH-008', material_name: 'Lime', code: 'LIM-3304', set_point: 167.3, actual: 167.8, err_kg: 0.5, err_percent: 0.30 },
+        { batch: 'BATCH-009', material_name: 'Sodium Hypochlorite', code: 'SOH-5506', set_point: 110.5, actual: 109.9, err_kg: 0.6, err_percent: 0.54 },
+        { batch: 'BATCH-010', material_name: 'Potassium Permanganate', code: 'PPM-7708', set_point: 76.8, actual: 77.2, err_kg: 0.4, err_percent: 0.52 },
+        { batch: 'BATCH-011', material_name: 'Ferric Chloride', code: 'FRC-9909', set_point: 143.2, actual: 142.8, err_kg: 0.4, err_percent: 0.28 },
+        { batch: 'BATCH-012', material_name: 'Activated Carbon', code: 'ATC-1011', set_point: 198.5, actual: 199.1, err_kg: 0.6, err_percent: 0.30 }
+      ]
+      return detailedData
     
     case 'material':
-      return Array.from({ length: 10 }, (_, i) => ({
-        material_name: materials[i % materials.length],
-        code: `MAT-${String(i + 1).padStart(4, '0')}`,
-        planned_kg: (Math.random() * 500 + 100).toFixed(1),
-        actual_kg: (Math.random() * 500 + 100).toFixed(1),
-        difference_percent: ((Math.random() - 0.5) * 10).toFixed(2)
-      }))
+      const materialData = [
+        { material_name: 'Chlorine', code: 'CLR-2501', planned_kg: 450.0, actual_kg: 448.5, difference_percent: -0.33 },
+        { material_name: 'Coagulant', code: 'COG-3402', planned_kg: 320.5, actual_kg: 322.8, difference_percent: 0.72 },
+        { material_name: 'pH Buffer', code: 'PHB-1205', planned_kg: 280.0, actual_kg: 278.9, difference_percent: -0.39 },
+        { material_name: 'Flocculant', code: 'FLC-4503', planned_kg: 185.3, actual_kg: 187.1, difference_percent: 0.97 },
+        { material_name: 'Carbon Filter', code: 'CRB-6701', planned_kg: 520.0, actual_kg: 518.2, difference_percent: -0.35 },
+        { material_name: 'Aluminum Sulfate', code: 'ALS-8901', planned_kg: 395.7, actual_kg: 397.2, difference_percent: 0.38 },
+        { material_name: 'Lime', code: 'LIM-3304', planned_kg: 265.0, actual_kg: 266.4, difference_percent: 0.53 },
+        { material_name: 'Sodium Hypochlorite', code: 'SOH-5506', planned_kg: 380.2, actual_kg: 378.9, difference_percent: -0.34 },
+        { material_name: 'Potassium Permanganate', code: 'PPM-7708', planned_kg: 125.5, actual_kg: 126.8, difference_percent: 1.04 },
+        { material_name: 'Ferric Chloride', code: 'FRC-9909', planned_kg: 340.0, actual_kg: 338.7, difference_percent: -0.38 }
+      ]
+      return materialData
     
     default:
       return []
@@ -1147,11 +1167,10 @@ export function Reports() {
     material: []
   })
   const [savedColumnValues, setSavedColumnValues] = useState<Record<string, string[]>>({
-    'Batch ID': ['BATCH-001', 'BATCH-002', 'BATCH-003', 'BATCH-004'],
-    'Product': ['Water Treatment A', 'Water Treatment B', 'Filtration System', 'Chemical Dosing'],
-    'Material': ['Chlorine', 'Coagulant', 'pH Buffer', 'Flocculant', 'Carbon Filter'],
-    'Supplier': ['ChemCorp', 'AquaSupply', 'WaterTech', 'PureTech Solutions'],
-    'Operator': ['Operator 1', 'Operator 2', 'Operator 3', 'Operator 4']
+    'Product Name': ['Water Treatment A', 'Water Treatment B', 'Filtration System', 'Chemical Dosing', 'UV Treatment', 'Reverse Osmosis', 'Coagulation Process', 'Disinfection'],
+    'Batch': ['BATCH-001', 'BATCH-002', 'BATCH-003', 'BATCH-004', 'BATCH-005', 'BATCH-006'],
+    'Material Name': ['Chlorine', 'Coagulant', 'pH Buffer', 'Flocculant', 'Carbon Filter', 'Aluminum Sulfate', 'Lime', 'Sodium Hypochlorite'],
+    'Code': ['CLR-2501', 'COG-3402', 'PHB-1205', 'FLC-4503', 'CRB-6701', 'ALS-8901', 'LIM-3304', 'SOH-5506']
   })
 
   // Working state (editable during customize mode)
