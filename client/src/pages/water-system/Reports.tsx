@@ -823,13 +823,15 @@ function TabSpecificFilters({ tabId }: { tabId: string }) {
 // Helper function to get proper icon component based on tab ID
 const getIconComponent = (tabId: string) => {
   switch (tabId) {
-    case 'daily':
-    case 'weekly':
-    case 'monthly':
-      return Calendar
-    case 'detailed':
+    case 'product-batch':
+    case 'detailed-report':
       return FileText
-    case 'material':
+    case 'nfm-weekly':
+    case 'nfm-monthly':
+    case 'daily-report':
+      return Calendar
+    case 'material-consumption':
+    case 'total-material':
       return Filter
     default:
       return FileText
@@ -837,25 +839,48 @@ const getIconComponent = (tabId: string) => {
 }
 
 export function Reports() {
-  const [activeTab, setActiveTab] = useState('daily')
+  const [activeTab, setActiveTab] = useState('product-batch')
   const [isCustomizable, setIsCustomizable] = useState(false)
   
-  // Customizable tabs state
+  // NFM-style report tabs
   const [tabs, setTabs] = useState([
-    { id: 'daily', label: 'Daily Report', icon: Calendar, editable: false },
-    { id: 'weekly', label: 'Weekly Report', icon: Calendar, editable: false },
-    { id: 'monthly', label: 'Monthly Report', icon: Calendar, editable: false },
-    { id: 'detailed', label: 'Detailed Report', icon: FileText, editable: false },
-    { id: 'material', label: 'Material Consumption', icon: Filter, editable: false }
+    { id: 'product-batch', label: 'Product Batch Summary', icon: FileText, editable: false },
+    { id: 'nfm-weekly', label: 'NFM Weekly', icon: Calendar, editable: false },
+    { id: 'nfm-monthly', label: 'NFM Monthly', icon: Calendar, editable: false },
+    { id: 'daily-report', label: 'Daily Report', icon: Calendar, editable: false },
+    { id: 'detailed-report', label: 'Detailed Report', icon: FileText, editable: false },
+    { id: 'material-consumption', label: 'Material Consumption Report', icon: Filter, editable: false },
+    { id: 'total-material', label: 'Total Material Consumption', icon: Filter, editable: false }
   ])
 
-  // Tab-specific date filters state - triggers data regeneration
+  // NFM-style filters with batch-related selections
   const [tabFilters, setTabFilters] = useState({
-    daily: { date: new Date().toISOString().split('T')[0], shift: 'morning' },
-    weekly: { startDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0] },
-    monthly: { month: new Date().toISOString().slice(0, 7) },
-    detailed: { startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], endDate: new Date().toISOString().split('T')[0] },
-    material: { period: 'last-month' }
+    'product-batch': { 
+      startDate: '06/01/2025 07:00',
+      endDate: '06/30/2025 07:00',
+      product: '',
+      batch: '',
+      material: ''
+    },
+    'nfm-weekly': { 
+      weekStartDate: '06/30/2025 07:00'
+    },
+    'nfm-monthly': { 
+      month: '2025-06'
+    },
+    'daily-report': { 
+      dailyStartDate: '07/16/2025 07:00'
+    },
+    'detailed-report': { 
+      startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], 
+      endDate: new Date().toISOString().split('T')[0] 
+    },
+    'material-consumption': { 
+      period: 'last-month' 
+    },
+    'total-material': { 
+      period: 'current-month' 
+    }
   })
   
   // Force re-render when filters change to update data
@@ -866,13 +891,15 @@ export function Reports() {
     setDataKey(prev => prev + 1)
   }, [activeTab, tabFilters])
 
-  // Customizable headers state
+  // NFM-style headers matching your reference images
   const [customHeaders, setCustomHeaders] = useState<{ [key: string]: string[] }>({
-    daily: ['Time', 'Production', 'Quality', 'Energy', 'Alerts'],
-    weekly: ['Week', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime'],
-    monthly: ['Month', 'Production', 'Quality', 'Energy', 'Efficiency'],
-    detailed: ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes'],
-    material: ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier']
+    'product-batch': ['Batch Name', 'Product Name', 'Material Name', 'Material Code', 'SetPoint', 'Actual', 'Order ID'],
+    'nfm-weekly': ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Eff Kg', 'Eff %'],
+    'nfm-monthly': ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Eff Kg', 'Eff %'],
+    'daily-report': ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Eff Kg', 'Eff %'],
+    'detailed-report': ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes'],
+    'material-consumption': ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier'],
+    'total-material': ['Material', 'Total Consumed', 'Unit', 'Total Cost', 'Avg Cost']
   })
 
 
@@ -954,51 +981,66 @@ export function Reports() {
 
 
 
-  // Generate dynamic data based on selected tab and date filters
+  // Generate NFM-style data matching your reference images
   const generateDynamicData = (tabId: string, dateFilter: any) => {
-    const facilities = ['Riyadh Main', 'Jeddah Central', 'Dammam East', 'Medina North', 'Mecca South']
+    const products = ['FM Ruminant 13%', 'FM Meat Makers CR New', 'FM Crushed Corn', 'munitas mix-grain', 'FM Corn Pro M Maker 1', 'FM Broiled Meal Maker -1', 'FM Broiled Pigeon Feed Pellet']
+    const materials = ['Cobalt Posticilicate 1', 'Basilius Blend', 'Avastia C1000 Zepr']
     
     switch (tabId) {
-      case 'daily':
-        return Array.from({ length: 24 }, (_, i) => ({
-          'Time': `${String(i).padStart(2, '0')}:00`,
-          'Production': `${(2500 + Math.random() * 500).toFixed(0)} L/hr`,
-          'Quality': `${(95 + Math.random() * 4).toFixed(1)}%`,
-          'Energy': `${(180 + Math.random() * 40).toFixed(0)} kWh`,
-          'Alerts': Math.random() > 0.8 ? 'High Pressure' : 'Normal'
+      case 'product-batch':
+        // Product Batch Summary - matching first image
+        return [
+          { 'Batch Name': 'PMK 600/GFMAK R', 'Product Name': 'PMK 100331 Rumin', 'Material Name': 'Cobalt Posticilicate 1', 'Material Code': '100069', 'SetPoint': '113.43', 'Actual': '113.84', 'Order ID': '1538' },
+          { 'Batch Name': 'PMK 600/GFMAK SL', 'Product Name': 'PMK 100331 Rumin', 'Material Name': 'Cobalt Posticilicate 1', 'Material Code': '100069', 'SetPoint': '113.43', 'Actual': '113.84', 'Order ID': '1538' },
+          { 'Batch Name': 'PMK 600/GFMAK C', 'Product Name': 'PMK 100331 Rumin', 'Material Name': 'Basilius Blend', 'Material Code': '100070', 'SetPoint': '265.05', 'Actual': '264.00', 'Order ID': '1539' },
+          { 'Batch Name': 'FM LOT - 143/FM R', 'Product Name': 'FM Ruminant 13%', 'Material Name': 'Avastia C1000 Zepr', 'Material Code': '100607', 'SetPoint': '390.90', 'Actual': '579.95', 'Order ID': '1539' },
+          { 'Batch Name': 'FM LOT - 143/FM R', 'Product Name': 'FM Ruminant 13%', 'Material Name': 'Avastia C1000 Zepr', 'Material Code': '100607', 'SetPoint': '390.90', 'Actual': '579.95', 'Order ID': '1539' },
+          { 'Batch Name': 'FM LOT - 143/FM R', 'Product Name': 'FM Ruminant 13%', 'Material Name': 'Avastia C1000 Zepr', 'Material Code': '100607', 'SetPoint': '390.90', 'Actual': '579.95', 'Order ID': '1539' },
+          { 'Batch Name': 'FM LOT - 143/FM R', 'Product Name': 'FM Ruminant 13%', 'Material Name': 'Avastia C1000 Zepr', 'Material Code': '100607', 'SetPoint': '390.90', 'Actual': '579.95', 'Order ID': '1539' },
+          { 'Batch Name': 'FM LOT - 143/FM R', 'Product Name': 'FM Ruminant 13%', 'Material Name': 'Avastia C1000 Zepr', 'Material Code': '100607', 'SetPoint': '390.90', 'Actual': '579.95', 'Order ID': '1539' }
+        ]
+      
+      case 'nfm-weekly':
+        // NFM Weekly Summary - matching second image
+        return [
+          { 'Product Name': 'FM Ruminant 13%', 'No Of Batches': '315', 'Sum SP': '544619.30', 'Sum Act': '541519.35', 'Eff Kg': '-2599.95', 'Eff %': '0.28%' },
+          { 'Product Name': 'FM Meat Makers CR New', 'No Of Batches': '130', 'Sum SP': '400005.58', 'Sum Act': '400464.08', 'Eff Kg': '458.50', 'Eff %': '0.11%' },
+          { 'Product Name': 'FM Crushed Corn', 'No Of Batches': '27', 'Sum SP': '16000.00', 'Sum Act': '16050.23', 'Eff Kg': '50.23', 'Eff %': '0.08%' },
+          { 'Product Name': 'munitas mix-grain', 'No Of Batches': '102', 'Sum SP': '297050.00', 'Sum Act': '296881.36', 'Eff Kg': '-1791.36', 'Eff %': '0.60%' },
+          { 'Product Name': 'FM Corn Pro M Maker 1', 'No Of Batches': '71', 'Sum SP': '215402.07', 'Sum Act': '217724.44', 'Eff Kg': '2364.45', 'Eff %': '1.09%' },
+          { 'Product Name': 'FM Broiled Meal Maker -1', 'No Of Batches': '7', 'Sum SP': '21420.00', 'Sum Act': '21536.57', 'Eff Kg': '116.57', 'Eff %': '0.54%' },
+          { 'Product Name': 'FM Broiled Pigeon Feed Pellet', 'No Of Batches': '4', 'Sum SP': '12340.00', 'Sum Act': '12452.46', 'Eff Kg': '212.46', 'Eff %': '1.24%' }
+        ]
+      
+      case 'nfm-monthly':
+        // Similar to weekly but with monthly data
+        return products.map(product => ({
+          'Product Name': product,
+          'No Of Batches': `${Math.floor(Math.random() * 500) + 100}`,
+          'Sum SP': `${(Math.random() * 1000000 + 100000).toFixed(2)}`,
+          'Sum Act': `${(Math.random() * 1000000 + 100000).toFixed(2)}`,
+          'Eff Kg': `${(Math.random() * 5000 - 2500).toFixed(2)}`,
+          'Eff %': `${(Math.random() * 2).toFixed(2)}%`
         }))
       
-      case 'weekly':
-        return Array.from({ length: 7 }, (_, i) => {
-          const date = new Date()
-          date.setDate(date.getDate() - (6 - i))
-          return {
-            'Week': `Week ${date.toLocaleDateString()}`,
-            'Total Production': `${(60000 + Math.random() * 10000).toFixed(0)} L`,
-            'Avg Quality': `${(94 + Math.random() * 5).toFixed(1)}%`,
-            'Total Energy': `${(4200 + Math.random() * 800).toFixed(0)} kWh`,
-            'Downtime': `${(Math.random() * 4).toFixed(1)} hrs`
-          }
-        })
+      case 'daily-report':
+        // Daily Report Summary - matching third image
+        return [
+          { 'Product Name': 'FM Broiled Egg Matter', 'No Of Batches': '2', 'Sum SP': '6,120.00', 'Sum Act': '7,641.73', 'Eff Kg': '1,521.73', 'Eff %': '24.88%' },
+          { 'Product Name': 'FM Crushed Corn', 'No Of Batches': '9', 'Sum SP': '15,333.33', 'Sum Act': '15,336.68', 'Eff Kg': '2.65', 'Eff %': '0.02%' },
+          { 'Product Name': 'FM Ruminant 13%', 'No Of Batches': '32', 'Sum SP': '96,663.40', 'Sum Act': '96,212.91', 'Eff Kg': '-261.91', 'Eff %': '0.27%' },
+          { 'Product Name': 'FM Meat Makers CR New', 'No Of Batches': '9', 'Sum SP': '23,413.88', 'Sum Act': '23,430.36', 'Eff Kg': '16.68', 'Eff %': '4.08%' },
+          { 'Product Name': 'FM AL Vitamin Egg Matter 17%', 'No Of Batches': '4', 'Sum SP': '9,168.00', 'Sum Act': '9,178.50', 'Eff Kg': '10.50', 'Eff %': '0.11%' },
+          { 'Product Name': 'FM Corn Pro M Maker 1', 'No Of Batches': '7', 'Sum SP': '9,000.00', 'Sum Act': '9,068.16', 'Eff Kg': '68.17', 'Eff %': '1.46%' },
+          { 'Product Name': 'munitas mix-grain', 'No Of Batches': '6', 'Sum SP': '17,460.00', 'Sum Act': '16,905.68', 'Eff Kg': '-549.68', 'Eff %': '3.13%' }
+        ]
       
-      case 'monthly':
-        return Array.from({ length: 12 }, (_, i) => {
-          const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-          return {
-            'Month': monthNames[i],
-            'Production': `${(1.8 + Math.random() * 0.4).toFixed(1)}M L`,
-            'Quality': `${(93 + Math.random() * 6).toFixed(1)}%`,
-            'Energy': `${(125 + Math.random() * 25).toFixed(0)}K kWh`,
-            'Efficiency': `${(88 + Math.random() * 10).toFixed(1)}%`
-          }
-        })
-      
-      case 'detailed':
-        return facilities.flatMap(facility => 
-          Array.from({ length: 3 }, (_, i) => ({
-            'Facility': facility,
+      case 'detailed-report':
+        return products.flatMap(product => 
+          Array.from({ length: 2 }, (_, i) => ({
+            'Facility': 'Main Production Line',
             'Batch': `B${(1000 + Math.random() * 9000).toFixed(0)}`,
-            'Product': Math.random() > 0.5 ? 'Treated Water' : 'Filtered Water',
+            'Product': product,
             'Start Time': new Date(Date.now() - Math.random() * 86400000).toLocaleTimeString(),
             'End Time': new Date(Date.now() - Math.random() * 43200000).toLocaleTimeString(),
             'Yield': `${(85 + Math.random() * 12).toFixed(1)}%`,
@@ -1006,14 +1048,22 @@ export function Reports() {
           }))
         )
       
-      case 'material':
-        const materials = ['Chlorine', 'Coagulant', 'pH Adjuster', 'Flocculant', 'Carbon Filter']
+      case 'material-consumption':
         return materials.map(material => ({
           'Material': material,
           'Consumed': `${(100 + Math.random() * 500).toFixed(0)} kg`,
           'Unit': 'kg',
           'Cost': `$${(200 + Math.random() * 800).toFixed(2)}`,
           'Supplier': ['ChemCorp', 'AquaSupply', 'WaterTech', 'PureChem'][Math.floor(Math.random() * 4)]
+        }))
+      
+      case 'total-material':
+        return materials.map(material => ({
+          'Material': material,
+          'Total Consumed': `${(1000 + Math.random() * 5000).toFixed(0)} kg`,
+          'Unit': 'kg',
+          'Total Cost': `$${(2000 + Math.random() * 8000).toFixed(2)}`,
+          'Avg Cost': `$${(5 + Math.random() * 15).toFixed(2)}/kg`
         }))
       
       default:
@@ -1036,11 +1086,13 @@ export function Reports() {
 
   const getDefaultHeaders = (tabId: string) => {
     switch (tabId) {
-      case 'daily': return ['Time', 'Production', 'Quality', 'Energy', 'Alerts']
-      case 'weekly': return ['Week', 'Total Production', 'Avg Quality', 'Total Energy', 'Downtime']
-      case 'monthly': return ['Month', 'Production', 'Quality', 'Energy', 'Efficiency']
-      case 'detailed': return ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes']
-      case 'material': return ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier']
+      case 'product-batch': return ['Batch Name', 'Product Name', 'Material Name', 'Material Code', 'SetPoint', 'Actual', 'Order ID']
+      case 'nfm-weekly': return ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Eff Kg', 'Eff %']
+      case 'nfm-monthly': return ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Eff Kg', 'Eff %']
+      case 'daily-report': return ['Product Name', 'No Of Batches', 'Sum SP', 'Sum Act', 'Eff Kg', 'Eff %']
+      case 'detailed-report': return ['Facility', 'Batch', 'Product', 'Start Time', 'End Time', 'Yield', 'Notes']
+      case 'material-consumption': return ['Material', 'Consumed', 'Unit', 'Cost', 'Supplier']
+      case 'total-material': return ['Material', 'Total Consumed', 'Unit', 'Total Cost', 'Avg Cost']
       default: return ['Column 1', 'Column 2', 'Column 3']
     }
   }
