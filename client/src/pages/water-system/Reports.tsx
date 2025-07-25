@@ -167,7 +167,7 @@ function ReportFilters({ filters, onFilterChange }: ReportFiltersProps) {
         <h3 className="text-lg font-semibold text-white">Report Filters</h3>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
         <div className="space-y-2">
           <label className="text-sm font-medium text-cyan-300">Start Date</label>
           <Input
@@ -226,34 +226,32 @@ function ReportFilters({ filters, onFilterChange }: ReportFiltersProps) {
         
         <div className="space-y-2">
           <label className="text-sm font-medium text-cyan-300">Shift</label>
-          <Select value={filters.shift} onValueChange={(value) => onFilterChange({ ...filters, shift: value })}>
-            <SelectTrigger className="bg-slate-800/70 border-slate-600/50 text-white hover:border-cyan-400/50">
-              <SelectValue placeholder="Select Shift" />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-600">
-              <SelectItem value="morning">Morning (6AM-2PM)</SelectItem>
-              <SelectItem value="afternoon">Afternoon (2PM-10PM)</SelectItem>
-              <SelectItem value="night">Night (10PM-6AM)</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex gap-2">
+            <Select value={filters.shift} onValueChange={(value) => onFilterChange({ ...filters, shift: value })}>
+              <SelectTrigger className="bg-slate-800/70 border-slate-600/50 text-white hover:border-cyan-400/50">
+                <SelectValue placeholder="Select Shift" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-600">
+                <SelectItem value="morning">Morning (6AM-2PM)</SelectItem>
+                <SelectItem value="afternoon">Afternoon (2PM-10PM)</SelectItem>
+                <SelectItem value="night">Night (10PM-6AM)</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              onClick={handleViewReport}
+              className="
+                bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500
+                text-white font-semibold px-6 py-2 rounded-lg transition-all duration-300
+                hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/25
+                border border-cyan-400/30 hover:border-cyan-300/50
+                flex items-center gap-2 whitespace-nowrap
+              "
+            >
+              <Search className="h-4 w-4" />
+              View Report
+            </Button>
+          </div>
         </div>
-      </div>
-
-      {/* View Button */}
-      <div className="flex justify-center">
-        <Button
-          onClick={handleViewReport}
-          className="
-            bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500
-            text-white font-semibold px-8 py-3 rounded-lg transition-all duration-300
-            hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/25
-            border border-cyan-400/30 hover:border-cyan-300/50
-            flex items-center gap-2
-          "
-        >
-          <Search className="h-4 w-4" />
-          View Report
-        </Button>
       </div>
     </div>
   )
@@ -508,6 +506,79 @@ function AdminColumnConfig({
 
 
 
+// Editable Cell Component
+interface EditableCellProps {
+  value: string
+  onSave: (newValue: string) => void
+  isAdmin: boolean
+  isEditable?: boolean
+}
+
+function EditableCell({ value, onSave, isAdmin, isEditable = true }: EditableCellProps) {
+  const [isEditing, setIsEditing] = useState(false)
+  const [tempValue, setTempValue] = useState(value)
+
+  const handleSave = () => {
+    onSave(tempValue)
+    setIsEditing(false)
+  }
+
+  const handleCancel = () => {
+    setTempValue(value)
+    setIsEditing(false)
+  }
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSave()
+    } else if (e.key === 'Escape') {
+      handleCancel()
+    }
+  }
+
+  if (!isAdmin || !isEditable) {
+    return <span>{value || '-'}</span>
+  }
+
+  return (
+    <div className="group relative">
+      {isEditing ? (
+        <div className="flex items-center gap-1">
+          <Input
+            value={tempValue}
+            onChange={(e) => setTempValue(e.target.value)}
+            onKeyDown={handleKeyPress}
+            className="h-8 text-xs bg-slate-700 border-slate-600 text-white"
+            autoFocus
+          />
+          <Button
+            onClick={handleSave}
+            size="sm"
+            className="h-6 w-6 p-0 bg-green-600 hover:bg-green-700"
+          >
+            <Save className="h-3 w-3" />
+          </Button>
+          <Button
+            onClick={handleCancel}
+            size="sm"
+            className="h-6 w-6 p-0 bg-red-600 hover:bg-red-700"
+          >
+            <X className="h-3 w-3" />
+          </Button>
+        </div>
+      ) : (
+        <div 
+          onClick={() => setIsEditing(true)}
+          className="cursor-pointer hover:bg-slate-600/30 rounded px-1 py-0.5 transition-colors flex items-center gap-1"
+        >
+          <span>{value || '-'}</span>
+          <Edit3 className="h-3 w-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+        </div>
+      )}
+    </div>
+  )
+}
+
 // Report Table Component
 interface ReportTableProps {
   data: any[]
@@ -517,10 +588,12 @@ interface ReportTableProps {
   isAdmin: boolean
   columnValues: Record<string, string[]>
   onColumnValuesChange: (column: string, values: string[]) => void
+  onDataChange?: (newData: any[]) => void
 }
 
-function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, onColumnValuesChange }: ReportTableProps) {
+function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, onColumnValuesChange, onDataChange }: ReportTableProps) {
   const [visibleColumns, setVisibleColumns] = useState(columns)
+  const [tableData, setTableData] = useState(data)
   
   // Define all available columns for batch-related reports
   const getAllAvailableColumns = (type: string) => {
@@ -534,17 +607,50 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
     }
   }
 
+  // Define which columns are editable
+  const getEditableColumns = (type: string) => {
+    switch (type) {
+      case 'detailed':
+        return ['Batch ID', 'Product', 'Yield', 'Operator', 'Notes', 'Temperature', 'Pressure', 'pH Level']
+      case 'material':
+        return ['Material', 'Consumed', 'Unit Cost', 'Total Cost', 'Supplier', 'Quality Grade', 'Storage Location']
+      default:
+        return []
+    }
+  }
+
   const availableColumns = getAllAvailableColumns(reportType)
+  const editableColumns = getEditableColumns(reportType)
   const displayColumns = isAdmin ? visibleColumns : columns
+
+  const handleCellSave = (rowIndex: number, column: string, newValue: string) => {
+    const newData = [...tableData]
+    const columnKey = column.toLowerCase().replace(/\s+/g, '_')
+    newData[rowIndex] = { ...newData[rowIndex], [columnKey]: newValue }
+    setTableData(newData)
+    if (onDataChange) {
+      onDataChange(newData)
+    }
+  }
+
+  // Update table data when prop data changes
+  useState(() => {
+    setTableData(data)
+  }, [data])
 
   return (
     <div className="space-y-4">
       {/* Admin Controls */}
       {isAdmin && (
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2 text-amber-300">
-            <Shield className="h-4 w-4" />
-            <span className="text-sm font-medium">Admin Mode Active</span>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 text-amber-300">
+              <Shield className="h-4 w-4" />
+              <span className="text-sm font-medium">Admin Mode Active</span>
+            </div>
+            <div className="text-xs text-slate-400">
+              Click any editable cell to modify data
+            </div>
           </div>
           <AdminColumnConfig
             reportType={reportType}
@@ -564,7 +670,12 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-xl font-bold text-white">{title}</h3>
-              <p className="text-slate-400 text-sm mt-1">Showing {data.length} records</p>
+              <p className="text-slate-400 text-sm mt-1">
+                Showing {tableData.length} records
+                {isAdmin && editableColumns.length > 0 && (
+                  <span className="ml-2 text-amber-300">• {editableColumns.length} editable columns</span>
+                )}
+              </p>
             </div>
             {isAdmin && (
               <div className="text-xs text-amber-300 bg-amber-900/20 px-2 py-1 rounded border border-amber-700/30">
@@ -582,15 +693,21 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
                 {displayColumns.map((column, index) => (
                   <th
                     key={index}
-                    className="px-6 py-4 text-left text-sm font-semibold text-cyan-300 uppercase tracking-wider border-b border-cyan-500/30"
+                    className={`
+                      px-6 py-4 text-left text-sm font-semibold text-cyan-300 uppercase tracking-wider border-b border-cyan-500/30
+                      ${isAdmin && editableColumns.includes(column) ? 'bg-amber-900/20' : ''}
+                    `}
                   >
                     {column}
+                    {isAdmin && editableColumns.includes(column) && (
+                      <Edit3 className="h-3 w-3 inline ml-1 opacity-60" />
+                    )}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {data.map((row, rowIndex) => (
+              {tableData.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
                   className={`
@@ -602,9 +719,17 @@ function ReportTable({ data, columns, title, reportType, isAdmin, columnValues, 
                   {displayColumns.map((column, colIndex) => (
                     <td
                       key={colIndex}
-                      className="px-6 py-4 text-sm text-slate-300 hover:text-white transition-colors"
+                      className={`
+                        px-6 py-4 text-sm text-slate-300 hover:text-white transition-colors
+                        ${isAdmin && editableColumns.includes(column) ? 'bg-amber-900/10' : ''}
+                      `}
                     >
-                      {row[column.toLowerCase().replace(/\s+/g, '_')] || '-'}
+                      <EditableCell
+                        value={row[column.toLowerCase().replace(/\s+/g, '_')] || ''}
+                        onSave={(newValue) => handleCellSave(rowIndex, column, newValue)}
+                        isAdmin={isAdmin}
+                        isEditable={editableColumns.includes(column)}
+                      />
                     </td>
                   ))}
                 </tr>
@@ -882,6 +1007,10 @@ export function Reports() {
           isAdmin={isAdmin}
           columnValues={columnValues}
           onColumnValuesChange={handleColumnValuesChange}
+          onDataChange={(newData) => {
+            // Handle data changes if needed
+            console.log('Table data updated:', newData)
+          }}
         />
 
         {/* Footer Stats */}
