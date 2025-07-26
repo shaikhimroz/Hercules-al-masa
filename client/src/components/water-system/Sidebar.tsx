@@ -9,7 +9,6 @@ import {
   Radio, 
   Scale, 
   Bell,
-  FileText,
   ChevronLeft,
   ChevronRight,
   Settings
@@ -70,12 +69,6 @@ const menuItems = [
     icon: Bell, 
     label: 'Alarms',
     description: 'Alarms & Notifications'
-  },
-  { 
-    path: '/water-system/reports', 
-    icon: FileText, 
-    label: 'Reports',
-    description: 'Production Reports & Analytics'
   },
   { 
     path: '/water-system/engineering', 
