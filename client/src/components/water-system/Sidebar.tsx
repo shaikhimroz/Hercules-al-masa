@@ -71,6 +71,12 @@ const menuItems = [
     description: 'Alarms & Notifications'
   },
   { 
+    path: '/water-system/admin', 
+    icon: Settings, 
+    label: 'Admin',
+    description: 'System Administration & Configuration'
+  },
+  { 
     path: '/water-system/engineering', 
     icon: Settings, 
     label: 'Engineering',
