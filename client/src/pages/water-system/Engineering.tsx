@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Plus, Settings, Database, Cpu, Eye, Edit, Trash2, Power } from 'lucide-react'
+import { WaterSystemLayout } from '@/components/water-system/WaterSystemLayout'
 
 // Types for PLC configuration
 interface PLCField {
@@ -60,7 +61,7 @@ const mockPLCWrite = async (address: string, value: string): Promise<boolean> =>
   return true
 }
 
-export function Engineering() {
+function EngineeringContent() {
   const [productionLines, setProductionLines] = useState<ProductionLine[]>([
     {
       id: '1',
@@ -242,7 +243,7 @@ export function Engineering() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 p-6">
+    <div className="p-6">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between">
@@ -600,5 +601,13 @@ export function Engineering() {
         </Card>
       </div>
     </div>
+  )
+}
+
+export function Engineering() {
+  return (
+    <WaterSystemLayout>
+      <EngineeringContent />
+    </WaterSystemLayout>
   )
 }
