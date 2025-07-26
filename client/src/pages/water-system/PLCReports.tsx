@@ -333,14 +333,14 @@ function DetailedReportTable({ data }: ReportTableProps) {
     <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-red-800/80 border-b border-red-700">
-            <th className="text-left p-3 text-white font-medium w-1/3">Batch</th>
-            <th className="text-left p-3 text-white font-medium">Material Name</th>
-            <th className="text-left p-3 text-white font-medium">Code</th>
-            <th className="text-left p-3 text-white font-medium">Set Point</th>
-            <th className="text-left p-3 text-white font-medium">Actual</th>
-            <th className="text-left p-3 text-white font-medium">Err Kg</th>
-            <th className="text-left p-3 text-white font-medium">Err %</th>
+          <tr className="bg-slate-800/50 border-b border-slate-700">
+            <th className="text-left p-3 text-slate-300 font-medium w-1/3">Batch</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Material Name</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Code</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Set Point</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Actual</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Err Kg</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Err %</th>
           </tr>
         </thead>
         <tbody>
@@ -418,7 +418,7 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
           <div>
             <label className="text-slate-300 text-sm mb-2 block">Start Date</label>
             <Input
@@ -464,6 +464,21 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
                 <SelectItem value="all">All Bins</SelectItem>
                 {availableBins.slice(0, 10).map(bin => (
                   <SelectItem key={bin} value={bin}>{bin}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div>
+            <label className="text-slate-300 text-sm mb-2 block">Batches</label>
+            <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedBatches: value === 'all' ? [] : [value] })}>
+              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                <SelectValue placeholder="All Batches" />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-700 border-slate-600">
+                <SelectItem value="all">All Batches</SelectItem>
+                {availableBatches.slice(0, 15).map(batch => (
+                  <SelectItem key={batch} value={batch}>{batch}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
