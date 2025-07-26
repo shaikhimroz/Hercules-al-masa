@@ -83,13 +83,13 @@ const tanks = [
 const getStatusColor = (status: string) => {
   switch (status) {
     case 'Online':
-      return 'text-green-400 bg-green-500/10 border-green-500/20'
+      return 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100 border-green-500/20 light:border-green-300'
     case 'Warning':
-      return 'text-orange-400 bg-orange-500/10 border-orange-500/20'
+      return 'text-orange-400 light:text-orange-600 bg-orange-500/10 light:bg-orange-100 border-orange-500/20 light:border-orange-300'
     case 'Offline':
-      return 'text-red-400 bg-red-500/10 border-red-500/20'
+      return 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100 border-red-500/20 light:border-red-300'
     default:
-      return 'text-slate-400 bg-slate-500/10 border-slate-500/20'
+      return 'text-slate-400 light:text-slate-600 bg-slate-500/10 light:bg-slate-100 border-slate-500/20 light:border-slate-300'
   }
 }
 
@@ -158,18 +158,18 @@ export function Storage() {
         </div>
 
         {/* Storage Management */}
-        <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm">
+        <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
           
           {/* Header */}
-          <div className="p-6 border-b border-slate-700/30">
+          <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">Storage Management</h3>
+              <h3 className="text-lg font-semibold text-white light:text-gray-900">Storage Management</h3>
               <div className="flex items-center space-x-2">
-                <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
+                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
                   <Filter className="h-4 w-4 mr-2" />
                   All Status
                 </Button>
-                <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
+                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
                   All Silos
                 </Button>
               </div>
@@ -180,14 +180,14 @@ export function Storage() {
           <div className="p-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {tanks.map((tank) => (
-                <div key={tank.id} className="bg-slate-900/50 border border-slate-700/30 rounded-lg p-4 
-                                               hover:shadow-lg hover:shadow-cyan-500/20 transition-all duration-300 group">
+                <div key={tank.id} className="bg-slate-900/50 light:bg-gray-50 border border-slate-700/30 light:border-gray-200 rounded-lg p-4 
+                                               hover:shadow-lg hover:shadow-cyan-500/20 light:hover:shadow-blue-500/20 transition-all duration-300 group light:shadow-md">
                   
                   {/* Tank Header */}
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h4 className="font-semibold text-white">{tank.name}</h4>
-                      <p className="text-sm text-slate-400">{tank.material}</p>
+                      <h4 className="font-semibold text-white light:text-gray-900">{tank.name}</h4>
+                      <p className="text-sm text-slate-400 light:text-gray-600">{tank.material}</p>
                     </div>
                     <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(tank.status)}`}>
                       {getStatusIcon(tank.status)}
@@ -198,12 +198,12 @@ export function Storage() {
                   {/* Tank Level Visualization */}
                   <div className="mb-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-slate-300">Level</span>
-                      <span className="text-sm font-medium text-white">{tank.utilization}%</span>
+                      <span className="text-sm text-slate-300 light:text-gray-600">Level</span>
+                      <span className="text-sm font-medium text-white light:text-gray-900">{tank.utilization}%</span>
                     </div>
                     
                     {/* Visual Tank */}
-                    <div className="relative bg-slate-800 rounded-lg h-24 overflow-hidden border border-slate-600/30">
+                    <div className="relative bg-slate-800 light:bg-gray-200 rounded-lg h-24 overflow-hidden border border-slate-600/30 light:border-gray-300">
                       <div 
                         className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t ${getLevelColor(tank.utilization)} 
                                    transition-all duration-500 rounded-lg`}
@@ -215,7 +215,7 @@ export function Storage() {
                       
                       {/* Level Indicator */}
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-xs font-medium text-white bg-black/50 px-2 py-1 rounded">
+                        <span className="text-xs font-medium text-white light:text-gray-900 bg-black/50 light:bg-white/90 light:border light:border-gray-300 px-2 py-1 rounded">
                           {tank.current.toLocaleString()} / {tank.capacity.toLocaleString()} kg
                         </span>
                       </div>
@@ -225,23 +225,23 @@ export function Storage() {
                   {/* Tank Details */}
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <div className="text-slate-400">Temperature</div>
-                      <div className="text-white font-medium">{tank.temperature}°C</div>
+                      <div className="text-slate-400 light:text-gray-600">Temperature</div>
+                      <div className="text-white light:text-gray-900 font-medium">{tank.temperature}°C</div>
                     </div>
                     <div>
-                      <div className="text-slate-400">Humidity</div>
-                      <div className="text-white font-medium">{tank.humidity}%</div>
+                      <div className="text-slate-400 light:text-gray-600">Humidity</div>
+                      <div className="text-white light:text-gray-900 font-medium">{tank.humidity}%</div>
                     </div>
                   </div>
                   
                   {/* Footer */}
-                  <div className="mt-4 pt-4 border-t border-slate-700/30 flex items-center justify-between">
-                    <span className="text-xs text-slate-400">Updated {tank.lastUpdated}</span>
+                  <div className="mt-4 pt-4 border-t border-slate-700/30 light:border-gray-200 flex items-center justify-between">
+                    <span className="text-xs text-slate-400 light:text-gray-500">Updated {tank.lastUpdated}</span>
                     <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm" className="text-cyan-400 hover:bg-cyan-400/10 text-xs">
+                      <Button variant="ghost" size="sm" className="text-cyan-400 light:text-blue-600 hover:bg-cyan-400/10 light:hover:bg-blue-50 text-xs">
                         Details
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-slate-400 hover:bg-slate-700/50 text-xs">
+                      <Button variant="ghost" size="sm" className="text-slate-400 light:text-gray-600 hover:bg-slate-700/50 light:hover:bg-gray-100 text-xs">
                         Control
                       </Button>
                     </div>
