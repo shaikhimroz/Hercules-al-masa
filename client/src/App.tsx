@@ -6,9 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AppLayout } from "@/components/AppLayout";
 import NotFound from "@/pages/not-found";
-import Dashboard from "@/pages/Dashboard";
-import WidgetDashboard from "@/pages/WidgetDashboard";
-import { DashboardEditorPage } from "@/pages/DashboardEditorPage";
 import FacilityOverview from "@/pages/FacilityOverview";
 import ProcessFlow from "@/pages/ProcessFlow";
 import WaterQuality from "@/pages/WaterQuality";
@@ -32,6 +29,9 @@ import { PLCReports } from "./pages/water-system/PLCReports";
 function Router() {
   return (
     <Switch>
+      {/* Redirect root to Fakieh water system */}
+      <Route path="/" component={() => { window.location.href = '/water-system/dashboard'; return null; }} />
+      
       {/* Water System Routes - Full-screen layouts without AppLayout */}
       <Route path="/water-system" component={WaterDashboard} />
       <Route path="/water-system/dashboard" component={WaterDashboard} />
@@ -45,13 +45,10 @@ function Router() {
       <Route path="/water-system/engineering" component={Engineering} />
       <Route path="/water-system/plc-reports" component={PLCReports} />
       
-      {/* Original Hercules Routes with AppLayout */}
-      <Route path="/">
+      {/* Legacy Hercules facility routes - kept for existing facility functionality */}
+      <Route path="/facility/:id">
         <AppLayout>
           <Switch>
-            <Route path="/" component={Dashboard} />
-            <Route path="/widgets" component={WidgetDashboard} />
-            <Route path="/dashboard-editor" component={DashboardEditorPage} />
             <Route path="/facility/:id/overview" component={FacilityOverview} />
             <Route path="/facility/:id/process" component={ProcessFlow} />
             <Route path="/facility/:id/quality" component={WaterQuality} />
@@ -62,6 +59,9 @@ function Router() {
           </Switch>
         </AppLayout>
       </Route>
+      
+      {/* Catch all - redirect to Fakieh */}
+      <Route component={() => { window.location.href = '/water-system/dashboard'; return null; }} />
     </Switch>
   );
 }

@@ -245,6 +245,14 @@ alerts: {
   - Included support for multiple PLC libraries (node-snap7, nodes7, ethernet-ip)
   - Designed with proper industrial network security and monitoring considerations
 
+- July 26, 2025: Simplified application architecture to focus exclusively on Fakieh water management system:
+  - Removed Main Dashboard, Hercules Widgets, and Dashboard Editor from sidebar navigation
+  - Updated routing to redirect all root traffic to Fakieh water system (/water-system/dashboard)
+  - Maintained legacy facility routes for existing functionality but removed main dashboard access
+  - Streamlined navigation to show only Fakieh system with comprehensive water management modules
+  - Application now launches directly into Fakieh water monitoring interface
+  - Kept existing facility-specific pages (Overview, Process Flow, Water Quality, etc.) for advanced features
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
