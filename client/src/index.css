@@ -99,13 +99,28 @@
 /* Light theme hidden utility */
 :root.light .light\:hidden { display: none !important; }
 
-/* Special styling for cards and tables in light mode */
+/* Modern Light Theme Components */
+
+/* Buttons Light Theme */
+:root.light .bg-cyan-500 { background-color: #0891b2 !important; }
+:root.light .bg-cyan-600 { background-color: #0e7490 !important; }
+:root.light .hover\:bg-cyan-600:hover { background-color: #0e7490 !important; }
+:root.light .bg-blue-500 { background-color: #3b82f6 !important; }
+:root.light .bg-blue-600 { background-color: #2563eb !important; }
+:root.light .hover\:bg-blue-600:hover { background-color: #2563eb !important; }
+
+/* Tabs Light Theme */
+:root.light .bg-cyan-500\/20 { background-color: rgba(8, 145, 178, 0.1) !important; }
+:root.light .text-cyan-400 { color: #0891b2 !important; }
+
+/* Cards and Sections */
 :root.light .card-light-theme {
   background-color: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
   box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1) !important;
 }
 
+/* Tables */
 :root.light .table-light-theme {
   background-color: #ffffff !important;
   color: #0f172a !important;
@@ -124,6 +139,39 @@
 :root.light .table-row-light-theme:hover {
   background-color: #f9fafb !important;
 }
+
+/* Input Fields Light Theme */
+:root.light input[type="text"],
+:root.light input[type="date"],
+:root.light select,
+:root.light .bg-slate-800 input {
+  background-color: #ffffff !important;
+  border: 1px solid #d1d5db !important;
+  color: #374151 !important;
+}
+
+:root.light input[type="text"]:focus,
+:root.light input[type="date"]:focus,
+:root.light select:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+}
+
+/* KPI Cards and Status Badges */
+:root.light .text-green-400 { color: #22c55e !important; }
+:root.light .text-orange-400 { color: #f97316 !important; }
+:root.light .text-red-400 { color: #ef4444 !important; }
+:root.light .text-blue-400 { color: #3b82f6 !important; }
+:root.light .text-purple-400 { color: #a855f7 !important; }
+
+/* Status indicators */
+:root.light .bg-green-500\/20 { background-color: rgba(34, 197, 94, 0.1) !important; }
+:root.light .bg-orange-500\/20 { background-color: rgba(249, 115, 22, 0.1) !important; }
+:root.light .bg-red-500\/20 { background-color: rgba(239, 68, 68, 0.1) !important; }
+
+/* Professional shadows for light mode */
+:root.light .shadow-lg { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1) !important; }
+:root.light .shadow-xl { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important; }
 
 /* Fix scrolling and layout issues */
 * {

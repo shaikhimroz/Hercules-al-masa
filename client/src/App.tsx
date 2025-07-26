@@ -33,6 +33,7 @@ function Router() {
   return (
     <Switch>
       {/* Water System Routes - Full-screen layouts without AppLayout */}
+      <Route path="/water-system" component={WaterDashboard} />
       <Route path="/water-system/dashboard" component={WaterDashboard} />
       <Route path="/water-system/material" component={Material} />
       <Route path="/water-system/storage" component={Storage} />
