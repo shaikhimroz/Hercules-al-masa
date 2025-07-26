@@ -410,42 +410,42 @@ interface FiltersProps {
 
 function ReportFilters({ filters, onFiltersChange, availableBins, availableBatches, availableLines }: FiltersProps) {
   return (
-    <Card className="bg-slate-800/30 border-slate-700 mb-6">
+    <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200 mb-6 light:shadow-md">
       <CardHeader>
-        <CardTitle className="text-white flex items-center gap-2">
-          <Filter className="h-5 w-5 text-cyan-400" />
+        <CardTitle className="text-white light:text-gray-900 flex items-center gap-2">
+          <Filter className="h-5 w-5 text-cyan-400 light:text-blue-600" />
           Report Filters
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
           <div>
-            <label className="text-slate-300 text-sm mb-2 block">Start Date</label>
+            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Start Date</label>
             <Input
               type="date"
               value={filters.startDate}
               onChange={(e) => onFiltersChange({ ...filters, startDate: e.target.value })}
-              className="bg-slate-700 border-slate-600 text-white"
+              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700"
             />
           </div>
           
           <div>
-            <label className="text-slate-300 text-sm mb-2 block">End Date</label>
+            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">End Date</label>
             <Input
               type="date"
               value={filters.endDate}
               onChange={(e) => onFiltersChange({ ...filters, endDate: e.target.value })}
-              className="bg-slate-700 border-slate-600 text-white"
+              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700"
             />
           </div>
           
           <div>
-            <label className="text-slate-300 text-sm mb-2 block">Production Lines</label>
+            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Production Lines</label>
             <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedLines: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700">
                 <SelectValue placeholder="All Lines" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-700 border-slate-600">
+              <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
                 <SelectItem value="all">All Lines</SelectItem>
                 {availableLines.map(line => (
                   <SelectItem key={line} value={line}>{line}</SelectItem>
@@ -455,12 +455,12 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
           </div>
           
           <div>
-            <label className="text-slate-300 text-sm mb-2 block">Bins</label>
+            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Bins</label>
             <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedBins: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700">
                 <SelectValue placeholder="All Bins" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-700 border-slate-600">
+              <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
                 <SelectItem value="all">All Bins</SelectItem>
                 {availableBins.slice(0, 10).map(bin => (
                   <SelectItem key={bin} value={bin}>{bin}</SelectItem>
@@ -470,12 +470,12 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
           </div>
           
           <div>
-            <label className="text-slate-300 text-sm mb-2 block">Batches</label>
+            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Batches</label>
             <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedBatches: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700">
                 <SelectValue placeholder="All Batches" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-700 border-slate-600">
+              <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
                 <SelectItem value="all">All Batches</SelectItem>
                 {availableBatches.slice(0, 15).map(batch => (
                   <SelectItem key={batch} value={batch}>{batch}</SelectItem>
@@ -494,7 +494,7 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
                 selectedLines: []
               })}
               variant="outline"
-              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+              className="border-slate-600 light:border-gray-400 text-slate-300 light:text-gray-600 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800"
             >
               Clear Filters
             </Button>
@@ -561,11 +561,11 @@ function PLCReportsContent() {
         </div>
         
         <div className="flex gap-2">
-          <Button onClick={exportData} variant="outline" className="border-green-600 text-green-400 hover:bg-green-900/30">
+          <Button onClick={exportData} variant="outline" className="border-green-600 light:border-green-500 text-green-400 light:text-green-600 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-700">
             <Download className="h-4 w-4 mr-2" />
             Export CSV
           </Button>
-          <Button onClick={() => window.print()} variant="outline" className="border-blue-600 text-blue-400 hover:bg-blue-900/30">
+          <Button onClick={() => window.print()} variant="outline" className="border-blue-600 light:border-blue-500 text-blue-400 light:text-blue-600 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-700">
             <Printer className="h-4 w-4 mr-2" />
             Print
           </Button>
@@ -583,24 +583,24 @@ function PLCReportsContent() {
 
       {/* Reports Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5 bg-slate-800/50 border border-slate-700">
-          <TabsTrigger value="daily" className="data-[state=active]:bg-cyan-600 data-[state=active]:text-white">
+        <TabsList className="grid w-full grid-cols-5 bg-slate-800/50 light:bg-gray-100 border border-slate-700 light:border-gray-200">
+          <TabsTrigger value="daily" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Activity className="h-4 w-4 mr-2" />
             Daily Report
           </TabsTrigger>
-          <TabsTrigger value="weekly" className="data-[state=active]:bg-cyan-600 data-[state=active]:text-white">
+          <TabsTrigger value="weekly" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <BarChart3 className="h-4 w-4 mr-2" />
             Weekly Report
           </TabsTrigger>
-          <TabsTrigger value="monthly" className="data-[state=active]:bg-cyan-600 data-[state=active]:text-white">
+          <TabsTrigger value="monthly" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Calendar className="h-4 w-4 mr-2" />
             Monthly Report
           </TabsTrigger>
-          <TabsTrigger value="detailed" className="data-[state=active]:bg-cyan-600 data-[state=active]:text-white">
+          <TabsTrigger value="detailed" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Layers className="h-4 w-4 mr-2" />
             Detailed Report
           </TabsTrigger>
-          <TabsTrigger value="material" className="data-[state=active]:bg-cyan-600 data-[state=active]:text-white">
+          <TabsTrigger value="material" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Package className="h-4 w-4 mr-2" />
             Material Consumption
           </TabsTrigger>
