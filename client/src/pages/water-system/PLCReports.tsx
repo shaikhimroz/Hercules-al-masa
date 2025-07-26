@@ -70,36 +70,57 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
 
   const lines = ['Line1', 'Line2', 'MixLine1', 'MixLine2']
   
-  return Array.from({ length: count }, (_, i) => {
-    const material = materials[Math.floor(Math.random() * materials.length)]
+  // Generate batches with multiple materials each
+  const batches: PLCReportData[] = []
+  const numBatches = Math.floor(count / 4) // Each batch will have 3-5 materials
+  
+  for (let batchIndex = 0; batchIndex < numBatches; batchIndex++) {
     const product = products[Math.floor(Math.random() * products.length)]
-    const bin = bins[Math.floor(Math.random() * bins.length)]
     const line = lines[Math.floor(Math.random() * lines.length)]
     
     const baseDate = new Date()
     const daysAgo = Math.floor(Math.random() * 30)
     const timestamp = new Date(baseDate.getTime() - daysAgo * 24 * 60 * 60 * 1000)
     
-    const setpoint = 100 + Math.random() * 900
-    const actual = setpoint * (0.95 + Math.random() * 0.1) // ±5% variation
-    const dosed = Math.random() > 0.2 // 80% chance of being dosed (true)
+    const batchId = `BATCH-${String(batchIndex + 1).padStart(4, '0')}`
+    const orderId = `ORD-${String(Math.floor(batchIndex / 3) + 1).padStart(4, '0')}`
     
-    return {
-      orderId: `ORD-${String(Math.floor(i / 3) + 1).padStart(4, '0')}`,
-      batchId: `BATCH-${String(i + 1).padStart(4, '0')}`,
-      productName: product,
-      binNumber: bin.number,
-      binName: bin.name,
-      matCode: material.code,
-      matName: material.name,
-      qtySpSetpoint: parseFloat(setpoint.toFixed(2)),
-      qtyOut: parseFloat(actual.toFixed(2)),
-      dosed: dosed,
-      timestamp: timestamp.toISOString(),
-      lineNumber: line
+    // Each batch has 3-5 different materials
+    const materialsPerBatch = 3 + Math.floor(Math.random() * 3)
+    const selectedMaterials = [...materials].sort(() => 0.5 - Math.random()).slice(0, materialsPerBatch)
+    
+    selectedMaterials.forEach((material, materialIndex) => {
+      const bin = bins[Math.floor(Math.random() * bins.length)]
+      const setpoint = 50 + Math.random() * 200 // Smaller quantities per material
+      const actual = setpoint * (0.95 + Math.random() * 0.1) // ±5% variation
+      const dosed = Math.random() > 0.15 // 85% chance of being dosed (true)
+      
+      if (dosed) { // Only include dosed items
+        batches.push({
+          orderId: orderId,
+          batchId: batchId,
+          productName: product,
+          binNumber: bin.number,
+          binName: bin.name,
+          matCode: material.code,
+          matName: material.name,
+          qtySpSetpoint: parseFloat(setpoint.toFixed(2)),
+          qtyOut: parseFloat(actual.toFixed(2)),
+          dosed: dosed,
+          timestamp: timestamp.toISOString(),
+          lineNumber: line
+        })
+      }
+    })
+  }
+  
+  return batches.sort((a, b) => {
+    // Sort by batch ID first, then by material code for consistent ordering
+    if (a.batchId !== b.batchId) {
+      return b.batchId.localeCompare(a.batchId)
     }
-  }).filter(item => item.dosed) // Only include dosed items
-    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    return a.matCode.localeCompare(b.matCode)
+  })
 }
 
 // Report filtering logic
@@ -423,7 +444,7 @@ function PLCReportsContent() {
   })
 
   // Generate mock data
-  const rawData = useMemo(() => generatePLCReportData('all', 200), [])
+  const rawData = useMemo(() => generatePLCReportData('all', 300), [])
   
   // Get unique values for filters
   const availableBins = useMemo(() => [...new Set(rawData.map(item => item.binNumber))], [rawData])
