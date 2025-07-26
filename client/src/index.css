@@ -173,6 +173,28 @@
 :root.light .shadow-lg { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1) !important; }
 :root.light .shadow-xl { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important; }
 
+/* Button text visibility fixes for light mode */
+:root.light button[class*="outline"] {
+  background-color: #ffffff !important;
+  color: inherit !important;
+}
+
+:root.light button[class*="border-green"] {
+  color: #059669 !important;
+}
+
+:root.light button[class*="border-blue"] {
+  color: #2563eb !important;
+}
+
+:root.light button[class*="border-slate"] {
+  color: #374151 !important;
+}
+
+:root.light button[class*="border-gray"] {
+  color: #374151 !important;
+}
+
 /* Fix scrolling and layout issues */
 * {
   box-sizing: border-box;

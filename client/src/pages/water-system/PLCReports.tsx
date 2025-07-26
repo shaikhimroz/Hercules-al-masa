@@ -494,7 +494,7 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
                 selectedLines: []
               })}
               variant="outline"
-              className="border-slate-600 light:border-gray-400 text-slate-300 light:text-gray-600 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800"
+              className="border-slate-600 light:border-gray-500 text-slate-300 light:text-gray-700 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800 bg-transparent light:bg-white"
             >
               Clear Filters
             </Button>
@@ -561,11 +561,11 @@ function PLCReportsContent() {
         </div>
         
         <div className="flex gap-2">
-          <Button onClick={exportData} variant="outline" className="border-green-600 light:border-green-500 text-green-400 light:text-green-600 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-700">
+          <Button onClick={exportData} variant="outline" className="border-green-600 light:border-green-600 text-green-400 light:text-green-700 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-800 bg-transparent light:bg-white">
             <Download className="h-4 w-4 mr-2" />
             Export CSV
           </Button>
-          <Button onClick={() => window.print()} variant="outline" className="border-blue-600 light:border-blue-500 text-blue-400 light:text-blue-600 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-700">
+          <Button onClick={() => window.print()} variant="outline" className="border-blue-600 light:border-blue-600 text-blue-400 light:text-blue-700 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-800 bg-transparent light:bg-white">
             <Printer className="h-4 w-4 mr-2" />
             Print
           </Button>
