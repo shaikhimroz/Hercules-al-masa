@@ -66,16 +66,64 @@
   --tw-bg-opacity: 1; 
 }
 
-/* Ensure all slate/dark colors switch to light equivalents */
+/* Comprehensive light theme overrides for all dark components */
 :root.light .bg-slate-950 { background-color: #ffffff !important; }
 :root.light .bg-slate-900 { background-color: #f8fafc !important; }
 :root.light .bg-slate-800 { background-color: #f1f5f9 !important; }
 :root.light .bg-slate-700 { background-color: #e2e8f0 !important; }
+:root.light .bg-slate-600 { background-color: #cbd5e1 !important; }
+
+/* Background with opacity overrides */
+:root.light .bg-slate-950\/95 { background-color: rgba(255, 255, 255, 0.95) !important; }
+:root.light .bg-slate-950\/50 { background-color: rgba(248, 250, 252, 0.8) !important; }
+:root.light .bg-slate-900\/90 { background-color: rgba(248, 250, 252, 0.9) !important; }
+:root.light .bg-slate-900\/80 { background-color: rgba(255, 255, 255, 0.9) !important; }
+:root.light .bg-slate-800\/40 { background-color: rgba(255, 255, 255, 0.9) !important; }
+:root.light .bg-slate-800\/30 { background-color: rgba(241, 245, 249, 0.9) !important; }
+
+/* Text color overrides */
 :root.light .text-slate-400 { color: #64748b !important; }
 :root.light .text-slate-300 { color: #475569 !important; }
 :root.light .text-white { color: #0f172a !important; }
+
+/* Border color overrides */
 :root.light .border-slate-700 { border-color: #e2e8f0 !important; }
+:root.light .border-slate-700\/50 { border-color: rgba(226, 232, 240, 0.8) !important; }
+:root.light .border-slate-700\/30 { border-color: rgba(226, 232, 240, 0.6) !important; }
 :root.light .border-slate-600 { border-color: #cbd5e1 !important; }
+
+/* Hover state overrides */
+:root.light .hover\:bg-slate-700\/50:hover { background-color: rgba(226, 232, 240, 0.5) !important; }
+:root.light .hover\:bg-slate-800\/50:hover { background-color: rgba(241, 245, 249, 0.8) !important; }
+
+/* Light theme hidden utility */
+:root.light .light\:hidden { display: none !important; }
+
+/* Special styling for cards and tables in light mode */
+:root.light .card-light-theme {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1) !important;
+}
+
+:root.light .table-light-theme {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+:root.light .table-header-light-theme {
+  background-color: #f8fafc !important;
+  color: #374151 !important;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+:root.light .table-row-light-theme {
+  border-bottom: 1px solid #f3f4f6 !important;
+}
+
+:root.light .table-row-light-theme:hover {
+  background-color: #f9fafb !important;
+}
 
 /* Fix scrolling and layout issues */
 * {

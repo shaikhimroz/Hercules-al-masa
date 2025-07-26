@@ -73,11 +73,12 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </header>
         
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full smooth-scroll" 
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full smooth-scroll
+                         bg-transparent light:bg-gray-50" 
               style={{ height: 'calc(100vh - 88px)' }}>
           
-          {/* Background Grid Pattern */}
-          <div className="absolute inset-0 pointer-events-none opacity-5">
+          {/* Background Grid Pattern - Hidden in light mode */}
+          <div className="absolute inset-0 pointer-events-none opacity-5 light:opacity-0">
             <div className="w-full h-full" 
                  style={{
                    backgroundImage: `linear-gradient(rgba(0,188,212,0.1) 1px, transparent 1px),
@@ -92,8 +93,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
             {children}
           </div>
           
-          {/* Floating Particles */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {/* Floating Particles - Hidden in light mode */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden light:hidden">
             {[...Array(20)].map((_, i) => (
               <div
                 key={i}
