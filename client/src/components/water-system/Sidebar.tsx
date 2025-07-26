@@ -82,6 +82,12 @@ const menuItems = [
     icon: Settings, 
     label: 'Engineering',
     description: 'PLC Configuration & Field Management'
+  },
+  { 
+    path: '/water-system/plc-reports', 
+    icon: Database, 
+    label: 'PLC Reports',
+    description: 'Production Line Reports & Analytics'
   }
 ]
 

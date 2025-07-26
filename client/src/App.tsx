@@ -26,6 +26,7 @@ import { Weighbridge } from "./pages/water-system/Weighbridge";
 import { Alarms } from "./pages/water-system/Alarms";
 import { Reports } from "./pages/water-system/Reports";
 import { Engineering } from "./pages/water-system/Engineering";
+import { PLCReports } from "./pages/water-system/PLCReports";
 
 function Router() {
   return (
@@ -41,6 +42,7 @@ function Router() {
       <Route path="/water-system/alarms" component={Alarms} />
       <Route path="/water-system/reports" component={Reports} />
       <Route path="/water-system/engineering" component={Engineering} />
+      <Route path="/water-system/plc-reports" component={PLCReports} />
       
       {/* Original Hercules Routes with AppLayout */}
       <Route path="/">
