@@ -252,27 +252,27 @@ interface ReportTableProps {
 // Product Summary Report Table (Daily, Weekly, Monthly)
 function ProductSummaryTable({ data }: { data: any[] }) {
   return (
-    <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700">
+    <div className="overflow-x-auto rounded-lg border border-slate-700 light:border-gray-300">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700">
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Product Name</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">No Of Batches</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Sum SP</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Sum Act</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Err Kg</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Err %</th>
+          <tr className="bg-slate-800/50 light:bg-gray-100 border-b border-slate-700 light:border-gray-300">
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Product Name</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">No Of Batches</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Sum SP</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Sum Act</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Err Kg</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Err %</th>
           </tr>
         </thead>
         <tbody>
           {data.map((row, index) => (
-            <tr key={index} className="border-b border-gray-100 dark:border-slate-700/50 hover:bg-gray-50 dark:hover:bg-slate-700/30">
-              <td className="py-2 px-3 text-gray-900 dark:text-white text-sm">{row.productName}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-cyan-400 text-sm">{row.noOfBatches}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-green-400 text-sm">{row.sumSP.toFixed(2)}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-blue-400 text-sm">{row.sumAct.toFixed(2)}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-orange-400 text-sm">{row.errKg}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-purple-400 text-sm">{row.errPercent}%</td>
+            <tr key={index} className="border-b border-slate-700/50 light:border-gray-200 hover:bg-slate-700/30 light:hover:bg-gray-50">
+              <td className="py-2 px-3 text-white light:text-gray-900 text-sm">{row.productName}</td>
+              <td className="py-2 px-3 text-cyan-400 light:text-blue-600 text-sm">{row.noOfBatches}</td>
+              <td className="py-2 px-3 text-green-400 light:text-green-600 text-sm">{row.sumSP.toFixed(2)}</td>
+              <td className="py-2 px-3 text-blue-400 light:text-blue-700 text-sm">{row.sumAct.toFixed(2)}</td>
+              <td className="py-2 px-3 text-orange-400 light:text-orange-600 text-sm">{row.errKg}</td>
+              <td className="py-2 px-3 text-purple-400 light:text-purple-600 text-sm">{row.errPercent}%</td>
             </tr>
           ))}
         </tbody>
@@ -284,25 +284,25 @@ function ProductSummaryTable({ data }: { data: any[] }) {
 // Material Consumption Report Table
 function MaterialConsumptionTable({ data }: { data: any[] }) {
   return (
-    <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700">
+    <div className="overflow-x-auto rounded-lg border border-slate-700 light:border-gray-300">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700">
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Material Name</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Code</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Planned KG</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Actual KG</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Difference %</th>
+          <tr className="bg-slate-800/50 light:bg-gray-100 border-b border-slate-700 light:border-gray-300">
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Material Name</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Code</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Planned KG</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Actual KG</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Difference %</th>
           </tr>
         </thead>
         <tbody>
           {data.map((row, index) => (
-            <tr key={index} className="border-b border-gray-100 dark:border-slate-700/50 hover:bg-gray-50 dark:hover:bg-slate-700/30">
-              <td className="py-2 px-3 text-gray-900 dark:text-white text-sm">{row.materialName}</td>
-              <td className="py-2 px-3 text-gray-600 dark:text-orange-400 font-mono text-sm">{row.code}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-green-400 text-sm">{row.plannedKG.toFixed(2)}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-blue-400 text-sm">{row.actualKG.toFixed(2)}</td>
-              <td className="py-2 px-3 text-gray-700 dark:text-purple-400 text-sm">{row.differencePercent}%</td>
+            <tr key={index} className="border-b border-slate-700/50 light:border-gray-200 hover:bg-slate-700/30 light:hover:bg-gray-50">
+              <td className="py-2 px-3 text-white light:text-gray-900 text-sm">{row.materialName}</td>
+              <td className="py-2 px-3 text-orange-400 light:text-orange-600 font-mono text-sm">{row.code}</td>
+              <td className="py-2 px-3 text-green-400 light:text-green-600 text-sm">{row.plannedKG.toFixed(2)}</td>
+              <td className="py-2 px-3 text-blue-400 light:text-blue-700 text-sm">{row.actualKG.toFixed(2)}</td>
+              <td className="py-2 px-3 text-purple-400 light:text-purple-600 text-sm">{row.differencePercent}%</td>
             </tr>
           ))}
         </tbody>
@@ -330,17 +330,17 @@ function DetailedReportTable({ data }: ReportTableProps) {
   }, [data])
 
   return (
-    <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-lg border border-gray-200 dark:border-slate-700">
+    <div className="overflow-x-auto rounded-lg border border-slate-700 light:border-gray-300">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700">
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm w-1/3">Batch</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Material Name</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Code</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Set Point</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Actual</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Err Kg</th>
-            <th className="text-left py-2 px-3 text-gray-700 dark:text-slate-300 font-medium text-sm">Err %</th>
+          <tr className="bg-slate-800/50 light:bg-gray-100 border-b border-slate-700 light:border-gray-300">
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm w-1/3">Batch</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Material Name</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Code</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Set Point</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Actual</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Err Kg</th>
+            <th className="text-left py-2 px-3 text-slate-300 light:text-gray-700 font-medium text-sm">Err %</th>
           </tr>
         </thead>
         <tbody>
@@ -354,37 +354,37 @@ function DetailedReportTable({ data }: ReportTableProps) {
               const isFirstMaterial = materialIndex === 0
               
               return (
-                <tr key={`${batch.batchId}-${materialIndex}`} className="border-b border-gray-100 dark:border-slate-700/30 hover:bg-gray-50 dark:hover:bg-slate-700/20">
+                <tr key={`${batch.batchId}-${materialIndex}`} className="border-b border-slate-700/30 light:border-gray-200 hover:bg-slate-700/20 light:hover:bg-gray-50">
                   {isFirstMaterial ? (
                     <td 
                       rowSpan={materials.length} 
-                      className="py-2 px-3 bg-gray-50 dark:bg-slate-800/30 border-r border-gray-200 dark:border-slate-600 align-top"
+                      className="py-2 px-3 bg-slate-800/30 light:bg-gray-100 border-r border-slate-600 light:border-gray-300 align-top"
                     >
                       <div className="space-y-1">
-                        <div className="text-gray-900 dark:text-white font-semibold text-sm">
+                        <div className="text-white light:text-gray-900 font-semibold text-sm">
                           {batch.batchId}
                         </div>
-                        <div className="text-gray-600 dark:text-slate-400 text-xs">
+                        <div className="text-slate-400 light:text-gray-600 text-xs">
                           {batch.productName}
                         </div>
-                        <div className="text-gray-500 dark:text-slate-500 text-xs">
+                        <div className="text-slate-500 light:text-gray-500 text-xs">
                           {new Date(batch.timestamp).toLocaleDateString()}
                         </div>
-                        <div className="text-gray-500 dark:text-slate-500 text-xs">
+                        <div className="text-slate-500 light:text-gray-500 text-xs">
                           {batch.lineNumber}
                         </div>
-                        <div className="text-gray-500 dark:text-slate-500 text-xs">
+                        <div className="text-slate-500 light:text-gray-500 text-xs">
                           {materials.reduce((sum, m) => sum + m.qtyOut, 0).toFixed(0)} kg
                         </div>
                       </div>
                     </td>
                   ) : null}
-                  <td className="py-2 px-3 text-gray-800 dark:text-slate-300 text-sm">{material.matName}</td>
-                  <td className="py-2 px-3 text-gray-600 dark:text-orange-400 font-mono text-sm">{material.matCode}</td>
-                  <td className="py-2 px-3 text-gray-700 dark:text-green-400 text-sm">{material.qtySpSetpoint.toFixed(2)}</td>
-                  <td className="py-2 px-3 text-gray-700 dark:text-blue-400 text-sm">{material.qtyOut.toFixed(2)}</td>
-                  <td className="py-2 px-3 text-gray-700 dark:text-orange-400 text-sm">{errKg.toFixed(2)}</td>
-                  <td className={`py-2 px-3 text-sm ${Math.abs(parseFloat(errPercent)) > 5 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                  <td className="py-2 px-3 text-slate-300 light:text-gray-800 text-sm">{material.matName}</td>
+                  <td className="py-2 px-3 text-orange-400 light:text-orange-600 font-mono text-sm">{material.matCode}</td>
+                  <td className="py-2 px-3 text-green-400 light:text-green-600 text-sm">{material.qtySpSetpoint.toFixed(2)}</td>
+                  <td className="py-2 px-3 text-blue-400 light:text-blue-700 text-sm">{material.qtyOut.toFixed(2)}</td>
+                  <td className="py-2 px-3 text-orange-400 light:text-orange-600 text-sm">{errKg.toFixed(2)}</td>
+                  <td className={`py-2 px-3 text-sm ${Math.abs(parseFloat(errPercent)) > 5 ? 'text-red-400 light:text-red-600' : 'text-green-400 light:text-green-600'}`}>
                     {errPercent}%
                   </td>
                 </tr>
