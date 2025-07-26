@@ -2,46 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light theme support using :root.light selector */
-:root.light .light\:bg-gray-50 { background-color: rgb(248 250 252); }
-:root.light .light\:bg-gray-100 { background-color: rgb(243 244 246); }
-:root.light .light\:bg-gray-200 { background-color: rgb(229 231 235); }
-:root.light .light\:bg-white { background-color: rgb(255 255 255); }
-:root.light .light\:bg-white\/80 { background-color: rgb(255 255 255 / 0.8); }
-:root.light .light\:bg-white\/90 { background-color: rgb(255 255 255 / 0.9); }
+/* Professional Light Theme with High Contrast */
+:root.light .light\:bg-white { background-color: #ffffff; }
+:root.light .light\:bg-gray-50 { background-color: #f8fafc; }
+:root.light .light\:bg-gray-100 { background-color: #f1f5f9; }
+:root.light .light\:bg-gray-200 { background-color: #e2e8f0; }
+:root.light .light\:bg-gray-800 { background-color: #1e293b; }
+:root.light .light\:bg-gray-900 { background-color: #0f172a; }
 
-:root.light .light\:text-gray-600 { color: rgb(75 85 99); }
-:root.light .light\:text-gray-700 { color: rgb(55 65 81); }
-:root.light .light\:text-gray-800 { color: rgb(31 41 55); }
-:root.light .light\:text-gray-900 { color: rgb(17 24 39); }
+/* Light theme transparencies */
+:root.light .light\:bg-white\/80 { background-color: rgba(255, 255, 255, 0.8); }
+:root.light .light\:bg-white\/90 { background-color: rgba(255, 255, 255, 0.9); }
+:root.light .light\:bg-white\/95 { background-color: rgba(255, 255, 255, 0.95); }
+:root.light .light\:bg-gray-100\/50 { background-color: rgba(241, 245, 249, 0.5); }
+:root.light .light\:bg-gray-200\/50 { background-color: rgba(226, 232, 240, 0.5); }
 
-:root.light .light\:border-gray-200 { border-color: rgb(229 231 235); }
-:root.light .light\:border-gray-300 { border-color: rgb(209 213 219); }
-:root.light .light\:border-gray-200\/50 { border-color: rgb(229 231 235 / 0.5); }
+/* Light theme text colors */
+:root.light .light\:text-gray-900 { color: #0f172a; }
+:root.light .light\:text-gray-800 { color: #1e293b; }
+:root.light .light\:text-gray-700 { color: #334155; }
+:root.light .light\:text-gray-600 { color: #475569; }
+:root.light .light\:text-gray-500 { color: #64748b; }
+:root.light .light\:text-white { color: #ffffff; }
 
-:root.light .light\:hover\:bg-gray-50:hover { background-color: rgb(248 250 252); }
-:root.light .light\:hover\:bg-gray-300:hover { background-color: rgb(209 213 219); }
+/* Light theme borders */
+:root.light .light\:border-gray-200 { border-color: #e2e8f0; }
+:root.light .light\:border-gray-300 { border-color: #cbd5e1; }
+:root.light .light\:border-gray-200\/50 { border-color: rgba(226, 232, 240, 0.5); }
 
-/* Color variations for light theme */
-:root.light .light\:text-blue-600 { color: rgb(37 99 235); }
-:root.light .light\:text-blue-700 { color: rgb(29 78 216); }
-:root.light .light\:text-green-600 { color: rgb(22 163 74); }
-:root.light .light\:text-orange-600 { color: rgb(234 88 12); }
-:root.light .light\:text-purple-600 { color: rgb(147 51 234); }
-:root.light .light\:text-red-600 { color: rgb(220 38 38); }
+/* Light theme hover states */
+:root.light .light\:hover\:bg-gray-50:hover { background-color: #f8fafc; }
+:root.light .light\:hover\:bg-gray-100:hover { background-color: #f1f5f9; }
+:root.light .light\:hover\:bg-gray-200:hover { background-color: #e2e8f0; }
+:root.light .light\:hover\:bg-gray-300\/50:hover { background-color: rgba(203, 213, 225, 0.5); }
 
-/* Background gradients for light theme */
-:root.light .light\:bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-stops)); }
-:root.light .light\:from-gray-50 { --tw-gradient-from: rgb(248 250 252); --tw-gradient-to: rgb(248 250 252 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-:root.light .light\:via-gray-100 { --tw-gradient-to: rgb(243 244 246 / 0); --tw-gradient-stops: var(--tw-gradient-from), rgb(243 244 246), var(--tw-gradient-to); }
-:root.light .light\:to-gray-50 { --tw-gradient-to: rgb(248 250 252); }
+/* Light theme hover text colors */
+:root.light .light\:hover\:text-gray-900:hover { color: #0f172a; }
+:root.light .light\:hover\:text-blue-600:hover { color: #2563eb; }
 
-:root.light .light\:bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--tw-gradient-stops)); }
-:root.light .light\:from-blue-50\/20 { --tw-gradient-from: rgb(239 246 255 / 0.2); --tw-gradient-to: rgb(239 246 255 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-:root.light .light\:via-gray-50\/50 { --tw-gradient-to: rgb(248 250 252 / 0); --tw-gradient-stops: var(--tw-gradient-from), rgb(248 250 252 / 0.5), var(--tw-gradient-to); }
-:root.light .light\:to-gray-100\/80 { --tw-gradient-to: rgb(243 244 246 / 0.8); }
+/* Light theme accent colors */
+:root.light .light\:text-blue-600 { color: #2563eb; }
+:root.light .light\:text-blue-700 { color: #1d4ed8; }
+:root.light .light\:text-green-600 { color: #16a34a; }
+:root.light .light\:text-green-700 { color: #15803d; }
+:root.light .light\:text-orange-600 { color: #ea580c; }
+:root.light .light\:text-red-600 { color: #dc2626; }
+:root.light .light\:text-purple-600 { color: #9333ea; }
 
-:root.light .light\:opacity-10 { opacity: 0.1; }
+/* Light theme gradients */
+:root.light .light\:from-blue-500\/20 { --tw-gradient-from: rgba(59, 130, 246, 0.2); --tw-gradient-to: rgba(59, 130, 246, 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+:root.light .light\:to-cyan-500\/20 { --tw-gradient-to: rgba(6, 182, 212, 0.2); }
+:root.light .light\:from-gray-100\/50 { --tw-gradient-from: rgba(241, 245, 249, 0.5); --tw-gradient-to: rgba(241, 245, 249, 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+:root.light .light\:to-transparent { --tw-gradient-to: transparent; }
+
+/* Light theme shadows */
+:root.light .light\:shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+:root.light .light\:shadow-md { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+:root.light .light\:shadow-lg { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+:root.light .light\:shadow-xl { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+
+/* Force light theme overrides for complex components */
+:root.light * { 
+  --tw-bg-opacity: 1; 
+}
+
+/* Ensure all slate/dark colors switch to light equivalents */
+:root.light .bg-slate-950 { background-color: #ffffff !important; }
+:root.light .bg-slate-900 { background-color: #f8fafc !important; }
+:root.light .bg-slate-800 { background-color: #f1f5f9 !important; }
+:root.light .bg-slate-700 { background-color: #e2e8f0 !important; }
+:root.light .text-slate-400 { color: #64748b !important; }
+:root.light .text-slate-300 { color: #475569 !important; }
+:root.light .text-white { color: #0f172a !important; }
+:root.light .border-slate-700 { border-color: #e2e8f0 !important; }
+:root.light .border-slate-600 { border-color: #cbd5e1 !important; }
 
 /* Fix scrolling and layout issues */
 * {
