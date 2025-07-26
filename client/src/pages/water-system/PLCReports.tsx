@@ -87,7 +87,18 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
     
     // Each batch has 3-5 different materials
     const materialsPerBatch = 3 + Math.floor(Math.random() * 3)
-    const selectedMaterials = [...materials].sort(() => 0.5 - Math.random()).slice(0, materialsPerBatch)
+    // Use more realistic material combinations for batches
+    const materialCombinations = [
+      ['CHL001', 'COG002', 'FLC003', 'ALM004'], // Coagulation batch
+      ['SOD006', 'POT007', 'LIM005'], // Disinfection batch  
+      ['FER008', 'ACT009', 'POL010', 'LIM005'], // Filtration batch
+      ['CHL001', 'ALM004', 'LIM005'], // pH adjustment batch
+      ['COG002', 'FLC003', 'POL010'] // Flocculation batch
+    ]
+    
+    const combIndex = batchIndex % materialCombinations.length
+    const selectedMaterialCodes = materialCombinations[combIndex]
+    const selectedMaterials = materials.filter(m => selectedMaterialCodes.includes(m.code))
     
     selectedMaterials.forEach((material, materialIndex) => {
       const bin = bins[Math.floor(Math.random() * bins.length)]
@@ -300,38 +311,85 @@ function MaterialConsumptionTable({ data }: { data: any[] }) {
   )
 }
 
-// Detailed Report Table
+// Detailed Report Table with batch grouping
 function DetailedReportTable({ data }: ReportTableProps) {
+  // Group data by batch ID
+  const groupedData = useMemo(() => {
+    const groups = data.reduce((acc, item) => {
+      if (!acc[item.batchId]) {
+        acc[item.batchId] = {
+          batch: item,
+          materials: []
+        }
+      }
+      acc[item.batchId].materials.push(item)
+      return acc
+    }, {} as any)
+    
+    return Object.values(groups)
+  }, [data])
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-slate-800/50 border-b border-slate-700">
-            <th className="text-left p-3 text-slate-300 font-medium">Batch</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Material Name</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Code</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Set Point</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Actual</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Err Kg</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Err %</th>
+          <tr className="bg-red-800/80 border-b border-red-700">
+            <th className="text-left p-3 text-white font-medium w-1/3">Batch</th>
+            <th className="text-left p-3 text-white font-medium">Material Name</th>
+            <th className="text-left p-3 text-white font-medium">Code</th>
+            <th className="text-left p-3 text-white font-medium">Set Point</th>
+            <th className="text-left p-3 text-white font-medium">Actual</th>
+            <th className="text-left p-3 text-white font-medium">Err Kg</th>
+            <th className="text-left p-3 text-white font-medium">Err %</th>
           </tr>
         </thead>
         <tbody>
-          {data.map((row, index) => {
-            const errKg = row.qtyOut - row.qtySpSetpoint
-            const errPercent = ((errKg / row.qtySpSetpoint) * 100).toFixed(2)
+          {groupedData.map((group: any, groupIndex) => {
+            const batch = group.batch
+            const materials = group.materials
             
-            return (
-              <tr key={index} className="border-b border-slate-700/50 hover:bg-slate-700/30">
-                <td className="p-3 text-white font-mono">{row.batchId}</td>
-                <td className="p-3 text-slate-300">{row.matName}</td>
-                <td className="p-3 text-orange-400 font-mono">{row.matCode}</td>
-                <td className="p-3 text-green-400">{row.qtySpSetpoint.toFixed(2)}</td>
-                <td className="p-3 text-blue-400">{row.qtyOut.toFixed(2)}</td>
-                <td className="p-3 text-orange-400">{errKg.toFixed(2)}</td>
-                <td className="p-3 text-purple-400">{errPercent}%</td>
-              </tr>
-            )
+            return materials.map((material: PLCReportData, materialIndex: number) => {
+              const errKg = material.qtyOut - material.qtySpSetpoint
+              const errPercent = ((errKg / material.qtySpSetpoint) * 100).toFixed(2)
+              const isFirstMaterial = materialIndex === 0
+              
+              return (
+                <tr key={`${batch.batchId}-${materialIndex}`} className="border-b border-slate-700/30 hover:bg-slate-700/20">
+                  {isFirstMaterial ? (
+                    <td 
+                      rowSpan={materials.length} 
+                      className="p-4 bg-slate-800/50 border-r border-slate-600 align-top"
+                    >
+                      <div className="space-y-1">
+                        <div className="text-white font-bold text-lg">
+                          {batch.batchId}: {batch.productName}
+                        </div>
+                        <div className="text-slate-400 text-sm">
+                          Product: {batch.productName}
+                        </div>
+                        <div className="text-slate-400 text-sm">
+                          Started: {new Date(batch.timestamp).toLocaleDateString()} {new Date(batch.timestamp).toLocaleTimeString()}
+                        </div>
+                        <div className="text-slate-400 text-sm">
+                          Line: {batch.lineNumber}
+                        </div>
+                        <div className="text-slate-400 text-sm">
+                          Quantity: {materials.reduce((sum, m) => sum + m.qtyOut, 0).toFixed(0)} kg
+                        </div>
+                      </div>
+                    </td>
+                  ) : null}
+                  <td className="p-3 text-slate-300">{material.matName}</td>
+                  <td className="p-3 text-orange-400 font-mono">{material.matCode}</td>
+                  <td className="p-3 text-green-400">{material.qtySpSetpoint.toFixed(2)}</td>
+                  <td className="p-3 text-blue-400">{material.qtyOut.toFixed(2)}</td>
+                  <td className="p-3 text-orange-400">{errKg.toFixed(2)}</td>
+                  <td className={`p-3 ${Math.abs(parseFloat(errPercent)) > 5 ? 'text-red-400' : 'text-green-400'}`}>
+                    {errPercent}%
+                  </td>
+                </tr>
+              )
+            })
           })}
         </tbody>
       </table>
