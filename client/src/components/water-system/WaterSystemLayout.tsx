@@ -34,8 +34,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
       <div className="flex-1 flex flex-col relative z-10">
         
         {/* Top Header */}
-        <header className="bg-slate-900/80 light:bg-white border-b border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
-                          px-6 py-4 flex items-center justify-between shadow-sm light:shadow-md">
+        <header className="bg-slate-900/95 light:bg-white border-b border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
+                          px-6 py-4 flex items-center justify-between shadow-lg light:shadow-xl">
           <div>
             <h1 className="text-xl font-bold text-white light:text-gray-900">{title}</h1>
             <p className="text-sm text-slate-400 light:text-gray-600">{subtitle}</p>
