@@ -10,17 +10,18 @@ import { Calendar, Filter, Download, Printer, Database, Activity, BarChart3, Lay
 
 // Types for PLC reporting data
 interface PLCReportData {
+  orderId: string
   batchId: string
+  productName: string
   binNumber: string
   binName: string
   matCode: string
   matName: string
   qtySpSetpoint: number
   qtyOut: number
-  dosed: number
+  dosed: boolean
   timestamp: string
   lineNumber: string
-  status: 'completed' | 'in-progress' | 'failed'
 }
 
 interface ReportFilters {
@@ -46,6 +47,14 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
     { code: 'POL010', name: 'Polymer Solution' }
   ]
 
+  const products = [
+    'Water Treatment Formula A',
+    'Coagulation Mix Type B',
+    'Disinfection Blend C',
+    'pH Balance Solution D',
+    'Clarification Mix E'
+  ]
+
   const bins = [
     { number: 'BIN001', name: 'Primary Chemical Storage' },
     { number: 'BIN002', name: 'Secondary Treatment Tank' },
@@ -63,6 +72,7 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
   
   return Array.from({ length: count }, (_, i) => {
     const material = materials[Math.floor(Math.random() * materials.length)]
+    const product = products[Math.floor(Math.random() * products.length)]
     const bin = bins[Math.floor(Math.random() * bins.length)]
     const line = lines[Math.floor(Math.random() * lines.length)]
     
@@ -72,22 +82,24 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
     
     const setpoint = 100 + Math.random() * 900
     const actual = setpoint * (0.95 + Math.random() * 0.1) // ±5% variation
-    const dosed = actual * (0.98 + Math.random() * 0.04) // ±2% variation
+    const dosed = Math.random() > 0.2 // 80% chance of being dosed (true)
     
     return {
+      orderId: `ORD-${String(Math.floor(i / 3) + 1).padStart(4, '0')}`,
       batchId: `BATCH-${String(i + 1).padStart(4, '0')}`,
+      productName: product,
       binNumber: bin.number,
       binName: bin.name,
       matCode: material.code,
       matName: material.name,
       qtySpSetpoint: parseFloat(setpoint.toFixed(2)),
       qtyOut: parseFloat(actual.toFixed(2)),
-      dosed: parseFloat(dosed.toFixed(2)),
+      dosed: dosed,
       timestamp: timestamp.toISOString(),
-      lineNumber: line,
-      status: Math.random() > 0.1 ? 'completed' : Math.random() > 0.5 ? 'in-progress' : 'failed'
+      lineNumber: line
     }
-  }).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+  }).filter(item => item.dosed) // Only include dosed items
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
 }
 
 // Report filtering logic
@@ -120,61 +132,82 @@ const filterReportData = (data: PLCReportData[], filters: ReportFilters, reportT
   return filtered
 }
 
-// Aggregate data for summary reports
-const aggregateReportData = (data: PLCReportData[], groupBy: 'day' | 'week' | 'month') => {
+// Aggregate data for summary reports by product
+const aggregateByProduct = (data: PLCReportData[], groupBy: 'day' | 'week' | 'month') => {
   const grouped = data.reduce((acc, item) => {
     const date = new Date(item.timestamp)
-    let key: string
+    let periodKey: string
 
     switch (groupBy) {
       case 'day':
-        key = date.toISOString().split('T')[0]
+        periodKey = date.toISOString().split('T')[0]
         break
       case 'week':
         const weekStart = new Date(date)
         weekStart.setDate(date.getDate() - date.getDay())
-        key = weekStart.toISOString().split('T')[0]
+        periodKey = weekStart.toISOString().split('T')[0]
         break
       case 'month':
-        key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+        periodKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
         break
       default:
-        key = date.toISOString().split('T')[0]
+        periodKey = date.toISOString().split('T')[0]
     }
+
+    const key = `${periodKey}-${item.productName}`
 
     if (!acc[key]) {
       acc[key] = {
-        period: key,
-        totalBatches: 0,
-        totalSetpoint: 0,
-        totalActual: 0,
-        totalDosed: 0,
-        completedBatches: 0,
-        failedBatches: 0,
-        materials: new Set<string>(),
-        bins: new Set<string>()
+        period: periodKey,
+        productName: item.productName,
+        noOfBatches: 0,
+        sumSP: 0,
+        sumAct: 0,
+        errKg: 0,
+        errPercent: 0
       }
     }
 
-    acc[key].totalBatches++
-    acc[key].totalSetpoint += item.qtySpSetpoint
-    acc[key].totalActual += item.qtyOut
-    acc[key].totalDosed += item.dosed
-    acc[key].materials.add(item.matName)
-    acc[key].bins.add(item.binName)
-    
-    if (item.status === 'completed') acc[key].completedBatches++
-    if (item.status === 'failed') acc[key].failedBatches++
+    acc[key].noOfBatches++
+    acc[key].sumSP += item.qtySpSetpoint
+    acc[key].sumAct += item.qtyOut
 
     return acc
   }, {} as any)
 
   return Object.values(grouped).map((item: any) => ({
     ...item,
-    materialCount: item.materials.size,
-    binCount: item.bins.size,
-    efficiency: ((item.completedBatches / item.totalBatches) * 100).toFixed(1),
-    variance: (((item.totalActual - item.totalSetpoint) / item.totalSetpoint) * 100).toFixed(2)
+    errKg: parseFloat((item.sumAct - item.sumSP).toFixed(2)),
+    errPercent: parseFloat((((item.sumAct - item.sumSP) / item.sumSP) * 100).toFixed(2))
+  }))
+}
+
+// Aggregate data for material consumption report
+const aggregateByMaterial = (data: PLCReportData[]) => {
+  const grouped = data.reduce((acc, item) => {
+    const key = item.matCode
+
+    if (!acc[key]) {
+      acc[key] = {
+        materialName: item.matName,
+        code: item.matCode,
+        plannedKG: 0,
+        actualKG: 0,
+        differencePercent: 0
+      }
+    }
+
+    acc[key].plannedKG += item.qtySpSetpoint
+    acc[key].actualKG += item.qtyOut
+
+    return acc
+  }, {} as any)
+
+  return Object.values(grouped).map((item: any) => ({
+    ...item,
+    plannedKG: parseFloat(item.plannedKG.toFixed(2)),
+    actualKG: parseFloat(item.actualKG.toFixed(2)),
+    differencePercent: parseFloat((((item.actualKG - item.plannedKG) / item.plannedKG) * 100).toFixed(2))
   }))
 }
 
@@ -184,158 +217,108 @@ interface ReportTableProps {
   reportType: string
 }
 
+// Product Summary Report Table (Daily, Weekly, Monthly)
+function ProductSummaryTable({ data }: { data: any[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="bg-slate-800/50 border-b border-slate-700">
+            <th className="text-left p-3 text-slate-300 font-medium">Product Name</th>
+            <th className="text-left p-3 text-slate-300 font-medium">No Of Batches</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Sum SP</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Sum Act</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Err Kg</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Err %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((row, index) => (
+            <tr key={index} className="border-b border-slate-700/50 hover:bg-slate-700/30">
+              <td className="p-3 text-white">{row.productName}</td>
+              <td className="p-3 text-cyan-400">{row.noOfBatches}</td>
+              <td className="p-3 text-green-400">{row.sumSP.toFixed(2)}</td>
+              <td className="p-3 text-blue-400">{row.sumAct.toFixed(2)}</td>
+              <td className="p-3 text-orange-400">{row.errKg}</td>
+              <td className="p-3 text-purple-400">{row.errPercent}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// Material Consumption Report Table
+function MaterialConsumptionTable({ data }: { data: any[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="bg-slate-800/50 border-b border-slate-700">
+            <th className="text-left p-3 text-slate-300 font-medium">Material Name</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Code</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Planned KG</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Actual KG</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Difference %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((row, index) => (
+            <tr key={index} className="border-b border-slate-700/50 hover:bg-slate-700/30">
+              <td className="p-3 text-white">{row.materialName}</td>
+              <td className="p-3 text-orange-400 font-mono">{row.code}</td>
+              <td className="p-3 text-green-400">{row.plannedKG.toFixed(2)}</td>
+              <td className="p-3 text-blue-400">{row.actualKG.toFixed(2)}</td>
+              <td className="p-3 text-purple-400">{row.differencePercent}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// Detailed Report Table
 function DetailedReportTable({ data }: ReportTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
           <tr className="bg-slate-800/50 border-b border-slate-700">
-            <th className="text-left p-3 text-slate-300 font-medium">Batch ID</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Bin Number</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Bin Name</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Mat Code</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Batch</th>
             <th className="text-left p-3 text-slate-300 font-medium">Material Name</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Qty SP</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Qty Out</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Dosed</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Line</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Status</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Timestamp</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Code</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Set Point</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Actual</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Err Kg</th>
+            <th className="text-left p-3 text-slate-300 font-medium">Err %</th>
           </tr>
         </thead>
         <tbody>
-          {data.map((row, index) => (
-            <tr key={index} className="border-b border-slate-700/50 hover:bg-slate-700/30">
-              <td className="p-3 text-white font-mono">{row.batchId}</td>
-              <td className="p-3 text-cyan-400 font-mono">{row.binNumber}</td>
-              <td className="p-3 text-slate-300">{row.binName}</td>
-              <td className="p-3 text-orange-400 font-mono">{row.matCode}</td>
-              <td className="p-3 text-slate-300">{row.matName}</td>
-              <td className="p-3 text-green-400">{row.qtySpSetpoint.toFixed(2)}</td>
-              <td className="p-3 text-blue-400">{row.qtyOut.toFixed(2)}</td>
-              <td className="p-3 text-purple-400">{row.dosed.toFixed(2)}</td>
-              <td className="p-3 text-slate-300">{row.lineNumber}</td>
-              <td className="p-3">
-                <Badge variant={row.status === 'completed' ? 'default' : row.status === 'failed' ? 'destructive' : 'secondary'}>
-                  {row.status}
-                </Badge>
-              </td>
-              <td className="p-3 text-slate-400 text-sm">
-                {new Date(row.timestamp).toLocaleString()}
-              </td>
-            </tr>
-          ))}
+          {data.map((row, index) => {
+            const errKg = row.qtyOut - row.qtySpSetpoint
+            const errPercent = ((errKg / row.qtySpSetpoint) * 100).toFixed(2)
+            
+            return (
+              <tr key={index} className="border-b border-slate-700/50 hover:bg-slate-700/30">
+                <td className="p-3 text-white font-mono">{row.batchId}</td>
+                <td className="p-3 text-slate-300">{row.matName}</td>
+                <td className="p-3 text-orange-400 font-mono">{row.matCode}</td>
+                <td className="p-3 text-green-400">{row.qtySpSetpoint.toFixed(2)}</td>
+                <td className="p-3 text-blue-400">{row.qtyOut.toFixed(2)}</td>
+                <td className="p-3 text-orange-400">{errKg.toFixed(2)}</td>
+                <td className="p-3 text-purple-400">{errPercent}%</td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>
   )
 }
 
-function SummaryReportTable({ data, groupBy }: { data: any[], groupBy: string }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="bg-slate-800/50 border-b border-slate-700">
-            <th className="text-left p-3 text-slate-300 font-medium">Period</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Total Batches</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Completed</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Failed</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Efficiency %</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Total SP</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Total Actual</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Variance %</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Materials</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Bins Used</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row, index) => (
-            <tr key={index} className="border-b border-slate-700/50 hover:bg-slate-700/30">
-              <td className="p-3 text-white font-medium">{row.period}</td>
-              <td className="p-3 text-cyan-400">{row.totalBatches}</td>
-              <td className="p-3 text-green-400">{row.completedBatches}</td>
-              <td className="p-3 text-red-400">{row.failedBatches}</td>
-              <td className="p-3 text-blue-400">{row.efficiency}%</td>
-              <td className="p-3 text-slate-300">{row.totalSetpoint.toFixed(2)}</td>
-              <td className="p-3 text-slate-300">{row.totalActual.toFixed(2)}</td>
-              <td className="p-3 text-orange-400">{row.variance}%</td>
-              <td className="p-3 text-purple-400">{row.materialCount}</td>
-              <td className="p-3 text-slate-400">{row.binCount}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
 
-function MaterialConsumptionTable({ data }: ReportTableProps) {
-  const materialSummary = useMemo(() => {
-    const summary = data.reduce((acc, item) => {
-      if (!acc[item.matCode]) {
-        acc[item.matCode] = {
-          matCode: item.matCode,
-          matName: item.matName,
-          totalSetpoint: 0,
-          totalActual: 0,
-          totalDosed: 0,
-          batchCount: 0
-        }
-      }
-      
-      acc[item.matCode].totalSetpoint += item.qtySpSetpoint
-      acc[item.matCode].totalActual += item.qtyOut
-      acc[item.matCode].totalDosed += item.dosed
-      acc[item.matCode].batchCount++
-      
-      return acc
-    }, {} as any)
-
-    return Object.values(summary).map((item: any) => ({
-      ...item,
-      avgSetpoint: (item.totalSetpoint / item.batchCount).toFixed(2),
-      avgActual: (item.totalActual / item.batchCount).toFixed(2),
-      avgDosed: (item.totalDosed / item.batchCount).toFixed(2),
-      efficiency: ((item.totalDosed / item.totalSetpoint) * 100).toFixed(1)
-    }))
-  }, [data])
-
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="bg-slate-800/50 border-b border-slate-700">
-            <th className="text-left p-3 text-slate-300 font-medium">Material Code</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Material Name</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Total Batches</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Total SP</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Total Actual</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Total Dosed</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Avg SP</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Avg Actual</th>
-            <th className="text-left p-3 text-slate-300 font-medium">Efficiency %</th>
-          </tr>
-        </thead>
-        <tbody>
-          {materialSummary.map((row: any, index) => (
-            <tr key={index} className="border-b border-slate-700/50 hover:bg-slate-700/30">
-              <td className="p-3 text-orange-400 font-mono">{row.matCode}</td>
-              <td className="p-3 text-slate-300">{row.matName}</td>
-              <td className="p-3 text-cyan-400">{row.batchCount}</td>
-              <td className="p-3 text-green-400">{row.totalSetpoint.toFixed(2)}</td>
-              <td className="p-3 text-blue-400">{row.totalActual.toFixed(2)}</td>
-              <td className="p-3 text-purple-400">{row.totalDosed.toFixed(2)}</td>
-              <td className="p-3 text-slate-300">{row.avgSetpoint}</td>
-              <td className="p-3 text-slate-300">{row.avgActual}</td>
-              <td className="p-3 text-yellow-400">{row.efficiency}%</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
 
 // Filters component
 interface FiltersProps {
@@ -451,9 +434,10 @@ function PLCReportsContent() {
   const filteredData = useMemo(() => filterReportData(rawData, filters, activeTab), [rawData, filters, activeTab])
 
   // Generate aggregated data for summary reports
-  const dailyData = useMemo(() => aggregateReportData(filteredData, 'day'), [filteredData])
-  const weeklyData = useMemo(() => aggregateReportData(filteredData, 'week'), [filteredData])
-  const monthlyData = useMemo(() => aggregateReportData(filteredData, 'month'), [filteredData])
+  const dailyData = useMemo(() => aggregateByProduct(filteredData, 'day'), [filteredData])
+  const weeklyData = useMemo(() => aggregateByProduct(filteredData, 'week'), [filteredData])
+  const monthlyData = useMemo(() => aggregateByProduct(filteredData, 'month'), [filteredData])
+  const materialData = useMemo(() => aggregateByMaterial(filteredData), [filteredData])
 
   const exportData = () => {
     const csvContent = filteredData.map(row => 
@@ -537,7 +521,7 @@ function PLCReportsContent() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <SummaryReportTable data={dailyData} groupBy="day" />
+              <ProductSummaryTable data={dailyData} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -551,7 +535,7 @@ function PLCReportsContent() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <SummaryReportTable data={weeklyData} groupBy="week" />
+              <ProductSummaryTable data={weeklyData} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -565,7 +549,7 @@ function PLCReportsContent() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <SummaryReportTable data={monthlyData} groupBy="month" />
+              <ProductSummaryTable data={monthlyData} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -593,7 +577,7 @@ function PLCReportsContent() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <MaterialConsumptionTable data={filteredData} reportType="material" />
+              <MaterialConsumptionTable data={materialData} />
             </CardContent>
           </Card>
         </TabsContent>
