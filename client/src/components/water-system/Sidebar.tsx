@@ -71,12 +71,6 @@ const menuItems = [
     description: 'Alarms & Notifications'
   },
   { 
-    path: '/water-system/admin', 
-    icon: Settings, 
-    label: 'Admin',
-    description: 'System Administration & Configuration'
-  },
-  { 
     path: '/water-system/engineering', 
     icon: Settings, 
     label: 'Engineering',
@@ -87,6 +81,12 @@ const menuItems = [
     icon: Database, 
     label: 'PLC Reports',
     description: 'Production Line Reports & Analytics'
+  },
+  { 
+    path: '/water-system/admin', 
+    icon: Settings, 
+    label: 'Admin',
+    description: 'System Administration & Configuration'
   }
 ]
 

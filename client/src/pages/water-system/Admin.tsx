@@ -19,7 +19,12 @@ import {
   FileText,
   Trash2,
   Edit,
-  Save
+  Save,
+  PieChart,
+  TrendingUp,
+  Package,
+  ListChecks,
+  Download
 } from 'lucide-react'
 
 interface SMTPProfile {
@@ -37,9 +42,11 @@ interface EmailSchedule {
   senderEmail: string
   recipientEmail: string
   sendTime: string
-  includeKPIs: boolean
-  includeCharts: boolean
-  includeDataTable: boolean
+  includeDailyReport: boolean
+  includeWeeklyReport: boolean
+  includeMonthlyReport: boolean
+  includeMaterialConsumptionReport: boolean
+  includeDetailedReport: boolean
 }
 
 // Mock data for demonstration
@@ -50,9 +57,11 @@ const mockEmailSchedule: EmailSchedule = {
   senderEmail: 'sender@example.com',
   recipientEmail: 'recipient@example.com',
   sendTime: '09:00',
-  includeKPIs: true,
-  includeCharts: true,
-  includeDataTable: true
+  includeDailyReport: true,
+  includeWeeklyReport: false,
+  includeMonthlyReport: false,
+  includeMaterialConsumptionReport: true,
+  includeDetailedReport: false
 }
 
 export function Admin() {
@@ -396,46 +405,76 @@ export function Admin() {
                 <div className="space-y-3">
                   <div className="flex items-center space-x-2">
                     <Checkbox
-                      id="include-kpis"
-                      checked={emailSchedule.includeKPIs}
+                      id="include-daily"
+                      checked={emailSchedule.includeDailyReport}
                       onCheckedChange={(checked) => 
-                        setEmailSchedule({...emailSchedule, includeKPIs: !!checked})
+                        setEmailSchedule({...emailSchedule, includeDailyReport: !!checked})
                       }
                       className="border-slate-600 light:border-gray-400"
                     />
-                    <Label htmlFor="include-kpis" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
-                      <BarChart3 className="h-4 w-4" />
-                      KPIs (Total Batches, Unique Products, etc.)
-                    </Label>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="include-charts"
-                      checked={emailSchedule.includeCharts}
-                      onCheckedChange={(checked) => 
-                        setEmailSchedule({...emailSchedule, includeCharts: !!checked})
-                      }
-                      className="border-slate-600 light:border-gray-400"
-                    />
-                    <Label htmlFor="include-charts" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
+                    <Label htmlFor="include-daily" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
                       <Calendar className="h-4 w-4" />
-                      Charts (Line, Bar, Doughnut)
+                      Daily Report
                     </Label>
                   </div>
 
                   <div className="flex items-center space-x-2">
                     <Checkbox
-                      id="include-data"
-                      checked={emailSchedule.includeDataTable}
+                      id="include-weekly"
+                      checked={emailSchedule.includeWeeklyReport}
                       onCheckedChange={(checked) => 
-                        setEmailSchedule({...emailSchedule, includeDataTable: !!checked})
+                        setEmailSchedule({...emailSchedule, includeWeeklyReport: !!checked})
                       }
                       className="border-slate-600 light:border-gray-400"
                     />
-                    <Label htmlFor="include-data" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      Data Table
+                    <Label htmlFor="include-weekly" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4" />
+                      Weekly Report
+                    </Label>
+                  </div>
+
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="include-monthly"
+                      checked={emailSchedule.includeMonthlyReport}
+                      onCheckedChange={(checked) => 
+                        setEmailSchedule({...emailSchedule, includeMonthlyReport: !!checked})
+                      }
+                      className="border-slate-600 light:border-gray-400"
+                    />
+                    <Label htmlFor="include-monthly" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
+                      <PieChart className="h-4 w-4" />
+                      Monthly Report
+                    </Label>
+                  </div>
+
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="include-material"
+                      checked={emailSchedule.includeMaterialConsumptionReport}
+                      onCheckedChange={(checked) => 
+                        setEmailSchedule({...emailSchedule, includeMaterialConsumptionReport: !!checked})
+                      }
+                      className="border-slate-600 light:border-gray-400"
+                    />
+                    <Label htmlFor="include-material" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
+                      <Package className="h-4 w-4" />
+                      Material Consumption Report
+                    </Label>
+                  </div>
+
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="include-detailed"
+                      checked={emailSchedule.includeDetailedReport}
+                      onCheckedChange={(checked) => 
+                        setEmailSchedule({...emailSchedule, includeDetailedReport: !!checked})
+                      }
+                      className="border-slate-600 light:border-gray-400"
+                    />
+                    <Label htmlFor="include-detailed" className="text-slate-300 light:text-gray-700 flex items-center gap-2">
+                      <ListChecks className="h-4 w-4" />
+                      Detailed Report
                     </Label>
                   </div>
                 </div>
