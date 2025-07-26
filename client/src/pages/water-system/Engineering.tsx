@@ -590,11 +590,30 @@ function EngineeringContent() {
               </div>
               <div>
                 <h4 className="text-white font-medium mb-1">S7 Protocol Integration Ready</h4>
-                <p className="text-slate-300 text-sm">
+                <p className="text-slate-300 text-sm mb-3">
                   This interface includes placeholder functions for PLC communication using S7 protocol. 
                   The <code className="text-cyan-400 bg-slate-700 px-1 rounded">mockPLCRead</code> and <code className="text-cyan-400 bg-slate-700 px-1 rounded">mockPLCWrite</code> functions 
                   can be replaced with actual S7 communication libraries for production deployment.
                 </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  <div className="bg-slate-700/30 p-3 rounded-lg">
+                    <h5 className="text-cyan-400 font-medium text-sm mb-2">Production Libraries</h5>
+                    <ul className="text-slate-300 text-xs space-y-1">
+                      <li>• <code className="text-cyan-400">node-snap7</code> - Siemens S7 protocol</li>
+                      <li>• <code className="text-cyan-400">nodes7</code> - Alternative S7 library</li>
+                      <li>• <code className="text-cyan-400">ethernet-ip</code> - Allen-Bradley PLCs</li>
+                    </ul>
+                  </div>
+                  <div className="bg-slate-700/30 p-3 rounded-lg">
+                    <h5 className="text-green-400 font-medium text-sm mb-2">Ready for Production</h5>
+                    <ul className="text-slate-300 text-xs space-y-1">
+                      <li>• S7 client configuration prepared</li>
+                      <li>• API endpoints for read/write operations</li>
+                      <li>• Error handling and connection management</li>
+                      <li>• See <code className="text-cyan-400">PRODUCTION_DEPLOYMENT.md</code></li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </CardContent>
