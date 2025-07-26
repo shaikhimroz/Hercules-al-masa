@@ -95,12 +95,12 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const [location] = useLocation()
 
   return (
-    <div className={`bg-slate-900/95 border-r border-slate-700/50 backdrop-blur-sm 
+    <div className={`bg-slate-900/95 light:bg-white/95 border-r border-slate-700/50 light:border-gray-200/50 backdrop-blur-sm 
                      transition-all duration-300 flex flex-col relative h-screen
                      ${collapsed ? 'w-16' : 'w-64'}`}>
       
       {/* Header */}
-      <div className="p-4 border-b border-slate-700/50">
+      <div className="p-4 border-b border-slate-700/50 light:border-gray-200/50">
         <div className="flex items-center justify-between">
           {!collapsed && (
             <div className="flex items-center space-x-3">
@@ -115,7 +115,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 }}
               />
               <div>
-                <h1 className="text-lg font-bold text-white">FAKIEH</h1>
+                <h1 className="text-lg font-bold text-white light:text-gray-900">FAKIEH</h1>
               </div>
             </div>
           )}
@@ -133,8 +133,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           )}
           <button
             onClick={onToggle}
-            className="p-2 rounded-lg bg-slate-800/50 hover:bg-slate-700/50 
-                       text-slate-400 hover:text-cyan-400 transition-colors"
+            className="p-2 rounded-lg bg-slate-800/50 light:bg-gray-200/50 hover:bg-slate-700/50 light:hover:bg-gray-300/50
+                       text-slate-400 light:text-gray-600 hover:text-cyan-400 light:hover:text-blue-600 transition-colors"
           >
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>

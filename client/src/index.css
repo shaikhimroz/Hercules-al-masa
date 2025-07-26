@@ -2,6 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light theme support using :root.light selector */
+:root.light .light\:bg-gray-50 { background-color: rgb(248 250 252); }
+:root.light .light\:bg-gray-100 { background-color: rgb(243 244 246); }
+:root.light .light\:bg-gray-200 { background-color: rgb(229 231 235); }
+:root.light .light\:bg-white { background-color: rgb(255 255 255); }
+:root.light .light\:bg-white\/80 { background-color: rgb(255 255 255 / 0.8); }
+:root.light .light\:bg-white\/90 { background-color: rgb(255 255 255 / 0.9); }
+
+:root.light .light\:text-gray-600 { color: rgb(75 85 99); }
+:root.light .light\:text-gray-700 { color: rgb(55 65 81); }
+:root.light .light\:text-gray-800 { color: rgb(31 41 55); }
+:root.light .light\:text-gray-900 { color: rgb(17 24 39); }
+
+:root.light .light\:border-gray-200 { border-color: rgb(229 231 235); }
+:root.light .light\:border-gray-300 { border-color: rgb(209 213 219); }
+:root.light .light\:border-gray-200\/50 { border-color: rgb(229 231 235 / 0.5); }
+
+:root.light .light\:hover\:bg-gray-50:hover { background-color: rgb(248 250 252); }
+:root.light .light\:hover\:bg-gray-300:hover { background-color: rgb(209 213 219); }
+
+/* Color variations for light theme */
+:root.light .light\:text-blue-600 { color: rgb(37 99 235); }
+:root.light .light\:text-blue-700 { color: rgb(29 78 216); }
+:root.light .light\:text-green-600 { color: rgb(22 163 74); }
+:root.light .light\:text-orange-600 { color: rgb(234 88 12); }
+:root.light .light\:text-purple-600 { color: rgb(147 51 234); }
+:root.light .light\:text-red-600 { color: rgb(220 38 38); }
+
+/* Background gradients for light theme */
+:root.light .light\:bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-stops)); }
+:root.light .light\:from-gray-50 { --tw-gradient-from: rgb(248 250 252); --tw-gradient-to: rgb(248 250 252 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+:root.light .light\:via-gray-100 { --tw-gradient-to: rgb(243 244 246 / 0); --tw-gradient-stops: var(--tw-gradient-from), rgb(243 244 246), var(--tw-gradient-to); }
+:root.light .light\:to-gray-50 { --tw-gradient-to: rgb(248 250 252); }
+
+:root.light .light\:bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--tw-gradient-stops)); }
+:root.light .light\:from-blue-50\/20 { --tw-gradient-from: rgb(239 246 255 / 0.2); --tw-gradient-to: rgb(239 246 255 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+:root.light .light\:via-gray-50\/50 { --tw-gradient-to: rgb(248 250 252 / 0); --tw-gradient-stops: var(--tw-gradient-from), rgb(248 250 252 / 0.5), var(--tw-gradient-to); }
+:root.light .light\:to-gray-100\/80 { --tw-gradient-to: rgb(243 244 246 / 0.8); }
+
+:root.light .light\:opacity-10 { opacity: 0.1; }
+
 /* Fix scrolling and layout issues */
 * {
   box-sizing: border-box;
