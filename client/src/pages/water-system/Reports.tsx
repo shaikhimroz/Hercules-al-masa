@@ -950,23 +950,23 @@ function ReportTable({
         {/* Scrollable Table */}
         <div className="overflow-x-auto max-h-96">
           <table className="w-full">
-            <thead className="bg-gradient-to-r from-cyan-900/50 to-blue-900/50 sticky top-0">
-              <tr>
+            <thead className="bg-gradient-to-r from-cyan-600 to-blue-600 light:from-blue-600 light:to-indigo-600 sticky top-0">
+              <tr className="border-b-2 border-cyan-400 light:border-blue-400">
                 {displayColumns.map((column, index) => (
                   <th
                     key={index}
                     className={`
-                      px-6 py-4 text-left text-sm font-semibold text-cyan-300 uppercase tracking-wider border-b border-cyan-500/30
-                      ${isAdmin && editableColumns.includes(column) ? 'bg-amber-900/20' : ''}
-                      ${customColumns.includes(column) ? 'bg-green-900/20' : ''}
+                      px-6 py-4 text-left text-sm font-bold text-white uppercase tracking-wider
+                      ${isAdmin && editableColumns.includes(column) ? 'bg-amber-600/20' : ''}
+                      ${customColumns.includes(column) ? 'bg-green-600/20' : ''}
                     `}
                   >
                     {column}
                     {isAdmin && editableColumns.includes(column) && (
-                      <Edit3 className="h-3 w-3 inline ml-1 opacity-60" />
+                      <Edit3 className="h-3 w-3 inline ml-1 opacity-80" />
                     )}
                     {customColumns.includes(column) && (
-                      <Plus className="h-3 w-3 inline ml-1 opacity-60 text-green-400" />
+                      <Plus className="h-3 w-3 inline ml-1 opacity-80 text-green-200" />
                     )}
                   </th>
                 ))}
@@ -977,18 +977,18 @@ function ReportTable({
                 <tr
                   key={rowIndex}
                   className={`
-                    transition-all duration-200 hover:bg-slate-700/50 hover:shadow-lg hover:shadow-cyan-500/10
-                    ${rowIndex % 2 === 0 ? 'bg-slate-800/30' : 'bg-slate-700/30'}
-                    border-b border-slate-700/50 hover:border-cyan-500/30
+                    transition-all duration-200 hover:bg-slate-600/20 light:hover:bg-blue-50 hover:shadow-lg hover:shadow-cyan-500/10
+                    ${rowIndex % 2 === 0 ? 'bg-slate-800/30 light:bg-gray-50' : 'bg-slate-800/10 light:bg-white'}
+                    border-b border-slate-700/30 light:border-gray-200 hover:border-cyan-500/30 light:hover:border-blue-300
                   `}
                 >
                   {displayColumns.map((column, colIndex) => (
                     <td
                       key={colIndex}
                       className={`
-                        px-6 py-4 text-sm text-slate-300 hover:text-white transition-colors
-                        ${isAdmin && editableColumns.includes(column) ? 'bg-amber-900/10' : ''}
-                        ${customColumns.includes(column) ? 'bg-green-900/10' : ''}
+                        px-6 py-4 text-sm text-white light:text-gray-900 hover:text-cyan-200 light:hover:text-blue-700 transition-colors font-medium
+                        ${isAdmin && editableColumns.includes(column) ? 'bg-amber-900/10 light:bg-amber-50' : ''}
+                        ${customColumns.includes(column) ? 'bg-green-900/10 light:bg-green-50' : ''}
                       `}
                     >
                       <EditableCell
