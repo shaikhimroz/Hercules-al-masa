@@ -113,9 +113,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                   imageRendering: 'crisp-edges'
                 }}
               />
-              <div>
-                <h1 className="text-lg font-bold text-white light:text-gray-900">FAKIEH</h1>
-              </div>
+              
             </div>
           )}
           {collapsed && (
