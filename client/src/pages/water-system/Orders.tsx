@@ -3,255 +3,238 @@ import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayo
 import { Truck, Package, Calendar, MapPin, CheckCircle, Clock, FileText, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-// Mock order data
-const intakeOrders = [
-  {
-    id: 'INT-001',
-    orderID: 'ORD-001',
-    truckID: 'ARV-1234',
-    material: 'Wheat Feed',
-    quantity: 1250,
-    unit: 'kg',
-    whp: 'WH-A1',
-    status: 'In Progress',
-    createdAt: '2025-01-24T09:30:00Z'
-  },
-  {
-    id: 'INT-002',
-    orderID: 'ORD-002', 
-    truckID: 'ARV-5678',
-    material: 'Corn Meal',
-    quantity: 800,
-    unit: 'kg',
-    whp: 'WH-B2',
-    status: 'Completed',
-    createdAt: '2025-01-24T08:15:00Z'
-  },
-  {
-    id: 'INT-003',
-    orderID: 'ORD-003',
-    truckID: 'ARV-9012',
-    material: 'Soybean',
-    quantity: 950,
-    unit: 'kg', 
-    whp: 'WH-C3',
-    status: 'Pending',
-    createdAt: '2025-01-24T10:45:00Z'
-  }
+// Mock data for Intake Lines
+const intakeLine1Data = [
+  { id: 1, orderNumber: 'IL1-001', truckId: 'TRK-4234', material: 'Wheat', quantity: '25T', status: 'Active', timestamp: '2025-01-28 09:30' },
+  { id: 2, orderNumber: 'IL1-002', truckId: 'TRK-5671', material: 'Corn', quantity: '30T', status: 'Completed', timestamp: '2025-01-28 08:15' },
+  { id: 3, orderNumber: 'IL1-003', truckId: 'TRK-8902', material: 'Rice', quantity: '28T', status: 'Pending', timestamp: '2025-01-28 10:45' }
+]
+
+const intakeLine2Data = [
+  { id: 1, orderNumber: 'IL2-001', truckId: 'TRK-1245', material: 'Barley', quantity: '32T', status: 'Active', timestamp: '2025-01-28 09:00' },
+  { id: 2, orderNumber: 'IL2-002', truckId: 'TRK-3456', material: 'Soybean', quantity: '27T', status: 'Completed', timestamp: '2025-01-28 07:30' },
+  { id: 3, orderNumber: 'IL2-003', truckId: 'TRK-7890', material: 'Wheat', quantity: '35T', status: 'Processing', timestamp: '2025-01-28 11:15' }
+]
+
+const mineralIntakeData = [
+  { id: 1, orderNumber: 'MI-001', truckId: 'TRK-2468', material: 'Limestone', quantity: '40T', status: 'Active', timestamp: '2025-01-28 08:45' },
+  { id: 2, orderNumber: 'MI-002', truckId: 'TRK-1357', material: 'Salt', quantity: '15T', status: 'Completed', timestamp: '2025-01-28 06:20' },
+  { id: 3, orderNumber: 'MI-003', truckId: 'TRK-9753', material: 'Phosphate', quantity: '22T', status: 'Pending', timestamp: '2025-01-28 12:00' }
+]
+
+const outloading1Data = [
+  { id: 1, orderNumber: 'OL1-001', truckId: 'TRK-4567', product: 'Feed Mix A', quantity: '28T', destination: 'Farm Alpha', status: 'Loading', timestamp: '2025-01-28 09:20' },
+  { id: 2, orderNumber: 'OL1-002', truckId: 'TRK-8901', product: 'Chicken Feed', quantity: '35T', destination: 'Poultry Corp', status: 'Completed', timestamp: '2025-01-28 07:45' },
+  { id: 3, orderNumber: 'OL1-003', truckId: 'TRK-2345', product: 'Cattle Feed', quantity: '42T', destination: 'Ranch Beta', status: 'Scheduled', timestamp: '2025-01-28 13:30' }
+]
+
+const outloading2Data = [
+  { id: 1, orderNumber: 'OL2-001', truckId: 'TRK-6789', product: 'Premium Mix', quantity: '38T', destination: 'Elite Farms', status: 'Loading', timestamp: '2025-01-28 10:10' },
+  { id: 2, orderNumber: 'OL2-002', truckId: 'TRK-1234', product: 'Organic Feed', quantity: '25T', destination: 'Green Valley', status: 'Completed', timestamp: '2025-01-28 08:30' },
+  { id: 3, orderNumber: 'OL2-003', truckId: 'TRK-5678', product: 'Layer Feed', quantity: '30T', destination: 'Egg Corp', status: 'Preparing', timestamp: '2025-01-28 14:15' }
+]
+
+const outloading3Data = [
+  { id: 1, orderNumber: 'OL3-001', truckId: 'TRK-9876', product: 'Swine Feed', quantity: '33T', destination: 'Pork Industries', status: 'Loading', timestamp: '2025-01-28 09:45' },
+  { id: 2, orderNumber: 'OL3-002', truckId: 'TRK-5432', product: 'Fish Feed', quantity: '20T', destination: 'Aqua Farms', status: 'Completed', timestamp: '2025-01-28 07:00' },
+  { id: 3, orderNumber: 'OL3-003', truckId: 'TRK-8765', product: 'Turkey Feed', quantity: '36T', destination: 'Turkey Ranch', status: 'Scheduled', timestamp: '2025-01-28 15:00' }
+]
+
+const bulkLineData = [
+  { id: 1, orderNumber: 'BL-001', truckId: 'TRK-1111', product: 'Bulk Grain', quantity: '50T', destination: 'Export Terminal', status: 'Loading', timestamp: '2025-01-28 10:30' },
+  { id: 2, orderNumber: 'BL-002', truckId: 'TRK-2222', product: 'Raw Material', quantity: '45T', destination: 'Processing Plant', status: 'Completed', timestamp: '2025-01-28 08:00' },
+  { id: 3, orderNumber: 'BL-003', truckId: 'TRK-3333', product: 'Feed Ingredient', quantity: '38T', destination: 'Distributor A', status: 'Preparing', timestamp: '2025-01-28 16:00' }
+]
+
+const ptLineData = [
+  { id: 1, orderNumber: 'PT-001', truckId: 'TRK-4444', product: 'Processed Feed', quantity: '29T', destination: 'Regional Hub', status: 'Loading', timestamp: '2025-01-28 11:00' },
+  { id: 2, orderNumber: 'PT-002', truckId: 'TRK-5555', product: 'Special Mix', quantity: '32T', destination: 'Premium Farms', status: 'Completed', timestamp: '2025-01-28 09:15' },
+  { id: 3, orderNumber: 'PT-003', truckId: 'TRK-6666', product: 'Custom Blend', quantity: '27T', destination: 'Custom Client', status: 'Scheduled', timestamp: '2025-01-28 17:30' }
 ]
 
 const getStatusColor = (status: string) => {
   switch (status) {
     case 'Completed':
-      return 'text-green-400 bg-green-500/10 border-green-500/20'
-    case 'In Progress':
-      return 'text-blue-400 bg-blue-500/10 border-blue-500/20'
+      return 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100 border-green-500/20 light:border-green-300'
+    case 'Active':
+    case 'Loading':
+      return 'text-blue-400 light:text-blue-600 bg-blue-500/10 light:bg-blue-100 border-blue-500/20 light:border-blue-300'
     case 'Pending':
-      return 'text-orange-400 bg-orange-500/10 border-orange-500/20'
+    case 'Scheduled':
+      return 'text-orange-400 light:text-orange-600 bg-orange-500/10 light:bg-orange-100 border-orange-500/20 light:border-orange-300'
+    case 'Processing':
+    case 'Preparing':
+      return 'text-purple-400 light:text-purple-600 bg-purple-500/10 light:bg-purple-100 border-purple-500/20 light:border-purple-300'
     default:
-      return 'text-slate-400 bg-slate-500/10 border-slate-500/20'
+      return 'text-slate-400 light:text-slate-600 bg-slate-500/10 light:bg-slate-100 border-slate-500/20 light:border-slate-300'
   }
 }
 
 const getStatusIcon = (status: string) => {
   switch (status) {
     case 'Completed':
-      return <CheckCircle className="h-4 w-4" />
-    case 'In Progress':
-      return <Clock className="h-4 w-4" />
+      return <CheckCircle className="h-3 w-3" />
+    case 'Active':
+    case 'Loading':
+    case 'Processing':
+      return <Clock className="h-3 w-3" />
     case 'Pending':
-      return <Clock className="h-4 w-4" />
+    case 'Scheduled':
+    case 'Preparing':
+      return <Clock className="h-3 w-3" />
     default:
-      return <Clock className="h-4 w-4" />
+      return <Clock className="h-3 w-3" />
   }
 }
 
+// Helper function to render table for intake lines
+const renderIntakeTable = (data: any[], title: string) => (
+  <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
+    <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
+      <h3 className="text-lg font-semibold text-white light:text-gray-900">{title}</h3>
+    </div>
+    <div className="p-6">
+      <div className="rounded-md border border-slate-700/30 light:border-gray-200">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
+              <TableHead className="text-white light:text-gray-900 font-semibold">Order Number</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Truck ID</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Material</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Quantity</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Status</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Timestamp</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((item) => (
+              <TableRow key={item.id} className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors">
+                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.orderNumber}</TableCell>
+                <TableCell className="text-white light:text-gray-900">{item.truckId}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.material}</TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 light:bg-yellow-100 border border-yellow-500/20 light:border-yellow-300 text-yellow-400 light:text-yellow-600">
+                    {item.quantity}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.status)}`}>
+                    {getStatusIcon(item.status)}
+                    <span className="ml-1">{item.status}</span>
+                  </span>
+                </TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700 text-sm">{item.timestamp}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  </div>
+)
+
+// Helper function to render table for outloading lines
+const renderOutloadingTable = (data: any[], title: string) => (
+  <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
+    <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
+      <h3 className="text-lg font-semibold text-white light:text-gray-900">{title}</h3>
+    </div>
+    <div className="p-6">
+      <div className="rounded-md border border-slate-700/30 light:border-gray-200">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
+              <TableHead className="text-white light:text-gray-900 font-semibold">Order Number</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Truck ID</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Product</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Quantity</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Destination</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Status</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Timestamp</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((item) => (
+              <TableRow key={item.id} className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors">
+                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.orderNumber}</TableCell>
+                <TableCell className="text-white light:text-gray-900">{item.truckId}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.product}</TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 light:bg-yellow-100 border border-yellow-500/20 light:border-yellow-300 text-yellow-400 light:text-yellow-600">
+                    {item.quantity}
+                  </span>
+                </TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.destination}</TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.status)}`}>
+                    {getStatusIcon(item.status)}
+                    <span className="ml-1">{item.status}</span>
+                  </span>
+                </TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700 text-sm">{item.timestamp}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  </div>
+)
+
 export function Orders() {
-  const [searchTerm, setSearchTerm] = useState('')
-  const [orderType, setOrderType] = useState('intake')
-
-  const filteredOrders = intakeOrders.filter(order => 
-    order.material.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    order.truckID.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    order.orderID.toLowerCase().includes(searchTerm.toLowerCase())
-  )
-
   return (
     <WaterSystemLayout 
       title="Orders Management" 
       subtitle="Order processing, bay organization, and fulfillment"
     >
       <div className="space-y-6">
-        
-        {/* Order Management System Header */}
-        <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg p-6 backdrop-blur-sm">
-          
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-white">Order Management System (OMS)</h3>
-            <div className="flex items-center space-x-3">
-              <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
-                <FileText className="h-4 w-4 mr-2" />
-                Export Feed
-              </Button>
-              <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
-                <Search className="h-4 w-4 mr-2" />
-                Export Excel
-              </Button>
-            </div>
-          </div>
+        <Tabs defaultValue="intake-line-1" className="w-full">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 bg-slate-800/50 light:bg-gray-100">
+            <TabsTrigger value="intake-line-1" className="text-xs">INTAKE LINE 1</TabsTrigger>
+            <TabsTrigger value="intake-line-2" className="text-xs">INTAKE LINE 2</TabsTrigger>
+            <TabsTrigger value="mineral-intake" className="text-xs">Mineral Intake</TabsTrigger>
+            <TabsTrigger value="outloading-1" className="text-xs">Outloading 1</TabsTrigger>
+            <TabsTrigger value="outloading-2" className="text-xs">Outloading 2</TabsTrigger>
+            <TabsTrigger value="outloading-3" className="text-xs">Outloading 3</TabsTrigger>
+            <TabsTrigger value="bulk-line" className="text-xs">Bulk Line</TabsTrigger>
+            <TabsTrigger value="pt-line" className="text-xs">PT Line</TabsTrigger>
+          </TabsList>
 
-          {/* Create New Intake Order Form */}
-          <div className="bg-slate-900/50 border border-slate-700/30 rounded-lg p-6 mb-6">
-            <h4 className="text-md font-semibold text-white mb-4">Create New Intake Order</h4>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-              <div>
-                <label className="block text-sm text-slate-300 mb-2">Order Number</label>
-                <Input 
-                  placeholder="Auto Generated"
-                  className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                  disabled
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-300 mb-2">Bay Number</label>
-                <Input 
-                  placeholder="Select bay..."
-                  className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-300 mb-2">Truck ID</label>
-                <Input 
-                  placeholder="Enter truck ID..."
-                  className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-300 mb-2">Material Code</label>
-                <Input 
-                  placeholder="Select material..."
-                  className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                />
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-              <div>
-                <label className="block text-sm text-slate-300 mb-2">Quantity (kg)</label>
-                <Input 
-                  placeholder="Enter quantity..."
-                  className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-300 mb-2">Destination Silo</label>
-                <Input 
-                  placeholder="Select silo..."
-                  className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-300 mb-2">WHP Bay</label>
-                <Input 
-                  placeholder="Auto Assigned"
-                  className="bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                  disabled
-                />
-              </div>
-              <div className="flex items-end">
-                <Button className="w-full bg-cyan-600 hover:bg-cyan-700 text-white">
-                  Create Order
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+          <TabsContent value="intake-line-1" className="space-y-4">
+            {renderIntakeTable(intakeLine1Data, "Intake Line 1 Orders")}
+          </TabsContent>
 
-        {/* Intake Orders Table */}
-        <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm">
-          
-          {/* Header */}
-          <div className="p-6 border-b border-slate-700/30">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">Intake Orders (7)</h3>
-              <div className="flex items-center space-x-2">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    placeholder="Search orders..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder-slate-400 w-64"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-slate-700/30">
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Order ID</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Truck ID</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Material</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Quantity</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">WHP</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Status</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Created</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOrders.map((order) => (
-                  <tr key={order.id} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
-                    <td className="p-4">
-                      <div className="font-medium text-cyan-400">{order.orderID}</div>
-                    </td>
-                    <td className="p-4">
-                      <div className="flex items-center">
-                        <Truck className="h-4 w-4 text-slate-400 mr-2" />
-                        <span className="font-medium text-white">{order.truckID}</span>
-                      </div>
-                    </td>
-                    <td className="p-4 text-slate-300">{order.material}</td>
-                    <td className="p-4">
-                      <div className="font-medium text-white">{order.quantity.toLocaleString()} {order.unit}</div>
-                    </td>
-                    <td className="p-4">
-                      <div className="flex items-center">
-                        <MapPin className="h-4 w-4 text-slate-400 mr-2" />
-                        <span className="text-slate-300">{order.whp}</span>
-                      </div>
-                    </td>
-                    <td className="p-4">
-                      <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
-                        {getStatusIcon(order.status)}
-                        <span className="ml-1">{order.status}</span>
-                      </div>
-                    </td>
-                    <td className="p-4 text-slate-300 text-sm">
-                      {new Date(order.createdAt).toLocaleString()}
-                    </td>
-                    <td className="p-4">
-                      <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm" className="text-cyan-400 hover:bg-cyan-400/10">
-                          View
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-slate-400 hover:bg-slate-700/50">
-                          Edit
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          <TabsContent value="intake-line-2" className="space-y-4">
+            {renderIntakeTable(intakeLine2Data, "Intake Line 2 Orders")}
+          </TabsContent>
+
+          <TabsContent value="mineral-intake" className="space-y-4">
+            {renderIntakeTable(mineralIntakeData, "Mineral Intake Orders")}
+          </TabsContent>
+
+          <TabsContent value="outloading-1" className="space-y-4">
+            {renderOutloadingTable(outloading1Data, "Outloading 1 Orders")}
+          </TabsContent>
+
+          <TabsContent value="outloading-2" className="space-y-4">
+            {renderOutloadingTable(outloading2Data, "Outloading 2 Orders")}
+          </TabsContent>
+
+          <TabsContent value="outloading-3" className="space-y-4">
+            {renderOutloadingTable(outloading3Data, "Outloading 3 Orders")}
+          </TabsContent>
+
+          <TabsContent value="bulk-line" className="space-y-4">
+            {renderOutloadingTable(bulkLineData, "Bulk Line Orders")}
+          </TabsContent>
+
+          <TabsContent value="pt-line" className="space-y-4">
+            {renderOutloadingTable(ptLineData, "PT Line Orders")}
+          </TabsContent>
+        </Tabs>
       </div>
     </WaterSystemLayout>
   )
