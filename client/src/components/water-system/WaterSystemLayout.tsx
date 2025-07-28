@@ -18,18 +18,15 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
     <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
                     light:bg-white
                     text-white light:text-gray-900 flex relative overflow-hidden">
-      
       {/* Matrix Rain Background */}
       <div className="fixed inset-0 pointer-events-none opacity-5 light:opacity-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-b from-cyan-950/20 via-slate-950/50 to-slate-950/80"></div>
       </div>
-      
       {/* Sidebar */}
       <Sidebar 
         collapsed={sidebarCollapsed} 
         onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} 
       />
-      
       {/* Main Content */}
       <div className="flex-1 flex flex-col relative z-10">
         
@@ -37,7 +34,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         <header className="bg-slate-900/95 light:bg-white border-b border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
                           px-6 py-4 flex items-center justify-between shadow-lg light:shadow-xl">
           <div>
-            <h1 className="text-xl font-bold text-white light:text-gray-900">FSmart Factory Management System</h1>
+            <h1 className="text-xl font-bold text-white light:text-gray-900">Smart Factory Management System</h1>
             <p className="text-sm text-slate-400 light:text-gray-600">Production Intelligence Dashboard</p>
           </div>
           
@@ -111,5 +108,5 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </main>
       </div>
     </div>
-  )
+  );
 }
