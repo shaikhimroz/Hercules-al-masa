@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -37,6 +37,20 @@ export interface IStorage {
   createMaterial(material: InsertMaterial): Promise<Material>;
   updateMaterial(id: number, updates: UpdateMaterial): Promise<Material | undefined>;
   deleteMaterial(id: number): Promise<boolean>;
+  
+  // Storage Bins Management
+  getAllStorageBins(): Promise<StorageBin[]>;
+  getStorageBin(id: number): Promise<StorageBin | undefined>;
+  createStorageBin(bin: InsertStorageBin): Promise<StorageBin>;
+  updateStorageBin(id: number, updates: UpdateStorageBin): Promise<StorageBin | undefined>;
+  deleteStorageBin(id: number): Promise<boolean>;
+  
+  // Bin Materials Assignment
+  getAllBinMaterials(): Promise<(BinMaterial & { binCode: string; materialName: string; materialCode: string })[]>;
+  getBinMaterial(id: number): Promise<BinMaterial | undefined>;
+  createBinMaterial(assignment: InsertBinMaterial): Promise<BinMaterial>;
+  updateBinMaterial(id: number, updates: UpdateBinMaterial): Promise<BinMaterial | undefined>;
+  deleteBinMaterial(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -46,12 +60,16 @@ export class MemStorage implements IStorage {
   private dashboardWidgets: Map<number, DashboardWidget>;
   private adminConfigs: Map<number, AdminConfig>;
   private materials: Map<number, Material>;
+  private storageBins: Map<number, StorageBin>;
+  private binMaterials: Map<number, BinMaterial>;
   private currentFacilityId: number;
   private currentMetricId: number;
   private currentAlertId: number;
   private currentWidgetId: number;
   private currentAdminConfigId: number;
   private currentMaterialId: number;
+  private currentStorageBinId: number;
+  private currentBinMaterialId: number;
 
   constructor() {
     this.facilities = new Map();
@@ -60,12 +78,16 @@ export class MemStorage implements IStorage {
     this.dashboardWidgets = new Map();
     this.adminConfigs = new Map();
     this.materials = new Map();
+    this.storageBins = new Map();
+    this.binMaterials = new Map();
     this.currentFacilityId = 1;
     this.currentMetricId = 1;
     this.currentAlertId = 1;
     this.currentWidgetId = 1;
     this.currentAdminConfigId = 1;
     this.currentMaterialId = 1;
+    this.currentStorageBinId = 1;
+    this.currentBinMaterialId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
@@ -169,8 +191,8 @@ export class MemStorage implements IStorage {
         description: 'Industrial grade mixed acid for water treatment'
       },
       {
-        name: 'Corn Meal',
-        code: 'CNO-001',
+        name: 'Corn',
+        code: 'INM215',
         type: 'Raw Material',
         stock: 8500,
         unit: 'KG',
@@ -178,43 +200,91 @@ export class MemStorage implements IStorage {
         reorderLevel: 5000,
         status: 'Low Stock',
         supplier: 'Farm Supply Co',
-        description: 'Organic corn meal for filtration process'
+        description: 'Organic corn for filtration process'
       },
       {
-        name: 'Sodium Acid',
-        code: 'SCA-002',
-        type: 'Treated Material',
+        name: 'Wheat Feed',
+        code: 'INM216',
+        type: 'Raw Material',
         stock: 2300,
-        unit: 'L',
+        unit: 'KG',
         cost: 12.8,
         reorderLevel: 3000,
         status: 'Critical',
-        supplier: 'Industrial Chemicals Ltd',
-        description: 'Sodium-based acid solution for pH adjustment'
+        supplier: 'Farm Supply Co',
+        description: 'Wheat feed for processing'
       },
       {
-        name: 'Filter Media',
-        code: 'MH-004',
+        name: 'Soybean',
+        code: 'INM217',
         type: 'Raw Material',
         stock: 450,
-        unit: 'Units',
+        unit: 'KG',
         cost: 45.0,
         reorderLevel: 200,
         status: 'In Stock',
-        supplier: 'Filter Systems Inc',
-        description: 'High-grade filter media for water purification'
+        supplier: 'Agricultural Corp',
+        description: 'Soybean meal for processing'
       },
       {
-        name: 'Chlorine Solution',
-        code: 'CHL-005',
-        type: 'Treated Material',
+        name: 'Barley',
+        code: 'INM218',
+        type: 'Raw Material',
         stock: 12000,
-        unit: 'L',
+        unit: 'KG',
         cost: 8.2,
         reorderLevel: 8000,
         status: 'In Stock',
-        supplier: 'Chemical Corp',
-        description: 'Chlorine solution for water disinfection'
+        supplier: 'Grain Supply Co',
+        description: 'Barley for feed production'
+      },
+      {
+        name: 'Rice Meal',
+        code: 'INM219',
+        type: 'Raw Material',
+        stock: 5500,
+        unit: 'KG',
+        cost: 6.8,
+        reorderLevel: 4000,
+        status: 'In Stock',
+        supplier: 'Rice Mills Ltd',
+        description: 'Rice meal for animal feed'
+      },
+      {
+        name: 'Mixed Feed',
+        code: 'INM220',
+        type: 'Finished Product',
+        stock: 3200,
+        unit: 'KG',
+        cost: 15.5,
+        reorderLevel: 2000,
+        status: 'Low Stock',
+        supplier: 'Feed Solutions Inc',
+        description: 'Mixed feed formula'
+      },
+      {
+        name: 'Oat Meal',
+        code: 'INM221',
+        type: 'Raw Material',
+        stock: 7800,
+        unit: 'KG',
+        cost: 9.2,
+        reorderLevel: 5000,
+        status: 'In Stock',
+        supplier: 'Oat Processors Ltd',
+        description: 'Oat meal for feed processing'
+      },
+      {
+        name: 'Sunflower Meal',
+        code: 'INM222',
+        type: 'Raw Material',
+        stock: 4600,
+        unit: 'KG',
+        cost: 11.5,
+        reorderLevel: 3000,
+        status: 'In Stock',
+        supplier: 'Sunflower Oil Co',
+        description: 'Sunflower meal byproduct'
       }
     ];
 
@@ -223,6 +293,55 @@ export class MemStorage implements IStorage {
       this.materials.set(id, {
         id,
         ...material,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    // Initialize mock storage bins
+    const mockBins = [
+      { binCode: '101', binType: 'standard', capacity: 5000, warehouseZone: 'Zone A', aisle: 'A1', row: '1', shelf: '1' },
+      { binCode: '102', binType: 'standard', capacity: 5000, warehouseZone: 'Zone A', aisle: 'A1', row: '1', shelf: '2' },
+      { binCode: '103', binType: 'bulk', capacity: 10000, warehouseZone: 'Zone B', aisle: 'B1', row: '1', shelf: '1' },
+      { binCode: '104', binType: 'standard', capacity: 5000, warehouseZone: 'Zone A', aisle: 'A2', row: '1', shelf: '1' },
+      { binCode: '105', binType: 'refrigerated', capacity: 3000, warehouseZone: 'Zone C', aisle: 'C1', row: '1', shelf: '1' },
+      { binCode: '106', binType: 'hazmat', capacity: 2000, warehouseZone: 'Zone D', aisle: 'D1', row: '1', shelf: '1' },
+      { binCode: '107', binType: 'standard', capacity: 5000, warehouseZone: 'Zone A', aisle: 'A2', row: '1', shelf: '2' },
+      { binCode: '108', binType: 'bulk', capacity: 8000, warehouseZone: 'Zone B', aisle: 'B2', row: '1', shelf: '1' }
+    ];
+
+    mockBins.forEach(bin => {
+      const id = this.currentStorageBinId++;
+      this.storageBins.set(id, {
+        id,
+        ...bin,
+        currentOccupancy: 0,
+        isActive: true,
+        temperatureControlled: bin.binType === 'refrigerated',
+        hazmatCertified: bin.binType === 'hazmat',
+        maxWeight: bin.capacity * 0.8,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    // Initialize bin material assignments
+    const mockBinMaterials = [
+      { binId: 1, materialId: 2, hrActive: true, lockActive: false },
+      { binId: 2, materialId: 3, hrActive: true, lockActive: true },
+      { binId: 3, materialId: 4, hrActive: false, lockActive: false },
+      { binId: 4, materialId: 5, hrActive: true, lockActive: false },
+      { binId: 5, materialId: 6, hrActive: true, lockActive: true },
+      { binId: 6, materialId: 7, hrActive: false, lockActive: false },
+      { binId: 7, materialId: 8, hrActive: true, lockActive: false },
+      { binId: 8, materialId: 9, hrActive: true, lockActive: true }
+    ];
+
+    mockBinMaterials.forEach(assignment => {
+      const id = this.currentBinMaterialId++;
+      this.binMaterials.set(id, {
+        id,
+        ...assignment,
         createdAt: new Date(),
         updatedAt: new Date(),
       });

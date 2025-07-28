@@ -149,6 +149,17 @@ export const storageBins = pgTable("storage_bins", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Bin Material Assignments
+export const binMaterials = pgTable("bin_materials", {
+  id: serial("id").primaryKey(),
+  binId: integer("bin_id").references(() => storageBins.id),
+  materialId: integer("material_id").references(() => materials.id),
+  hrActive: boolean("hr_active").default(true),
+  lockActive: boolean("lock_active").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertMaterialSchema = createInsertSchema(materials).omit({
   id: true,
   createdAt: true,
@@ -161,8 +172,15 @@ export const insertStorageBinSchema = createInsertSchema(storageBins).omit({
   updatedAt: true,
 });
 
+export const insertBinMaterialSchema = createInsertSchema(binMaterials).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const updateMaterialSchema = insertMaterialSchema.partial();
 export const updateStorageBinSchema = insertStorageBinSchema.partial();
+export const updateBinMaterialSchema = insertBinMaterialSchema.partial();
 
 export type Material = typeof materials.$inferSelect;
 export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
@@ -170,3 +188,6 @@ export type UpdateMaterial = z.infer<typeof updateMaterialSchema>;
 export type StorageBin = typeof storageBins.$inferSelect;
 export type InsertStorageBin = z.infer<typeof insertStorageBinSchema>;
 export type UpdateStorageBin = z.infer<typeof updateStorageBinSchema>;
+export type BinMaterial = typeof binMaterials.$inferSelect;
+export type InsertBinMaterial = z.infer<typeof insertBinMaterialSchema>;
+export type UpdateBinMaterial = z.infer<typeof updateBinMaterialSchema>;
