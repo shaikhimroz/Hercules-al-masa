@@ -7,7 +7,7 @@ interface KPICardProps {
   unit?: string
   trend?: number
   icon: 'water' | 'pump' | 'energy' | 'flow' | 'gauge' | 'activity'
-  color?: 'blue' | 'green' | 'orange' | 'purple' | 'cyan'
+  color?: 'blue' | 'green' | 'orange' | 'purple' | 'cyan' | 'yellow'
   subtitle?: string
   chartType?: 'line' | 'circle' | 'bar' | 'gauge'
 }
@@ -51,6 +51,12 @@ const colorMap = {
     border: 'border-cyan-500/30',
     text: 'text-cyan-400',
     glow: 'shadow-cyan-500/20'
+  },
+  yellow: {
+    bg: 'from-yellow-500/10 to-yellow-900/20',
+    border: 'border-yellow-500/30',
+    text: 'text-yellow-400',
+    glow: 'shadow-yellow-500/20'
   }
 }
 
@@ -199,7 +205,8 @@ export function KPICard({
       'text-green-400': '#4ade80',
       'text-orange-400': '#fb923c',
       'text-purple-400': '#c084fc',
-      'text-cyan-400': '#22d3ee'
+      'text-cyan-400': '#22d3ee',
+      'text-yellow-400': '#facc15'
     }
     return colorMapping[colorName as keyof typeof colorMapping] || '#22d3ee'
   }
