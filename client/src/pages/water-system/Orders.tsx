@@ -6,23 +6,23 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-// Mock data for Intake Lines
+// Mock data for Intake Lines with correct columns
 const intakeLine1Data = [
-  { id: 1, orderNumber: 'IL1-001', truckId: 'TRK-4234', material: 'Wheat', quantity: '25T', status: 'Active', timestamp: '2025-01-28 09:30' },
-  { id: 2, orderNumber: 'IL1-002', truckId: 'TRK-5671', material: 'Corn', quantity: '30T', status: 'Completed', timestamp: '2025-01-28 08:15' },
-  { id: 3, orderNumber: 'IL1-003', truckId: 'TRK-8902', material: 'Rice', quantity: '28T', status: 'Pending', timestamp: '2025-01-28 10:45' }
+  { id: 1, badgeNo: 'B001', sourceMaterialCode: 'WH-001', declaredQuantityKG: '25000', destinationSilo1: 'SILO-A1', destinationSilo2: 'SILO-A2', rfidBadgeReading: 'RFID-001', activeBadge: 'Yes', activeDestination: 'SILO-A1', statusWord: 'Active' },
+  { id: 2, badgeNo: 'B002', sourceMaterialCode: 'CR-002', declaredQuantityKG: '30000', destinationSilo1: 'SILO-B1', destinationSilo2: 'SILO-B2', rfidBadgeReading: 'RFID-002', activeBadge: 'Yes', activeDestination: 'SILO-B1', statusWord: 'Completed' },
+  { id: 3, badgeNo: 'B003', sourceMaterialCode: 'RC-003', declaredQuantityKG: '28000', destinationSilo1: 'SILO-C1', destinationSilo2: 'SILO-C2', rfidBadgeReading: 'RFID-003', activeBadge: 'No', activeDestination: 'N/A', statusWord: 'Pending' }
 ]
 
 const intakeLine2Data = [
-  { id: 1, orderNumber: 'IL2-001', truckId: 'TRK-1245', material: 'Barley', quantity: '32T', status: 'Active', timestamp: '2025-01-28 09:00' },
-  { id: 2, orderNumber: 'IL2-002', truckId: 'TRK-3456', material: 'Soybean', quantity: '27T', status: 'Completed', timestamp: '2025-01-28 07:30' },
-  { id: 3, orderNumber: 'IL2-003', truckId: 'TRK-7890', material: 'Wheat', quantity: '35T', status: 'Processing', timestamp: '2025-01-28 11:15' }
+  { id: 1, badgeNo: 'B004', sourceMaterialCode: 'BR-004', declaredQuantityKG: '32000', destinationSilo1: 'SILO-D1', destinationSilo2: 'SILO-D2', rfidBadgeReading: 'RFID-004', activeBadge: 'Yes', activeDestination: 'SILO-D1', statusWord: 'Active' },
+  { id: 2, badgeNo: 'B005', sourceMaterialCode: 'SB-005', declaredQuantityKG: '27000', destinationSilo1: 'SILO-E1', destinationSilo2: 'SILO-E2', rfidBadgeReading: 'RFID-005', activeBadge: 'Yes', activeDestination: 'SILO-E2', statusWord: 'Completed' },
+  { id: 3, badgeNo: 'B006', sourceMaterialCode: 'WH-006', declaredQuantityKG: '35000', destinationSilo1: 'SILO-F1', destinationSilo2: 'SILO-F2', rfidBadgeReading: 'RFID-006', activeBadge: 'Yes', activeDestination: 'SILO-F1', statusWord: 'Processing' }
 ]
 
 const mineralIntakeData = [
-  { id: 1, orderNumber: 'MI-001', truckId: 'TRK-2468', material: 'Limestone', quantity: '40T', status: 'Active', timestamp: '2025-01-28 08:45' },
-  { id: 2, orderNumber: 'MI-002', truckId: 'TRK-1357', material: 'Salt', quantity: '15T', status: 'Completed', timestamp: '2025-01-28 06:20' },
-  { id: 3, orderNumber: 'MI-003', truckId: 'TRK-9753', material: 'Phosphate', quantity: '22T', status: 'Pending', timestamp: '2025-01-28 12:00' }
+  { id: 1, badgeNo: 'B007', sourceMaterialCode: 'LS-007', declaredQuantityKG: '40000', destinationSilo1: 'SILO-G1', destinationSilo2: 'SILO-G2', rfidBadgeReading: 'RFID-007', activeBadge: 'Yes', activeDestination: 'SILO-G1', statusWord: 'Active' },
+  { id: 2, badgeNo: 'B008', sourceMaterialCode: 'SL-008', declaredQuantityKG: '15000', destinationSilo1: 'SILO-H1', destinationSilo2: 'SILO-H2', rfidBadgeReading: 'RFID-008', activeBadge: 'No', activeDestination: 'N/A', statusWord: 'Completed' },
+  { id: 3, badgeNo: 'B009', sourceMaterialCode: 'PH-009', declaredQuantityKG: '22000', destinationSilo1: 'SILO-I1', destinationSilo2: 'SILO-I2', rfidBadgeReading: 'RFID-009', activeBadge: 'Yes', activeDestination: 'SILO-I2', statusWord: 'Pending' }
 ]
 
 const outloading1Data = [
@@ -101,32 +101,42 @@ const renderIntakeTable = (data: any[], title: string) => (
         <Table>
           <TableHeader>
             <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
-              <TableHead className="text-white light:text-gray-900 font-semibold">Order Number</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Truck ID</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Material</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Quantity</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Status</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Timestamp</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Badge No</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Source/Line Material Code</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Declared Quantity_KG</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Destination Silo1</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Destination Silo2</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">RFID_Badge Reading</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Active Badge</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Active Destination</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Status Word</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.map((item) => (
               <TableRow key={item.id} className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors">
-                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.orderNumber}</TableCell>
-                <TableCell className="text-white light:text-gray-900">{item.truckId}</TableCell>
-                <TableCell className="text-slate-300 light:text-gray-700">{item.material}</TableCell>
+                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.badgeNo}</TableCell>
+                <TableCell className="text-white light:text-gray-900">{item.sourceMaterialCode}</TableCell>
                 <TableCell>
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 light:bg-yellow-100 border border-yellow-500/20 light:border-yellow-300 text-yellow-400 light:text-yellow-600">
-                    {item.quantity}
+                    {item.declaredQuantityKG}
                   </span>
                 </TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.destinationSilo1}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.destinationSilo2}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.rfidBadgeReading}</TableCell>
                 <TableCell>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.status)}`}>
-                    {getStatusIcon(item.status)}
-                    <span className="ml-1">{item.status}</span>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${item.activeBadge === 'Yes' ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100 border-green-500/20 light:border-green-300' : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100 border-red-500/20 light:border-red-300'}`}>
+                    {item.activeBadge}
                   </span>
                 </TableCell>
-                <TableCell className="text-slate-300 light:text-gray-700 text-sm">{item.timestamp}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.activeDestination}</TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.statusWord)}`}>
+                    {getStatusIcon(item.statusWord)}
+                    <span className="ml-1">{item.statusWord}</span>
+                  </span>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
