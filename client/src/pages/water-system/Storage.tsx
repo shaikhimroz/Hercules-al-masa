@@ -237,19 +237,7 @@ export function Storage() {
           
           {/* Header */}
           <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white light:text-gray-900">Bin Materials Configuration</h3>
-              <div className="flex items-center space-x-2">
-                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filter
-                </Button>
-                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
-                  <Search className="h-4 w-4 mr-2" />
-                  Search
-                </Button>
-              </div>
-            </div>
+            <h3 className="text-lg font-semibold text-white light:text-gray-900">Bin Materials Configuration</h3>
           </div>
           
           {/* Data Table */}
