@@ -26,21 +26,21 @@ const mineralIntakeData = [
 ]
 
 const outloading1Data = [
-  { id: 1, orderNumber: 'OL1-001', truckId: 'TRK-4567', product: 'Feed Mix A', quantity: '28T', destination: 'Farm Alpha', status: 'Loading', timestamp: '2025-01-28 09:20' },
-  { id: 2, orderNumber: 'OL1-002', truckId: 'TRK-8901', product: 'Chicken Feed', quantity: '35T', destination: 'Poultry Corp', status: 'Completed', timestamp: '2025-01-28 07:45' },
-  { id: 3, orderNumber: 'OL1-003', truckId: 'TRK-2345', product: 'Cattle Feed', quantity: '42T', destination: 'Ranch Beta', status: 'Scheduled', timestamp: '2025-01-28 13:30' }
+  { id: 1, badgeNo: 'B010', sourceMaterialCode: 'FM-A01', rfidSet: 'SET-001', declaredQuantityKG: '28000', destinationSilo1: 'OUT-S1', destinationSilo2: 'OUT-S2', rfidBadgeReading: 'RFID-010', activeBadge: 'Yes', activeDestination: 'OUT-S1', statusWord: 'Loading', activDestSet: 'SET-A1' },
+  { id: 2, badgeNo: 'B011', sourceMaterialCode: 'CF-B02', rfidSet: 'SET-002', declaredQuantityKG: '35000', destinationSilo1: 'OUT-S3', destinationSilo2: 'OUT-S4', rfidBadgeReading: 'RFID-011', activeBadge: 'Yes', activeDestination: 'OUT-S3', statusWord: 'Completed', activDestSet: 'SET-A2' },
+  { id: 3, badgeNo: 'B012', sourceMaterialCode: 'CTF-C03', rfidSet: 'SET-003', declaredQuantityKG: '42000', destinationSilo1: 'OUT-S5', destinationSilo2: 'OUT-S6', rfidBadgeReading: 'RFID-012', activeBadge: 'No', activeDestination: 'N/A', statusWord: 'Scheduled', activDestSet: 'N/A' }
 ]
 
 const outloading2Data = [
-  { id: 1, orderNumber: 'OL2-001', truckId: 'TRK-6789', product: 'Premium Mix', quantity: '38T', destination: 'Elite Farms', status: 'Loading', timestamp: '2025-01-28 10:10' },
-  { id: 2, orderNumber: 'OL2-002', truckId: 'TRK-1234', product: 'Organic Feed', quantity: '25T', destination: 'Green Valley', status: 'Completed', timestamp: '2025-01-28 08:30' },
-  { id: 3, orderNumber: 'OL2-003', truckId: 'TRK-5678', product: 'Layer Feed', quantity: '30T', destination: 'Egg Corp', status: 'Preparing', timestamp: '2025-01-28 14:15' }
+  { id: 1, badgeNo: 'B013', sourceMaterialCode: 'PM-D04', rfidSet: 'SET-004', declaredQuantityKG: '38000', destinationSilo1: 'OUT-S7', destinationSilo2: 'OUT-S8', rfidBadgeReading: 'RFID-013', activeBadge: 'Yes', activeDestination: 'OUT-S7', statusWord: 'Loading', activDestSet: 'SET-B1' },
+  { id: 2, badgeNo: 'B014', sourceMaterialCode: 'OF-E05', rfidSet: 'SET-005', declaredQuantityKG: '25000', destinationSilo1: 'OUT-S9', destinationSilo2: 'OUT-S10', rfidBadgeReading: 'RFID-014', activeBadge: 'Yes', activeDestination: 'OUT-S9', statusWord: 'Completed', activDestSet: 'SET-B2' },
+  { id: 3, badgeNo: 'B015', sourceMaterialCode: 'LF-F06', rfidSet: 'SET-006', declaredQuantityKG: '30000', destinationSilo1: 'OUT-S11', destinationSilo2: 'OUT-S12', rfidBadgeReading: 'RFID-015', activeBadge: 'Yes', activeDestination: 'OUT-S11', statusWord: 'Preparing', activDestSet: 'SET-B3' }
 ]
 
 const outloading3Data = [
-  { id: 1, orderNumber: 'OL3-001', truckId: 'TRK-9876', product: 'Swine Feed', quantity: '33T', destination: 'Pork Industries', status: 'Loading', timestamp: '2025-01-28 09:45' },
-  { id: 2, orderNumber: 'OL3-002', truckId: 'TRK-5432', product: 'Fish Feed', quantity: '20T', destination: 'Aqua Farms', status: 'Completed', timestamp: '2025-01-28 07:00' },
-  { id: 3, orderNumber: 'OL3-003', truckId: 'TRK-8765', product: 'Turkey Feed', quantity: '36T', destination: 'Turkey Ranch', status: 'Scheduled', timestamp: '2025-01-28 15:00' }
+  { id: 1, badgeNo: 'B016', sourceMaterialCode: 'SF-G07', rfidSet: 'SET-007', declaredQuantityKG: '33000', destinationSilo1: 'OUT-S13', destinationSilo2: 'OUT-S14', rfidBadgeReading: 'RFID-016', activeBadge: 'Yes', activeDestination: 'OUT-S13', statusWord: 'Loading', activDestSet: 'SET-C1' },
+  { id: 2, badgeNo: 'B017', sourceMaterialCode: 'FF-H08', rfidSet: 'SET-008', declaredQuantityKG: '20000', destinationSilo1: 'OUT-S15', destinationSilo2: 'OUT-S16', rfidBadgeReading: 'RFID-017', activeBadge: 'Yes', activeDestination: 'OUT-S15', statusWord: 'Completed', activDestSet: 'SET-C2' },
+  { id: 3, badgeNo: 'B018', sourceMaterialCode: 'TF-I09', rfidSet: 'SET-009', declaredQuantityKG: '36000', destinationSilo1: 'OUT-S17', destinationSilo2: 'OUT-S18', rfidBadgeReading: 'RFID-018', activeBadge: 'No', activeDestination: 'N/A', statusWord: 'Scheduled', activDestSet: 'N/A' }
 ]
 
 const bulkLineData = [
@@ -157,34 +157,46 @@ const renderOutloadingTable = (data: any[], title: string) => (
         <Table>
           <TableHeader>
             <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
-              <TableHead className="text-white light:text-gray-900 font-semibold">Order Number</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Truck ID</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Product</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Quantity</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Destination</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Status</TableHead>
-              <TableHead className="text-white light:text-gray-900 font-semibold">Timestamp</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Badge No</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Source/Line Material Code</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">RFID_SET</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Declared Quantity_KG</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Destination Silo1</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Destination Silo2</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">RFID_Badge Reading</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Active Badge</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Active Destination</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Status Word</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">ACTIV_DEST_SET</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.map((item) => (
               <TableRow key={item.id} className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors">
-                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.orderNumber}</TableCell>
-                <TableCell className="text-white light:text-gray-900">{item.truckId}</TableCell>
-                <TableCell className="text-slate-300 light:text-gray-700">{item.product}</TableCell>
+                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.badgeNo}</TableCell>
+                <TableCell className="text-white light:text-gray-900">{item.sourceMaterialCode}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.rfidSet}</TableCell>
                 <TableCell>
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 light:bg-yellow-100 border border-yellow-500/20 light:border-yellow-300 text-yellow-400 light:text-yellow-600">
-                    {item.quantity}
+                    {item.declaredQuantityKG}
                   </span>
                 </TableCell>
-                <TableCell className="text-slate-300 light:text-gray-700">{item.destination}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.destinationSilo1}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.destinationSilo2}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.rfidBadgeReading}</TableCell>
                 <TableCell>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.status)}`}>
-                    {getStatusIcon(item.status)}
-                    <span className="ml-1">{item.status}</span>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${item.activeBadge === 'Yes' ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100 border-green-500/20 light:border-green-300' : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100 border-red-500/20 light:border-red-300'}`}>
+                    {item.activeBadge}
                   </span>
                 </TableCell>
-                <TableCell className="text-slate-300 light:text-gray-700 text-sm">{item.timestamp}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.activeDestination}</TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(item.statusWord)}`}>
+                    {getStatusIcon(item.statusWord)}
+                    <span className="ml-1">{item.statusWord}</span>
+                  </span>
+                </TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.activDestSet}</TableCell>
               </TableRow>
             ))}
           </TableBody>
