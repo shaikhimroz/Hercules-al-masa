@@ -106,10 +106,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
               <img 
                 src={herculesLogo} 
                 alt="Hercules v2.0" 
-                className="h-8 w-auto object-contain dark:brightness-0 dark:invert"
+                className="h-12 w-auto object-contain dark:brightness-0 dark:invert"
                 style={{ 
-                  opacity: 0.95,
-                  imageRendering: 'crisp-edges'
+                  opacity: 1,
+                  imageRendering: 'auto'
                 }}
               />
               
@@ -119,10 +119,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             <img 
               src={herculesLogo} 
               alt="Hercules v2.0" 
-              className="h-6 w-auto object-contain mx-auto dark:brightness-0 dark:invert"
+              className="h-10 w-auto object-contain mx-auto dark:brightness-0 dark:invert"
               style={{ 
-                opacity: 0.95,
-                imageRendering: 'crisp-edges'
+                opacity: 1,
+                imageRendering: 'auto'
               }}
             />
           )}
