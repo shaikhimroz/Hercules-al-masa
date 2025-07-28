@@ -3,7 +3,7 @@ import { Sidebar } from './Sidebar'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
-import futuristicWavesVideo from '@assets/20250725_1938_Futuristic Light Waves_remix_01k113qmrvevr8ztdpjvjvj39s_1753706956055.mp4'
+import futuristicNeonVideo from '@assets/20250725_1923_Futuristic Neon Serenity_simple_compose_01k112wfdvfd5v7jndrbpsca92_1753707277024.mp4'
 
 
 interface WaterSystemLayoutProps {
@@ -28,7 +28,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           playsInline
           className="w-full h-full object-cover opacity-70 light:opacity-50"
         >
-          <source src={futuristicWavesVideo} type="video/mp4" />
+          <source src={futuristicNeonVideo} type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40 light:from-white/60 light:via-white/40 light:to-white/70"></div>
       </div>
