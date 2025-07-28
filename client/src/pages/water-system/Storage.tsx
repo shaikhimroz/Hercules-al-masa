@@ -232,6 +232,80 @@ export function Storage() {
           />
         </div>
 
+        {/* Bin Materials Data Table */}
+        <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
+          
+          {/* Header */}
+          <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white light:text-gray-900">Bin Materials Configuration</h3>
+              <div className="flex items-center space-x-2">
+                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
+                  <Filter className="h-4 w-4 mr-2" />
+                  Filter
+                </Button>
+                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
+                  <Search className="h-4 w-4 mr-2" />
+                  Search
+                </Button>
+              </div>
+            </div>
+          </div>
+          
+          {/* Data Table */}
+          <div className="p-6">
+            <div className="rounded-md border border-slate-700/30 light:border-gray-200">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Bin Name</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Material Name</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Material Code</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">HL Active</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Lock Active</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {binMaterials.map((item, index) => (
+                    <TableRow 
+                      key={index} 
+                      className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors"
+                    >
+                      <TableCell className="text-white light:text-gray-900 font-medium">
+                        {item.binName}
+                      </TableCell>
+                      <TableCell className="text-slate-300 light:text-gray-700">
+                        {item.materialName}
+                      </TableCell>
+                      <TableCell className="text-slate-300 light:text-gray-700">
+                        {item.materialCode}
+                      </TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          item.hlActive 
+                            ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100' 
+                            : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100'
+                        }`}>
+                          {item.hlActive ? 'TRUE' : 'FALSE'}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          item.lockActive 
+                            ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100' 
+                            : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100'
+                        }`}>
+                          {item.lockActive ? 'TRUE' : 'FALSE'}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </div>
+
         {/* Storage Management */}
         <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
           
@@ -323,80 +397,6 @@ export function Storage() {
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Bin Materials Data Table */}
-        <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
-          
-          {/* Header */}
-          <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white light:text-gray-900">Bin Materials Configuration</h3>
-              <div className="flex items-center space-x-2">
-                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filter
-                </Button>
-                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
-                  <Search className="h-4 w-4 mr-2" />
-                  Search
-                </Button>
-              </div>
-            </div>
-          </div>
-          
-          {/* Data Table */}
-          <div className="p-6">
-            <div className="rounded-md border border-slate-700/30 light:border-gray-200">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Bin Name</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Material Name</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Material Code</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">HL Active</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Lock Active</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {binMaterials.map((item, index) => (
-                    <TableRow 
-                      key={index} 
-                      className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors"
-                    >
-                      <TableCell className="text-white light:text-gray-900 font-medium">
-                        {item.binName}
-                      </TableCell>
-                      <TableCell className="text-slate-300 light:text-gray-700">
-                        {item.materialName}
-                      </TableCell>
-                      <TableCell className="text-slate-300 light:text-gray-700">
-                        {item.materialCode}
-                      </TableCell>
-                      <TableCell>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          item.hlActive 
-                            ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100' 
-                            : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100'
-                        }`}>
-                          {item.hlActive ? 'TRUE' : 'FALSE'}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          item.lockActive 
-                            ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100' 
-                            : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100'
-                        }`}>
-                          {item.lockActive ? 'TRUE' : 'FALSE'}
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
             </div>
           </div>
         </div>
