@@ -20,7 +20,7 @@ import { Microdosing } from "./pages/water-system/Microdosing";
 import Storage from "./pages/water-system/Storage";
 import Production from "./pages/water-system/Production";
 import { Recipes } from "./pages/water-system/Recipes";
-import { RFID } from "./pages/water-system/RFID";
+import RFID from "./pages/water-system/RFID";
 import { Weighbridge } from "./pages/water-system/Weighbridge";
 import { Alarms } from "./pages/water-system/Alarms";
 import { Admin } from "./pages/water-system/Admin";

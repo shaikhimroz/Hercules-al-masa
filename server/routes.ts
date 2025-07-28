@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema, insertProductionOrderSchema, updateProductionOrderSchema } from "@shared/schema";
+import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema, insertProductionOrderSchema, updateProductionOrderSchema, insertRfidAssetSchema, updateRfidAssetSchema, insertRfidReaderSchema, updateRfidReaderSchema, insertRfidLocationHistorySchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Facilities endpoints
@@ -426,6 +426,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Production order deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete production order" });
+    }
+  });
+
+  // RFID Assets endpoints
+  app.get("/api/rfid-assets", async (req, res) => {
+    try {
+      const assets = await storage.getAllRfidAssets();
+      res.json(assets);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch RFID assets" });
+    }
+  });
+
+  app.get("/api/rfid-assets/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const asset = await storage.getRfidAsset(id);
+      
+      if (!asset) {
+        return res.status(404).json({ message: "RFID asset not found" });
+      }
+      
+      res.json(asset);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch RFID asset" });
+    }
+  });
+
+  app.post("/api/rfid-assets", async (req, res) => {
+    try {
+      const assetData = insertRfidAssetSchema.parse(req.body);
+      const asset = await storage.createRfidAsset(assetData);
+      res.status(201).json(asset);
+    } catch (error) {
+      console.error('RFID asset creation error:', error);
+      res.status(400).json({ message: "Invalid RFID asset data" });
+    }
+  });
+
+  app.patch("/api/rfid-assets/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = updateRfidAssetSchema.parse(req.body);
+      
+      const asset = await storage.updateRfidAsset(id, updateData);
+      
+      if (!asset) {
+        return res.status(404).json({ message: "RFID asset not found" });
+      }
+      
+      res.json(asset);
+    } catch (error) {
+      console.error('RFID asset update error:', error);
+      res.status(400).json({ message: "Invalid RFID asset update data" });
+    }
+  });
+
+  app.delete("/api/rfid-assets/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteRfidAsset(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "RFID asset not found" });
+      }
+      
+      res.json({ message: "RFID asset deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete RFID asset" });
+    }
+  });
+
+  // RFID Readers endpoints
+  app.get("/api/rfid-readers", async (req, res) => {
+    try {
+      const readers = await storage.getAllRfidReaders();
+      res.json(readers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch RFID readers" });
+    }
+  });
+
+  app.post("/api/rfid-readers", async (req, res) => {
+    try {
+      const readerData = insertRfidReaderSchema.parse(req.body);
+      const reader = await storage.createRfidReader(readerData);
+      res.status(201).json(reader);
+    } catch (error) {
+      console.error('RFID reader creation error:', error);
+      res.status(400).json({ message: "Invalid RFID reader data" });
     }
   });
 

@@ -228,3 +228,86 @@ export const updateProductionOrderSchema = createInsertSchema(productionOrders).
 export type ProductionOrder = typeof productionOrders.$inferSelect;
 export type InsertProductionOrder = z.infer<typeof insertProductionOrderSchema>;
 export type UpdateProductionOrder = z.infer<typeof updateProductionOrderSchema>;
+
+// RFID Asset Tracking System
+export const rfidAssets = pgTable("rfid_assets", {
+  id: serial("id").primaryKey(),
+  rfidTag: text("rfid_tag").notNull().unique(),
+  assetType: text("asset_type").notNull(), // 'material_batch', 'container', 'equipment', 'pallet', 'tool'
+  assetName: text("asset_name").notNull(),
+  assetCode: text("asset_code").notNull(),
+  currentLocation: text("current_location").notNull(),
+  zone: text("zone"), // 'receiving', 'storage', 'production', 'shipping', 'maintenance'
+  status: text("status").notNull().default('active'), // 'active', 'inactive', 'maintenance', 'lost'
+  materialId: integer("material_id").references(() => materials.id),
+  productionOrderId: integer("production_order_id").references(() => productionOrders.id),
+  weight: real("weight"),
+  quantity: real("quantity"),
+  unit: text("unit"),
+  temperature: real("temperature"),
+  humidity: real("humidity"),
+  batteryLevel: real("battery_level"), // For active RFID tags
+  lastSeen: timestamp("last_seen").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// RFID Location History
+export const rfidLocationHistory = pgTable("rfid_location_history", {
+  id: serial("id").primaryKey(),
+  rfidAssetId: integer("rfid_asset_id").references(() => rfidAssets.id),
+  location: text("location").notNull(),
+  zone: text("zone").notNull(),
+  timestamp: timestamp("timestamp").defaultNow(),
+  readerId: text("reader_id"), // RFID reader that detected the tag
+  signalStrength: real("signal_strength"),
+  movementType: text("movement_type"), // 'entry', 'exit', 'transit'
+});
+
+// RFID Readers/Scanners
+export const rfidReaders = pgTable("rfid_readers", {
+  id: serial("id").primaryKey(),
+  readerId: text("reader_id").notNull().unique(),
+  readerName: text("reader_name").notNull(),
+  location: text("location").notNull(),
+  zone: text("zone").notNull(),
+  readerType: text("reader_type").notNull(), // 'fixed', 'handheld', 'portal'
+  frequency: text("frequency"), // '125kHz', '13.56MHz', '433MHz', '860-960MHz'
+  range: real("range"), // Detection range in meters
+  status: text("status").notNull().default('online'), // 'online', 'offline', 'maintenance'
+  lastPing: timestamp("last_ping").defaultNow(),
+  ipAddress: text("ip_address"),
+  firmware: text("firmware"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertRfidAssetSchema = createInsertSchema(rfidAssets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRfidLocationHistorySchema = createInsertSchema(rfidLocationHistory).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertRfidReaderSchema = createInsertSchema(rfidReaders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateRfidAssetSchema = insertRfidAssetSchema.partial();
+export const updateRfidReaderSchema = insertRfidReaderSchema.partial();
+
+export type RfidAsset = typeof rfidAssets.$inferSelect;
+export type InsertRfidAsset = z.infer<typeof insertRfidAssetSchema>;
+export type UpdateRfidAsset = z.infer<typeof updateRfidAssetSchema>;
+export type RfidLocationHistory = typeof rfidLocationHistory.$inferSelect;
+export type InsertRfidLocationHistory = z.infer<typeof insertRfidLocationHistorySchema>;
+export type RfidReader = typeof rfidReaders.$inferSelect;
+export type InsertRfidReader = z.infer<typeof insertRfidReaderSchema>;
+export type UpdateRfidReader = z.infer<typeof updateRfidReaderSchema>;

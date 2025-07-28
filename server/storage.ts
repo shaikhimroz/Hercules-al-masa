@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder, type RfidAsset, type InsertRfidAsset, type UpdateRfidAsset, type RfidLocationHistory, type InsertRfidLocationHistory, type RfidReader, type InsertRfidReader, type UpdateRfidReader } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -58,6 +58,25 @@ export interface IStorage {
   createProductionOrder(order: InsertProductionOrder): Promise<ProductionOrder>;
   updateProductionOrder(id: number, updates: UpdateProductionOrder): Promise<ProductionOrder | undefined>;
   deleteProductionOrder(id: number): Promise<boolean>;
+
+  // RFID Asset Management
+  getAllRfidAssets(): Promise<RfidAsset[]>;
+  getRfidAsset(id: number): Promise<RfidAsset | undefined>;
+  getRfidAssetByTag(rfidTag: string): Promise<RfidAsset | undefined>;
+  createRfidAsset(asset: InsertRfidAsset): Promise<RfidAsset>;
+  updateRfidAsset(id: number, updates: UpdateRfidAsset): Promise<RfidAsset | undefined>;
+  deleteRfidAsset(id: number): Promise<boolean>;
+
+  // RFID Location History
+  getAssetLocationHistory(assetId: number): Promise<RfidLocationHistory[]>;
+  createLocationHistory(history: InsertRfidLocationHistory): Promise<RfidLocationHistory>;
+
+  // RFID Readers Management
+  getAllRfidReaders(): Promise<RfidReader[]>;
+  getRfidReader(id: number): Promise<RfidReader | undefined>;
+  createRfidReader(reader: InsertRfidReader): Promise<RfidReader>;
+  updateRfidReader(id: number, updates: UpdateRfidReader): Promise<RfidReader | undefined>;
+  deleteRfidReader(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -79,6 +98,12 @@ export class MemStorage implements IStorage {
   private currentStorageBinId: number;
   private currentBinMaterialId: number;
   private currentProductionOrderId: number;
+  private rfidAssets: Map<number, RfidAsset>;
+  private rfidLocationHistory: Map<number, RfidLocationHistory>;
+  private rfidReaders: Map<number, RfidReader>;
+  private currentRfidAssetId: number;
+  private currentRfidLocationHistoryId: number;
+  private currentRfidReaderId: number;
 
   constructor() {
     this.facilities = new Map();
@@ -90,6 +115,9 @@ export class MemStorage implements IStorage {
     this.storageBins = new Map();
     this.binMaterials = new Map();
     this.productionOrders = new Map();
+    this.rfidAssets = new Map();
+    this.rfidLocationHistory = new Map();
+    this.rfidReaders = new Map();
     this.currentFacilityId = 1;
     this.currentMetricId = 1;
     this.currentAlertId = 1;
@@ -99,10 +127,14 @@ export class MemStorage implements IStorage {
     this.currentStorageBinId = 1;
     this.currentBinMaterialId = 1;
     this.currentProductionOrderId = 1;
+    this.currentRfidAssetId = 1;
+    this.currentRfidLocationHistoryId = 1;
+    this.currentRfidReaderId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
     this.initializeProductionOrderData();
+    this.initializeRfidData();
   }
 
   private initializeMockData() {
@@ -698,6 +730,308 @@ export class MemStorage implements IStorage {
       this.productionOrders.set(id, {
         id,
         ...order,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+  }
+
+  // RFID Asset Management
+  async getAllRfidAssets(): Promise<RfidAsset[]> {
+    return Array.from(this.rfidAssets.values());
+  }
+
+  async getRfidAsset(id: number): Promise<RfidAsset | undefined> {
+    return this.rfidAssets.get(id);
+  }
+
+  async getRfidAssetByTag(rfidTag: string): Promise<RfidAsset | undefined> {
+    return Array.from(this.rfidAssets.values()).find(asset => asset.rfidTag === rfidTag);
+  }
+
+  async createRfidAsset(assetData: InsertRfidAsset): Promise<RfidAsset> {
+    const id = this.currentRfidAssetId++;
+    const asset: RfidAsset = {
+      id,
+      ...assetData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.rfidAssets.set(id, asset);
+    return asset;
+  }
+
+  async updateRfidAsset(id: number, updates: UpdateRfidAsset): Promise<RfidAsset | undefined> {
+    const asset = this.rfidAssets.get(id);
+    if (!asset) return undefined;
+
+    const updatedAsset: RfidAsset = {
+      ...asset,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    this.rfidAssets.set(id, updatedAsset);
+    return updatedAsset;
+  }
+
+  async deleteRfidAsset(id: number): Promise<boolean> {
+    return this.rfidAssets.delete(id);
+  }
+
+  // RFID Location History
+  async getAssetLocationHistory(assetId: number): Promise<RfidLocationHistory[]> {
+    return Array.from(this.rfidLocationHistory.values())
+      .filter(history => history.rfidAssetId === assetId)
+      .sort((a, b) => new Date(b.timestamp!).getTime() - new Date(a.timestamp!).getTime());
+  }
+
+  async createLocationHistory(historyData: InsertRfidLocationHistory): Promise<RfidLocationHistory> {
+    const id = this.currentRfidLocationHistoryId++;
+    const history: RfidLocationHistory = {
+      id,
+      ...historyData,
+      timestamp: new Date(),
+    };
+    this.rfidLocationHistory.set(id, history);
+    return history;
+  }
+
+  // RFID Readers Management
+  async getAllRfidReaders(): Promise<RfidReader[]> {
+    return Array.from(this.rfidReaders.values());
+  }
+
+  async getRfidReader(id: number): Promise<RfidReader | undefined> {
+    return this.rfidReaders.get(id);
+  }
+
+  async createRfidReader(readerData: InsertRfidReader): Promise<RfidReader> {
+    const id = this.currentRfidReaderId++;
+    const reader: RfidReader = {
+      id,
+      ...readerData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.rfidReaders.set(id, reader);
+    return reader;
+  }
+
+  async updateRfidReader(id: number, updates: UpdateRfidReader): Promise<RfidReader | undefined> {
+    const reader = this.rfidReaders.get(id);
+    if (!reader) return undefined;
+
+    const updatedReader: RfidReader = {
+      ...reader,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    this.rfidReaders.set(id, updatedReader);
+    return updatedReader;
+  }
+
+  async deleteRfidReader(id: number): Promise<boolean> {
+    return this.rfidReaders.delete(id);
+  }
+
+  private initializeRfidData() {
+    // Initialize RFID Assets
+    const mockAssets = [
+      {
+        rfidTag: "RFID-MTR-001",
+        assetType: "material_batch",
+        assetName: "Premium Feed Mix A - Batch #001",
+        assetCode: "MTR-PFA-001",
+        currentLocation: "Production Line 1 - Mixing Station",
+        zone: "production",
+        status: "active",
+        materialId: 1,
+        productionOrderId: 1,
+        weight: 2800,
+        quantity: 2800,
+        unit: "kg",
+        temperature: 22.5,
+        humidity: 45,
+        batteryLevel: 87,
+        lastSeen: new Date(Date.now() - 2 * 60 * 1000),
+      },
+      {
+        rfidTag: "RFID-CNT-002",
+        assetType: "container",
+        assetName: "Industrial Container #C-2024-45",
+        assetCode: "CNT-2024-45",
+        currentLocation: "Storage Zone B - Silo 3",
+        zone: "storage",
+        status: "active",
+        materialId: 2,
+        productionOrderId: null,
+        weight: 1200,
+        quantity: 1200,
+        unit: "kg",
+        temperature: 18.2,
+        humidity: 38,
+        batteryLevel: 74,
+        lastSeen: new Date(Date.now() - 5 * 60 * 1000),
+      },
+      {
+        rfidTag: "RFID-PLT-003",
+        assetType: "pallet",
+        assetName: "Shipping Pallet #P-789",
+        assetCode: "PLT-789",
+        currentLocation: "Shipping Dock A",
+        zone: "shipping",
+        status: "active",
+        materialId: null,
+        productionOrderId: 2,
+        weight: 850,
+        quantity: 850,
+        unit: "kg",
+        temperature: 20.1,
+        humidity: 42,
+        batteryLevel: 91,
+        lastSeen: new Date(Date.now() - 1 * 60 * 1000),
+      },
+      {
+        rfidTag: "RFID-EQP-004",
+        assetType: "equipment",
+        assetName: "Mobile Conveyor Unit #MCU-12",
+        assetCode: "EQP-MCU-12",
+        currentLocation: "Maintenance Bay 2",
+        zone: "maintenance",
+        status: "maintenance",
+        materialId: null,
+        productionOrderId: null,
+        weight: 0,
+        quantity: 0,
+        unit: "unit",
+        temperature: 24.8,
+        humidity: 50,
+        batteryLevel: 23,
+        lastSeen: new Date(Date.now() - 15 * 60 * 1000),
+      },
+      {
+        rfidTag: "RFID-MTR-005",
+        assetType: "material_batch",
+        assetName: "Vitamin Supplement Mix - Batch #003",
+        assetCode: "MTR-VSM-003",
+        currentLocation: "Production Line 1 - Dosing Station",
+        zone: "production",
+        status: "active",
+        materialId: 3,
+        productionOrderId: 4,
+        weight: 450,
+        quantity: 450,
+        unit: "kg",
+        temperature: 21.7,
+        humidity: 44,
+        batteryLevel: 95,
+        lastSeen: new Date(Date.now() - 30 * 1000),
+      },
+    ];
+
+    mockAssets.forEach(asset => {
+      const id = this.currentRfidAssetId++;
+      this.rfidAssets.set(id, {
+        id,
+        ...asset,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    // Initialize RFID Readers
+    const mockReaders = [
+      {
+        readerId: "RDR-001",
+        readerName: "Production Line 1 - Entry",
+        location: "Production Line 1 Entry Gate",
+        zone: "production",
+        readerType: "portal",
+        frequency: "860-960MHz",
+        range: 5.0,
+        status: "online",
+        lastPing: new Date(Date.now() - 30 * 1000),
+        ipAddress: "192.168.1.101",
+        firmware: "v2.4.1",
+        isActive: true,
+      },
+      {
+        readerId: "RDR-002",
+        readerName: "Storage Zone A",
+        location: "Storage Zone A Central",
+        zone: "storage",
+        readerType: "fixed",
+        frequency: "860-960MHz",
+        range: 8.0,
+        status: "online",
+        lastPing: new Date(Date.now() - 45 * 1000),
+        ipAddress: "192.168.1.102",
+        firmware: "v2.4.1",
+        isActive: true,
+      },
+      {
+        readerId: "RDR-003",
+        readerName: "Storage Zone B",
+        location: "Storage Zone B Central",
+        zone: "storage",
+        readerType: "fixed",
+        frequency: "860-960MHz",
+        range: 8.0,
+        status: "offline",
+        lastPing: new Date(Date.now() - 15 * 60 * 1000),
+        ipAddress: "192.168.1.103",
+        firmware: "v2.3.8",
+        isActive: true,
+      },
+      {
+        readerId: "RDR-004",
+        readerName: "Shipping Dock A",
+        location: "Shipping Dock A Gate",
+        zone: "shipping",
+        readerType: "portal",
+        frequency: "860-960MHz",
+        range: 6.0,
+        status: "online",
+        lastPing: new Date(Date.now() - 1 * 60 * 1000),
+        ipAddress: "192.168.1.104",
+        firmware: "v2.4.1",
+        isActive: true,
+      },
+      {
+        readerId: "RDR-005",
+        readerName: "Maintenance Bay",
+        location: "Maintenance Bay Central",
+        zone: "maintenance",
+        readerType: "handheld",
+        frequency: "13.56MHz",
+        range: 0.3,
+        status: "online",
+        lastPing: new Date(Date.now() - 2 * 60 * 1000),
+        ipAddress: "192.168.1.105",
+        firmware: "v1.8.2",
+        isActive: true,
+      },
+      {
+        readerId: "RDR-006",
+        readerName: "Receiving Dock",
+        location: "Receiving Dock Gate",
+        zone: "receiving",
+        readerType: "portal",
+        frequency: "860-960MHz",
+        range: 5.5,
+        status: "online",
+        lastPing: new Date(Date.now() - 1 * 60 * 1000),
+        ipAddress: "192.168.1.106",
+        firmware: "v2.4.1",
+        isActive: true,
+      },
+    ];
+
+    mockReaders.forEach(reader => {
+      const id = this.currentRfidReaderId++;
+      this.rfidReaders.set(id, {
+        id,
+        ...reader,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
