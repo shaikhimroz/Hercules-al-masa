@@ -180,133 +180,10 @@ export function Microdosing() {
   const [isScanning, setIsScanning] = useState(false)
   const [scanInput, setScanInput] = useState('')
   const [isCreateOrderOpen, setIsCreateOrderOpen] = useState(false)
-  const [isDemoMode, setIsDemoMode] = useState(false)
-  const [demoStep, setDemoStep] = useState(0)
-  const [demoProgress, setDemoProgress] = useState(0)
 
-  // Demo workflow steps
-  const demoSteps = [
-    {
-      title: "1. Scan Production Order",
-      description: "Operator scans barcode to load production order details",
-      action: "Scanning barcode 980485114499...",
-      duration: 2000
-    },
-    {
-      title: "2. Verify Order Details", 
-      description: "System displays order information and formula requirements",
-      action: "Loading Propanol Solution recipe...",
-      duration: 1500
-    },
-    {
-      title: "3. Start Dosing Process",
-      description: "Operator initiates automated dosing sequence",
-      action: "Initializing dosing pumps and scales...",
-      duration: 2000
-    },
-    {
-      title: "4. Dose Propanol Base",
-      description: "First ingredient: 8.25kg Propanol Base being dispensed",
-      action: "Dosing Propanol Base at 0.15 kg/min...",
-      duration: 4000
-    },
-    {
-      title: "5. Dose Stabilizer Agent",
-      description: "Second ingredient: 1.50kg Stabilizer Agent being dispensed",
-      action: "Dosing Stabilizer Agent at 0.08 kg/min...",
-      duration: 3000
-    },
-    {
-      title: "6. Dose Catalyst Powder",
-      description: "Final ingredient: 0.55kg Catalyst Powder being dispensed",
-      action: "Dosing Catalyst Powder at 0.05 kg/min...",
-      duration: 2500
-    },
-    {
-      title: "7. Final Verification",
-      description: "System verifies total weight and quality parameters",
-      action: "Verifying final weight: 10.30kg ± 0.001kg...",
-      duration: 1500
-    },
-    {
-      title: "8. Order Complete",
-      description: "Production order completed successfully with quality confirmation",
-      action: "Order completed! Generating quality report...",
-      duration: 1000
-    }
-  ]
-
-  // Demo mode controller
+  // Simulate real-time weight updates
   useEffect(() => {
-    if (isDemoMode && demoStep < demoSteps.length) {
-      const currentStep = demoSteps[demoStep]
-      const stepInterval = setInterval(() => {
-        setDemoProgress(prev => {
-          if (prev >= 100) {
-            setDemoStep(prevStep => prevStep + 1)
-            return 0
-          }
-          return prev + (100 / (currentStep.duration / 100))
-        })
-      }, 100)
-
-      // Demo step-specific actions
-      const stepTimer = setTimeout(() => {
-        switch (demoStep) {
-          case 0: // Scan barcode
-            setActiveOrder(mockOrders[0])
-            break
-          case 2: // Start dosing
-            setActiveOrder(prev => prev ? { ...prev, status: 'active' } : null)
-            setIngredients(prev => prev.map((ing, idx) => 
-              idx === 0 ? { ...ing, status: 'dosing' } : ing
-            ))
-            break
-          case 3: // Dose ingredient 1
-            setIngredients(prev => prev.map((ing, idx) => 
-              idx === 0 ? { ...ing, status: 'completed', currentWeight: ing.targetWeight } : 
-              idx === 1 ? { ...ing, status: 'dosing' } : ing
-            ))
-            break
-          case 4: // Dose ingredient 2
-            setIngredients(prev => prev.map((ing, idx) => 
-              idx === 1 ? { ...ing, status: 'completed', currentWeight: ing.targetWeight } : 
-              idx === 2 ? { ...ing, status: 'dosing' } : ing
-            ))
-            break
-          case 5: // Dose ingredient 3
-            setIngredients(prev => prev.map((ing, idx) => 
-              idx === 2 ? { ...ing, status: 'completed', currentWeight: ing.targetWeight } : ing
-            ))
-            break
-          case 7: // Complete order
-            setActiveOrder(prev => prev ? { 
-              ...prev, 
-              status: 'completed', 
-              currentWeight: 10.30,
-              completedAt: new Date().toISOString() 
-            } : null)
-            break
-        }
-      }, currentStep.duration)
-
-      return () => {
-        clearInterval(stepInterval)
-        clearTimeout(stepTimer)
-      }
-    } else if (isDemoMode && demoStep >= demoSteps.length) {
-      // Demo complete
-      setTimeout(() => {
-        setIsDemoMode(false)
-        setDemoStep(0)
-        setDemoProgress(0)
-      }, 2000)
-    }
-  }, [isDemoMode, demoStep, demoSteps])
-
-  // Simulate real-time weight updates during active dosing
-  useEffect(() => {
-    if (activeOrder?.status === 'active' && !isDemoMode) {
+    if (activeOrder?.status === 'active') {
       const interval = setInterval(() => {
         setIngredients(prev => prev.map(ing => {
           if (ing.status === 'dosing' && ing.currentWeight < ing.targetWeight) {
@@ -326,7 +203,7 @@ export function Microdosing() {
 
       return () => clearInterval(interval)
     }
-  }, [activeOrder, isDemoMode])
+  }, [activeOrder])
 
   const handleBarcodeInput = (value: string) => {
     setScanInput(value)
@@ -382,22 +259,6 @@ export function Microdosing() {
     }
   }
 
-  const startDemo = () => {
-    // Reset everything first
-    resetDosing()
-    setActiveOrder(mockOrders[0])
-    setDemoStep(0)
-    setDemoProgress(0)
-    setIsDemoMode(true)
-  }
-
-  const stopDemo = () => {
-    setIsDemoMode(false)
-    setDemoStep(0)
-    setDemoProgress(0)
-    resetDosing()
-  }
-
   return (
     <WaterSystemLayout 
       title="Microdosing System" 
@@ -405,77 +266,6 @@ export function Microdosing() {
     >
       <div className="space-y-6">
         
-        {/* Demo Instructions - Show when not in demo mode */}
-        {!isDemoMode && (
-          <Card className="bg-gradient-to-r from-cyan-900/50 to-blue-900/50 border-cyan-500/30 light:from-cyan-50 light:to-blue-50 light:border-cyan-300">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold text-white light:text-gray-900">🎯 Interactive Demo Available</h3>
-                  <p className="text-cyan-200 light:text-cyan-700 mt-1">
-                    Click "Start Demo" to see a complete microdosing workflow simulation including:
-                  </p>
-                  <ul className="text-cyan-200 light:text-cyan-700 mt-2 space-y-1 text-sm">
-                    <li>• Barcode scanning and order loading</li>
-                    <li>• Automated ingredient dosing sequence</li>
-                    <li>• Real-time weight monitoring and precision control</li>
-                    <li>• Quality verification and order completion</li>
-                  </ul>
-                </div>
-                <div className="text-4xl opacity-50">
-                  🧪⚖️
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Demo Control Panel */}
-        {isDemoMode && (
-          <Card className="bg-gradient-to-r from-blue-900/50 to-purple-900/50 border-blue-500/30 light:from-blue-50 light:to-purple-50 light:border-blue-300">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-xl font-bold text-white light:text-gray-900">🎯 DEMO MODE ACTIVE</h3>
-                  <p className="text-blue-200 light:text-blue-700">Simulating complete microdosing workflow</p>
-                </div>
-                <Button onClick={stopDemo} variant="outline" className="border-red-500 text-red-400 hover:bg-red-500/10">
-                  Stop Demo
-                </Button>
-              </div>
-              
-              {demoStep < demoSteps.length && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="text-lg font-semibold text-white light:text-gray-900">{demoSteps[demoStep].title}</div>
-                      <div className="text-blue-200 light:text-blue-700">{demoSteps[demoStep].description}</div>
-                      <div className="text-sm text-cyan-300 light:text-cyan-600 mt-1">{demoSteps[demoStep].action}</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-cyan-400 light:text-cyan-600">
-                        {demoStep + 1}/{demoSteps.length}
-                      </div>
-                    </div>
-                  </div>
-                  <Progress value={demoProgress} className="h-3" />
-                </div>
-              )}
-              
-              {demoStep >= demoSteps.length && (
-                <div className="text-center p-4">
-                  <div className="text-2xl font-bold text-green-400 light:text-green-600 mb-2">
-                    ✅ Demo Complete!
-                  </div>
-                  <div className="text-green-200 light:text-green-700">
-                    Microdosing workflow demonstration finished successfully
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <KPICard
@@ -534,17 +324,6 @@ export function Microdosing() {
                     Production Orders
                   </CardTitle>
                   <div className="flex space-x-2">
-                    {!isDemoMode && (
-                      <Button 
-                        onClick={startDemo} 
-                        size="sm" 
-                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
-                      >
-                        <Play className="h-4 w-4 mr-2" />
-                        Start Demo
-                      </Button>
-                    )}
-                    
                     <Dialog open={isScanning} onOpenChange={setIsScanning}>
                       <DialogTrigger asChild>
                         <Button size="sm" variant="outline" className="border-slate-700 light:border-gray-300 text-slate-300 light:text-gray-700">
@@ -629,10 +408,10 @@ export function Microdosing() {
                       key={order.id}
                       className={`p-4 rounded-lg border cursor-pointer transition-all duration-300 hover:shadow-lg
                                 ${activeOrder?.id === order.id 
-                                  ? `border-cyan-500/50 bg-cyan-500/10 ${isDemoMode ? 'ring-2 ring-blue-500/50 animate-pulse' : ''}` 
+                                  ? 'border-cyan-500/50 bg-cyan-500/10' 
                                   : 'border-slate-700/30 light:border-gray-200 bg-slate-800/30 light:bg-gray-50'
                                 } hover:border-cyan-500/30`}
-                      onClick={() => !isDemoMode && setActiveOrder(order)}
+                      onClick={() => setActiveOrder(order)}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
@@ -681,18 +460,11 @@ export function Microdosing() {
             
             {/* Current Order Display */}
             {activeOrder && (
-              <Card className={`bg-slate-950/50 light:bg-white border-slate-700/30 light:border-gray-200 ${isDemoMode ? 'ring-2 ring-purple-500/50' : ''}`}>
+              <Card className="bg-slate-950/50 light:bg-white border-slate-700/30 light:border-gray-200">
                 <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center justify-between text-white light:text-gray-900">
-                    <div className="flex items-center">
-                      <Target className="h-5 w-5 mr-2 text-cyan-400 light:text-blue-600" />
-                      Active Order
-                    </div>
-                    {isDemoMode && (
-                      <Badge className="bg-purple-600 text-white border-purple-500">
-                        DEMO MODE
-                      </Badge>
-                    )}
+                  <CardTitle className="flex items-center text-white light:text-gray-900">
+                    <Target className="h-5 w-5 mr-2 text-cyan-400 light:text-blue-600" />
+                    Active Order
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
