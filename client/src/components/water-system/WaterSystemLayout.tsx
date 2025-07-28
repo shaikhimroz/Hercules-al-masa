@@ -26,7 +26,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           loop
           muted
           playsInline
-          className="w-full h-full object-cover opacity-15 light:opacity-5"
+          className="w-full h-full object-cover opacity-40 light:opacity-20"
         >
           <source src={futuristicWavesVideo} type="video/mp4" />
         </video>
