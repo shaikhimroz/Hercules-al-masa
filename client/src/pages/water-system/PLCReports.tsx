@@ -399,112 +399,7 @@ function DetailedReportTable({ data }: ReportTableProps) {
 
 
 
-// Filters component
-interface FiltersProps {
-  filters: ReportFilters
-  onFiltersChange: (filters: ReportFilters) => void
-  availableBins: string[]
-  availableBatches: string[]
-  availableLines: string[]
-}
 
-function ReportFilters({ filters, onFiltersChange, availableBins, availableBatches, availableLines }: FiltersProps) {
-  return (
-    <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200 mb-4 light:shadow-md">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-white light:text-gray-900 flex items-center gap-2 text-lg">
-          <Filter className="h-4 w-4 text-cyan-400 light:text-blue-600" />
-          Report Filters
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div>
-            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Start Date</label>
-            <Input
-              type="date"
-              value={filters.startDate}
-              onChange={(e) => onFiltersChange({ ...filters, startDate: e.target.value })}
-              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
-            />
-          </div>
-          
-          <div>
-            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">End Date</label>
-            <Input
-              type="date"
-              value={filters.endDate}
-              onChange={(e) => onFiltersChange({ ...filters, endDate: e.target.value })}
-              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
-            />
-          </div>
-          
-          <div>
-            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Production Lines</label>
-            <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedLines: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
-                <SelectValue placeholder="All Lines" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
-                <SelectItem value="all">All Lines</SelectItem>
-                {availableLines.map(line => (
-                  <SelectItem key={line} value={line}>{line}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div>
-            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Bins</label>
-            <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedBins: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
-                <SelectValue placeholder="All Bins" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
-                <SelectItem value="all">All Bins</SelectItem>
-                {availableBins.slice(0, 10).map(bin => (
-                  <SelectItem key={bin} value={bin}>{bin}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div>
-            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Batches</label>
-            <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedBatches: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
-                <SelectValue placeholder="All Batches" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
-                <SelectItem value="all">All Batches</SelectItem>
-                {availableBatches.slice(0, 15).map(batch => (
-                  <SelectItem key={batch} value={batch}>{batch}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="flex items-end gap-2">
-            <Button
-              onClick={() => onFiltersChange({
-                startDate: '',
-                endDate: '',
-                selectedBins: [],
-                selectedBatches: [],
-                selectedLines: []
-              })}
-              variant="outline"
-              size="sm"
-              className="border-slate-600 light:border-gray-500 text-slate-300 light:text-gray-700 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800 bg-transparent light:bg-white h-8"
-            >
-              Clear Filters
-            </Button>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
 
 // Main PLC Reports component
 function PLCReportsContent() {
@@ -548,39 +443,113 @@ function PLCReportsContent() {
   }
 
   return (
-    <div className="px-4 pt-2 pb-4 space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white light:text-gray-900 mb-1 flex items-center gap-2">
-            <Database className="h-6 w-6 text-cyan-400 light:text-blue-600" />
-            PLC Production Reports
-          </h1>
-          <p className="text-slate-300 light:text-gray-600 text-sm">
-            Comprehensive production line reporting with Mix Line 1 & 2 integration
-          </p>
-        </div>
-        
-        <div className="flex gap-2">
-          <Button onClick={exportData} variant="outline" size="sm" className="border-green-600 light:border-green-600 text-green-400 light:text-green-700 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-800 bg-transparent light:bg-white">
-            <Download className="h-4 w-4 mr-2" />
-            Export CSV
-          </Button>
-          <Button onClick={() => window.print()} variant="outline" size="sm" className="border-blue-600 light:border-blue-600 text-blue-400 light:text-blue-700 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-800 bg-transparent light:bg-white">
-            <Printer className="h-4 w-4 mr-2" />
-            Print
-          </Button>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <ReportFilters
-        filters={filters}
-        onFiltersChange={setFilters}
-        availableBins={availableBins}
-        availableBatches={availableBatches}
-        availableLines={availableLines}
-      />
+    <div className="space-y-4">
+      {/* Filters with Export Actions */}
+      <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200 light:shadow-md">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-white light:text-gray-900 flex items-center gap-2 text-lg">
+              <Filter className="h-4 w-4 text-cyan-400 light:text-blue-600" />
+              Report Filters
+            </CardTitle>
+            <div className="flex gap-2">
+              <Button onClick={exportData} variant="outline" size="sm" className="border-green-600 light:border-green-600 text-green-400 light:text-green-700 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-800 bg-transparent light:bg-white">
+                <Download className="h-4 w-4 mr-2" />
+                Export CSV
+              </Button>
+              <Button onClick={() => window.print()} variant="outline" size="sm" className="border-blue-600 light:border-blue-600 text-blue-400 light:text-blue-700 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-800 bg-transparent light:bg-white">
+                <Printer className="h-4 w-4 mr-2" />
+                Print
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Start Date</label>
+              <Input
+                type="date"
+                value={filters.startDate}
+                onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+                className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
+              />
+            </div>
+            
+            <div>
+              <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">End Date</label>
+              <Input
+                type="date"
+                value={filters.endDate}
+                onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+                className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
+              />
+            </div>
+            
+            <div>
+              <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Production Lines</label>
+              <Select onValueChange={(value) => setFilters({ ...filters, selectedLines: value === 'all' ? [] : [value] })}>
+                <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
+                  <SelectValue placeholder="All Lines" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
+                  <SelectItem value="all">All Lines</SelectItem>
+                  {availableLines.map(line => (
+                    <SelectItem key={line} value={line}>{line}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Bins</label>
+              <Select onValueChange={(value) => setFilters({ ...filters, selectedBins: value === 'all' ? [] : [value] })}>
+                <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
+                  <SelectValue placeholder="All Bins" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
+                  <SelectItem value="all">All Bins</SelectItem>
+                  {availableBins.slice(0, 10).map(bin => (
+                    <SelectItem key={bin} value={bin}>{bin}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Batches</label>
+              <Select onValueChange={(value) => setFilters({ ...filters, selectedBatches: value === 'all' ? [] : [value] })}>
+                <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
+                  <SelectValue placeholder="All Batches" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
+                  <SelectItem value="all">All Batches</SelectItem>
+                  {availableBatches.slice(0, 15).map(batch => (
+                    <SelectItem key={batch} value={batch}>{batch}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex items-end gap-2">
+              <Button
+                onClick={() => setFilters({
+                  startDate: '',
+                  endDate: '',
+                  selectedBins: [],
+                  selectedBatches: [],
+                  selectedLines: []
+                })}
+                variant="outline"
+                size="sm"
+                className="border-slate-600 light:border-gray-500 text-slate-300 light:text-gray-700 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800 bg-transparent light:bg-white h-8"
+              >
+                Clear Filters
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Reports Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -683,7 +652,10 @@ function PLCReportsContent() {
 
 export function PLCReports() {
   return (
-    <WaterSystemLayout>
+    <WaterSystemLayout 
+      title="PLC Production Reports" 
+      subtitle="Comprehensive production line reporting with Mix Line 1 & 2 integration"
+    >
       <PLCReportsContent />
     </WaterSystemLayout>
   )
