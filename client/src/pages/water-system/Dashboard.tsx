@@ -756,9 +756,7 @@ export function Dashboard() {
               <div className="px-2 py-1 rounded-full text-xs font-medium bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
                 Customizable Dashboard
               </div>
-              <span className="text-xs text-slate-400">
-                🎯 Hover over charts and drag using the grip handle • Layout auto-saves
-              </span>
+              <span className="text-xs text-slate-400">Hover over charts and drag using the grip handle • Layout auto-saves</span>
             </div>
 
             <div className="flex items-center space-x-2">
@@ -966,5 +964,5 @@ export function Dashboard() {
         />
       </div>
     </WaterSystemLayout>
-  )
+  );
 }
