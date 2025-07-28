@@ -36,12 +36,6 @@ const menuItems = [
     description: 'Material Management'
   },
   { 
-    path: '/water-system/microdosing', 
-    icon: Beaker, 
-    label: 'Microdosing',
-    description: 'Precision Dosing System'
-  },
-  { 
     path: '/water-system/storage', 
     icon: Database, 
     label: 'Storage',
@@ -58,6 +52,12 @@ const menuItems = [
     icon: Truck, 
     label: 'Orders',
     description: 'Orders Management'
+  },
+  { 
+    path: '/water-system/microdosing', 
+    icon: Beaker, 
+    label: 'Microdosing',
+    description: 'Precision Dosing System'
   },
   { 
     path: '/water-system/rfid', 
