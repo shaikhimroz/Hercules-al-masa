@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageTank, type InsertStorageTank, type UpdateStorageTank, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -37,6 +37,20 @@ export interface IStorage {
   createMaterial(material: InsertMaterial): Promise<Material>;
   updateMaterial(id: number, updates: UpdateMaterial): Promise<Material | undefined>;
   deleteMaterial(id: number): Promise<boolean>;
+  
+  // Storage Tanks Management
+  getAllStorageTanks(): Promise<StorageTank[]>;
+  getStorageTank(id: number): Promise<StorageTank | undefined>;
+  createStorageTank(tank: InsertStorageTank): Promise<StorageTank>;
+  updateStorageTank(id: number, updates: UpdateStorageTank): Promise<StorageTank | undefined>;
+  deleteStorageTank(id: number): Promise<boolean>;
+  
+  // Bin Materials Management
+  getAllBinMaterials(): Promise<BinMaterial[]>;
+  getBinMaterial(id: number): Promise<BinMaterial | undefined>;
+  createBinMaterial(binMaterial: InsertBinMaterial): Promise<BinMaterial>;
+  updateBinMaterial(id: number, updates: UpdateBinMaterial): Promise<BinMaterial | undefined>;
+  deleteBinMaterial(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -46,12 +60,16 @@ export class MemStorage implements IStorage {
   private dashboardWidgets: Map<number, DashboardWidget>;
   private adminConfigs: Map<number, AdminConfig>;
   private materials: Map<number, Material>;
+  private storageTanks: Map<number, StorageTank>;
+  private binMaterials: Map<number, BinMaterial>;
   private currentFacilityId: number;
   private currentMetricId: number;
   private currentAlertId: number;
   private currentWidgetId: number;
   private currentAdminConfigId: number;
   private currentMaterialId: number;
+  private currentStorageTankId: number;
+  private currentBinMaterialId: number;
 
   constructor() {
     this.facilities = new Map();
@@ -60,12 +78,16 @@ export class MemStorage implements IStorage {
     this.dashboardWidgets = new Map();
     this.adminConfigs = new Map();
     this.materials = new Map();
+    this.storageTanks = new Map();
+    this.binMaterials = new Map();
     this.currentFacilityId = 1;
     this.currentMetricId = 1;
     this.currentAlertId = 1;
     this.currentWidgetId = 1;
     this.currentAdminConfigId = 1;
     this.currentMaterialId = 1;
+    this.currentStorageTankId = 1;
+    this.currentBinMaterialId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
@@ -223,6 +245,117 @@ export class MemStorage implements IStorage {
       this.materials.set(id, {
         id,
         ...material,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    // Initialize mock storage tanks
+    const mockStorageTanks = [
+      {
+        tankId: 'SILO-01',
+        name: 'Silo #1',
+        material: 'Corn',
+        capacity: 1000,
+        current: 840,
+        temperature: 25.5,
+        humidity: 45.2,
+        status: 'Online',
+        utilization: 84,
+        location: 'Zone A'
+      },
+      {
+        tankId: 'SILO-02',
+        name: 'Silo #2',
+        material: 'Wheat Feed',
+        capacity: 800,
+        current: 344,
+        temperature: 23.8,
+        humidity: 42.1,
+        status: 'Warning',
+        utilization: 43,
+        location: 'Zone A'
+      },
+      {
+        tankId: 'SILO-03',
+        name: 'Silo #3',
+        material: 'Soybean',
+        capacity: 900,
+        current: 756,
+        temperature: 24.2,
+        humidity: 38.7,
+        status: 'Online',
+        utilization: 84,
+        location: 'Zone B'
+      },
+      {
+        tankId: 'SILO-04',
+        name: 'Silo #4',
+        material: 'Barley',
+        capacity: 600,
+        current: 0,
+        temperature: 22.1,
+        humidity: 35.8,
+        status: 'Offline',
+        utilization: 0,
+        location: 'Zone B'
+      },
+      {
+        tankId: 'SILO-05',
+        name: 'Silo #5',
+        material: 'Rice Meal',
+        capacity: 750,
+        current: 525,
+        temperature: 26.1,
+        humidity: 41.5,
+        status: 'Online',
+        utilization: 70,
+        location: 'Zone C'
+      },
+      {
+        tankId: 'SILO-06',
+        name: 'Silo #6',
+        material: 'Mixed Feed',
+        capacity: 850,
+        current: 127,
+        temperature: 24.7,
+        humidity: 39.2,
+        status: 'Warning',
+        utilization: 15,
+        location: 'Zone C'
+      }
+    ];
+
+    mockStorageTanks.forEach(tank => {
+      const id = this.currentStorageTankId++;
+      this.storageTanks.set(id, {
+        id,
+        ...tank,
+        lastUpdated: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    // Initialize mock bin materials
+    const mockBinMaterials = [
+      { binName: '101', materialName: 'Corn', materialCode: '100215', hlActive: true, lockActive: false },
+      { binName: '102', materialName: 'Wheat Feed', materialCode: '100216', hlActive: true, lockActive: true },
+      { binName: '103', materialName: 'Soybean', materialCode: '100217', hlActive: false, lockActive: false },
+      { binName: '104', materialName: 'Barley', materialCode: '100218', hlActive: true, lockActive: false },
+      { binName: '105', materialName: 'Rice Meal', materialCode: '100219', hlActive: true, lockActive: true },
+      { binName: '106', materialName: 'Mixed Feed', materialCode: '100220', hlActive: false, lockActive: false },
+      { binName: '107', materialName: 'Oat Meal', materialCode: '100221', hlActive: true, lockActive: false },
+      { binName: '108', materialName: 'Sunflower Meal', materialCode: '100222', hlActive: true, lockActive: true },
+      { binName: '109', materialName: 'Canola Meal', materialCode: '100223', hlActive: false, lockActive: false },
+      { binName: '110', materialName: 'Pea Protein', materialCode: '100224', hlActive: true, lockActive: false }
+    ];
+
+    mockBinMaterials.forEach(binMaterial => {
+      const id = this.currentBinMaterialId++;
+      this.binMaterials.set(id, {
+        id,
+        ...binMaterial,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -451,6 +584,117 @@ export class MemStorage implements IStorage {
 
   async deleteMaterial(id: number): Promise<boolean> {
     return this.materials.delete(id);
+  }
+
+  // Storage Tanks Management Methods
+  async getAllStorageTanks(): Promise<StorageTank[]> {
+    return Array.from(this.storageTanks.values()).sort((a, b) => a.tankId.localeCompare(b.tankId));
+  }
+
+  async getStorageTank(id: number): Promise<StorageTank | undefined> {
+    return this.storageTanks.get(id);
+  }
+
+  async createStorageTank(insertTank: InsertStorageTank): Promise<StorageTank> {
+    const id = this.currentStorageTankId++;
+    
+    // Auto-calculate utilization
+    const utilization = insertTank.capacity > 0 ? (insertTank.current / insertTank.capacity) * 100 : 0;
+    
+    // Auto-determine status based on utilization and current level
+    let status = insertTank.status || 'Online';
+    if (insertTank.current <= 0) {
+      status = 'Offline';
+    } else if (utilization < 20) {
+      status = 'Warning';
+    }
+
+    const tank: StorageTank = {
+      id,
+      ...insertTank,
+      utilization,
+      status,
+      lastUpdated: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.storageTanks.set(id, tank);
+    return tank;
+  }
+
+  async updateStorageTank(id: number, updates: UpdateStorageTank): Promise<StorageTank | undefined> {
+    const tank = this.storageTanks.get(id);
+    if (!tank) return undefined;
+    
+    // Recalculate utilization if capacity or current is updated
+    const newCapacity = updates.capacity ?? tank.capacity;
+    const newCurrent = updates.current ?? tank.current;
+    const utilization = newCapacity > 0 ? (newCurrent / newCapacity) * 100 : 0;
+    
+    // Auto-update status based on new values
+    let status = tank.status;
+    if (updates.current !== undefined || updates.capacity !== undefined) {
+      if (newCurrent <= 0) {
+        status = 'Offline';
+      } else if (utilization < 20) {
+        status = 'Warning';
+      } else {
+        status = 'Online';
+      }
+    }
+
+    const updatedTank = { 
+      ...tank, 
+      ...updates, 
+      utilization,
+      status: updates.status || status,
+      lastUpdated: new Date(),
+      updatedAt: new Date() 
+    };
+    this.storageTanks.set(id, updatedTank);
+    return updatedTank;
+  }
+
+  async deleteStorageTank(id: number): Promise<boolean> {
+    return this.storageTanks.delete(id);
+  }
+
+  // Bin Materials Management Methods
+  async getAllBinMaterials(): Promise<BinMaterial[]> {
+    return Array.from(this.binMaterials.values()).sort((a, b) => a.binName.localeCompare(b.binName));
+  }
+
+  async getBinMaterial(id: number): Promise<BinMaterial | undefined> {
+    return this.binMaterials.get(id);
+  }
+
+  async createBinMaterial(insertBinMaterial: InsertBinMaterial): Promise<BinMaterial> {
+    const id = this.currentBinMaterialId++;
+    const binMaterial: BinMaterial = {
+      id,
+      ...insertBinMaterial,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.binMaterials.set(id, binMaterial);
+    return binMaterial;
+  }
+
+  async updateBinMaterial(id: number, updates: UpdateBinMaterial): Promise<BinMaterial | undefined> {
+    const binMaterial = this.binMaterials.get(id);
+    if (!binMaterial) return undefined;
+    
+    const updatedBinMaterial = { 
+      ...binMaterial, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.binMaterials.set(id, updatedBinMaterial);
+    return updatedBinMaterial;
+  }
+
+  async deleteBinMaterial(id: number): Promise<boolean> {
+    return this.binMaterials.delete(id);
   }
 }
 

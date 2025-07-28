@@ -137,3 +137,58 @@ export const updateMaterialSchema = insertMaterialSchema.partial();
 export type Material = typeof materials.$inferSelect;
 export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
 export type UpdateMaterial = z.infer<typeof updateMaterialSchema>;
+
+// Storage Tanks Management
+export const storageTanks = pgTable("storage_tanks", {
+  id: serial("id").primaryKey(),
+  tankId: text("tank_id").notNull().unique(), // e.g., 'SILO-01'
+  name: text("name").notNull(), // e.g., 'Silo #1'
+  material: text("material").notNull(),
+  capacity: real("capacity").notNull().default(0), // Maximum capacity
+  current: real("current").notNull().default(0), // Current level
+  temperature: real("temperature").default(0),
+  humidity: real("humidity").default(0),
+  status: text("status").notNull().default('Online'), // 'Online', 'Warning', 'Offline'
+  utilization: real("utilization").notNull().default(0), // Percentage
+  location: text("location"),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Bin Materials Configuration
+export const binMaterials = pgTable("bin_materials", {
+  id: serial("id").primaryKey(),
+  binName: text("bin_name").notNull().unique(),
+  materialName: text("material_name").notNull(),
+  materialCode: text("material_code").notNull(),
+  hlActive: boolean("hl_active").default(false),
+  lockActive: boolean("lock_active").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertStorageTankSchema = createInsertSchema(storageTanks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastUpdated: true,
+});
+
+export const updateStorageTankSchema = insertStorageTankSchema.partial();
+
+export const insertBinMaterialSchema = createInsertSchema(binMaterials).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateBinMaterialSchema = insertBinMaterialSchema.partial();
+
+export type StorageTank = typeof storageTanks.$inferSelect;
+export type InsertStorageTank = z.infer<typeof insertStorageTankSchema>;
+export type UpdateStorageTank = z.infer<typeof updateStorageTankSchema>;
+
+export type BinMaterial = typeof binMaterials.$inferSelect;
+export type InsertBinMaterial = z.infer<typeof insertBinMaterialSchema>;
+export type UpdateBinMaterial = z.infer<typeof updateBinMaterialSchema>;

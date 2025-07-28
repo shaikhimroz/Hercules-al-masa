@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema } from "@shared/schema";
+import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema, insertStorageTankSchema, updateStorageTankSchema, insertBinMaterialSchema, updateBinMaterialSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Facilities endpoints
@@ -357,6 +357,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Material deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete material" });
+    }
+  });
+
+  // Storage Tanks Management endpoints
+  app.get("/api/storage-tanks", async (req, res) => {
+    try {
+      const tanks = await storage.getAllStorageTanks();
+      res.json(tanks);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch storage tanks" });
+    }
+  });
+
+  app.get("/api/storage-tanks/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const tank = await storage.getStorageTank(id);
+      
+      if (!tank) {
+        return res.status(404).json({ message: "Storage tank not found" });
+      }
+      
+      res.json(tank);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch storage tank" });
+    }
+  });
+
+  app.post("/api/storage-tanks", async (req, res) => {
+    try {
+      const tankData = insertStorageTankSchema.parse(req.body);
+      const tank = await storage.createStorageTank(tankData);
+      res.status(201).json(tank);
+    } catch (error) {
+      console.error('Storage tank creation error:', error);
+      res.status(400).json({ message: "Invalid storage tank data" });
+    }
+  });
+
+  app.patch("/api/storage-tanks/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = updateStorageTankSchema.parse(req.body);
+      
+      const tank = await storage.updateStorageTank(id, updateData);
+      
+      if (!tank) {
+        return res.status(404).json({ message: "Storage tank not found" });
+      }
+      
+      res.json(tank);
+    } catch (error) {
+      console.error('Storage tank update error:', error);
+      res.status(400).json({ message: "Invalid storage tank update data" });
+    }
+  });
+
+  app.delete("/api/storage-tanks/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteStorageTank(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Storage tank not found" });
+      }
+      
+      res.json({ message: "Storage tank deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete storage tank" });
+    }
+  });
+
+  // Bin Materials Management endpoints
+  app.get("/api/bin-materials", async (req, res) => {
+    try {
+      const binMaterials = await storage.getAllBinMaterials();
+      res.json(binMaterials);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bin materials" });
+    }
+  });
+
+  app.get("/api/bin-materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const binMaterial = await storage.getBinMaterial(id);
+      
+      if (!binMaterial) {
+        return res.status(404).json({ message: "Bin material not found" });
+      }
+      
+      res.json(binMaterial);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bin material" });
+    }
+  });
+
+  app.post("/api/bin-materials", async (req, res) => {
+    try {
+      const binMaterialData = insertBinMaterialSchema.parse(req.body);
+      const binMaterial = await storage.createBinMaterial(binMaterialData);
+      res.status(201).json(binMaterial);
+    } catch (error) {
+      console.error('Bin material creation error:', error);
+      res.status(400).json({ message: "Invalid bin material data" });
+    }
+  });
+
+  app.patch("/api/bin-materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = updateBinMaterialSchema.parse(req.body);
+      
+      const binMaterial = await storage.updateBinMaterial(id, updateData);
+      
+      if (!binMaterial) {
+        return res.status(404).json({ message: "Bin material not found" });
+      }
+      
+      res.json(binMaterial);
+    } catch (error) {
+      console.error('Bin material update error:', error);
+      res.status(400).json({ message: "Invalid bin material update data" });
+    }
+  });
+
+  app.delete("/api/bin-materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteBinMaterial(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Bin material not found" });
+      }
+      
+      res.json({ message: "Bin material deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete bin material" });
     }
   });
 
