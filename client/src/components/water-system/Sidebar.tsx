@@ -11,7 +11,8 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
-  Settings
+  Settings,
+  Beaker
 } from 'lucide-react'
 import herculesLogo from "../../assets/hercules-logo-final.png"
 
@@ -33,6 +34,12 @@ const menuItems = [
     icon: Package, 
     label: 'Material',
     description: 'Material Management'
+  },
+  { 
+    path: '/water-system/microdosing', 
+    icon: Beaker, 
+    label: 'Microdosing',
+    description: 'Precision Dosing System'
   },
   { 
     path: '/water-system/storage', 

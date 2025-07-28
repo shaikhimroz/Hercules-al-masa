@@ -16,6 +16,7 @@ import ChemicalDosing from "@/pages/ChemicalDosing";
 // Water System Pages
 import { Dashboard as WaterDashboard } from "./pages/water-system/Dashboard";
 import { Material } from "./pages/water-system/Material";
+import { Microdosing } from "./pages/water-system/Microdosing";
 import { Storage } from "./pages/water-system/Storage";
 import { Production } from "./pages/water-system/Production";
 import { Orders } from "./pages/water-system/Orders";
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/water-system" component={WaterDashboard} />
       <Route path="/water-system/dashboard" component={WaterDashboard} />
       <Route path="/water-system/material" component={Material} />
+      <Route path="/water-system/microdosing" component={Microdosing} />
       <Route path="/water-system/storage" component={Storage} />
       <Route path="/water-system/production" component={Production} />
       <Route path="/water-system/orders" component={Orders} />
