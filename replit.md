@@ -271,6 +271,24 @@ alerts: {
   - Application now loads directly at https://www.herculesv2.com/dashboard instead of /water-system/dashboard
   - Maintained existing facility routes (/facility/:id) for legacy Hercules functionality
 
+- July 28, 2025: Restructured navigation architecture with separate specialized pages:
+  - **Storage Page**: Moved Bin Configuration from Material tab to dedicated Storage sidebar page
+    - Created comprehensive Storage Management with bin materials configuration
+    - Added storage-specific KPIs: Total Bins (108), Occupied (78), Available (30), Zones (4), Capacity (85%), Efficiency (92%)
+    - Implemented full bin materials filtering system (Bin Name, Material Name, Material Code, HR Active, Lock Active)
+    - Complete bin materials configuration table with TRUE/FALSE status indicators for HR Active and Lock Active
+  - **Production Page**: Moved Production Orders from Material tab to dedicated Production sidebar page  
+    - Created industrial-grade Production Line Control Center
+    - Added production-specific KPIs: Active Lines (3), Orders Queue (8), Total Output (2.4K kg/hour), Efficiency (94%), Completed (12), Utilization (87%)
+    - Implemented comprehensive order management with Play/Pause/Stop controls for each production line
+    - Advanced filtering system: Line Filter, Status Filter, Product Type, Priority, Search Orders
+    - Real-time progress tracking, priority management (Urgent, High, Normal), and queue management
+    - Smart production logic: one active order per line, status-based routing, industrial control buttons
+  - **Material Page**: Simplified to focus exclusively on Material Inventory management
+    - Removed tabbed interface, now single-purpose material management page
+    - Maintained complete material CRUD operations with advanced filtering and search
+    - Clean, professional interface dedicated entirely to inventory control and material specifications
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

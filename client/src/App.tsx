@@ -15,10 +15,10 @@ import ChemicalDosing from "@/pages/ChemicalDosing";
 
 // Water System Pages
 import { Dashboard as WaterDashboard } from "./pages/water-system/Dashboard";
-import { Material } from "./pages/water-system/Material";
+import Material from "./pages/water-system/Material";
 import { Microdosing } from "./pages/water-system/Microdosing";
-import { Storage } from "./pages/water-system/Storage";
-import { Production } from "./pages/water-system/Production";
+import Storage from "./pages/water-system/Storage";
+import Production from "./pages/water-system/Production";
 import { Orders } from "./pages/water-system/Orders";
 import { RFID } from "./pages/water-system/RFID";
 import { Weighbridge } from "./pages/water-system/Weighbridge";
