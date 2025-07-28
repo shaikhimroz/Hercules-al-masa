@@ -252,17 +252,7 @@ export function KPICard({
           {renderChart()}
         </div>
 
-        {/* Enhanced trend indicator */}
-        {trend !== undefined && (
-          <div className={`absolute top-1 right-1 flex items-center text-xs px-1 py-0.5 rounded-full
-                          backdrop-blur-sm ${trend >= 0 ? 'text-green-400 bg-green-500/20' : 'text-red-400 bg-red-500/20'}`}>
-            {trend >= 0 ? (
-              <TrendingUp className="h-3 w-3" />
-            ) : (
-              <TrendingDown className="h-3 w-3" />
-            )}
-          </div>
-        )}
+
       </div>
       
       {/* Enhanced hover effects */}
