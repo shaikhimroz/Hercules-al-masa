@@ -3,6 +3,7 @@ import { Sidebar } from './Sidebar'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
+import futuristicWavesVideo from '@assets/20250725_1938_Futuristic Light Waves_remix_01k113qmrvevr8ztdpjvjvj39s_1753706956055.mp4'
 
 
 interface WaterSystemLayoutProps {
@@ -18,9 +19,18 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
     <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
                     light:bg-white
                     text-white light:text-gray-900 flex relative overflow-hidden">
-      {/* Matrix Rain Background */}
-      <div className="fixed inset-0 pointer-events-none opacity-5 light:opacity-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-950/20 via-slate-950/50 to-slate-950/80"></div>
+      {/* Futuristic Video Background */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover opacity-15 light:opacity-5"
+        >
+          <source src={futuristicWavesVideo} type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/40 to-slate-950/80 light:from-white/80 light:via-white/60 light:to-white/90"></div>
       </div>
       {/* Sidebar */}
       <Sidebar 
