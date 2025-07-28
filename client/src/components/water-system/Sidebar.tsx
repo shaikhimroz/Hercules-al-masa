@@ -23,74 +23,74 @@ interface SidebarProps {
 
 const menuItems = [
   { 
-    path: '/water-system/dashboard', 
+    path: '/dashboard', 
     icon: LayoutDashboard, 
     label: 'Dashboard',
     description: 'Production Intelligence Dashboard'
   },
 
   { 
-    path: '/water-system/material', 
+    path: '/material', 
     icon: Package, 
     label: 'Material',
     description: 'Material Management'
   },
   { 
-    path: '/water-system/storage', 
+    path: '/storage', 
     icon: Database, 
     label: 'Storage',
     description: 'Storage Management'
   },
   { 
-    path: '/water-system/production', 
+    path: '/production', 
     icon: Factory, 
     label: 'Production',
     description: 'Production Management'
   },
   { 
-    path: '/water-system/orders', 
+    path: '/orders', 
     icon: Truck, 
     label: 'Orders',
     description: 'Orders Management'
   },
   { 
-    path: '/water-system/microdosing', 
+    path: '/microdosing', 
     icon: Beaker, 
     label: 'Microdosing',
     description: 'Precision Dosing System'
   },
   { 
-    path: '/water-system/rfid', 
+    path: '/rfid', 
     icon: Radio, 
     label: 'RFID',
     description: 'RFID Tracking System'
   },
   { 
-    path: '/water-system/weighbridge', 
+    path: '/weighbridge', 
     icon: Scale, 
     label: 'Weighbridge',
     description: 'Weighbridge Management'
   },
   { 
-    path: '/water-system/alarms', 
+    path: '/alarms', 
     icon: Bell, 
     label: 'Alarms',
     description: 'Alarms & Notifications'
   },
   { 
-    path: '/water-system/plc-reports', 
+    path: '/plc-reports', 
     icon: Database, 
     label: 'Historical Reports',
     description: 'Production Line Reports & Analytics'
   },
   // { 
-  //   path: '/water-system/engineering', 
+  //   path: '/engineering', 
   //   icon: Settings, 
   //   label: 'Engineering',
   //   description: 'PLC Configuration & Field Management'
   // },
   { 
-    path: '/water-system/admin', 
+    path: '/admin', 
     icon: Settings, 
     label: 'Admin',
     description: 'System Administration & Configuration'

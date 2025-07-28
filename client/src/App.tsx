@@ -30,23 +30,35 @@ import { PLCReports } from "./pages/water-system/PLCReports";
 function Router() {
   return (
     <Switch>
-      {/* Redirect root to Fakieh water system */}
-      <Route path="/" component={() => { window.location.href = '/water-system/dashboard'; return null; }} />
+      {/* Main FSmart Factory Management System Routes */}
+      <Route path="/" component={WaterDashboard} />
+      <Route path="/dashboard" component={WaterDashboard} />
+      <Route path="/material" component={Material} />
+      <Route path="/microdosing" component={Microdosing} />
+      <Route path="/storage" component={Storage} />
+      <Route path="/production" component={Production} />
+      <Route path="/orders" component={Orders} />
+      <Route path="/rfid" component={RFID} />
+      <Route path="/weighbridge" component={Weighbridge} />
+      <Route path="/alarms" component={Alarms} />
+      <Route path="/admin" component={Admin} />
+      <Route path="/engineering" component={Engineering} />
+      <Route path="/plc-reports" component={PLCReports} />
       
-      {/* Water System Routes - Full-screen layouts without AppLayout */}
-      <Route path="/water-system" component={WaterDashboard} />
-      <Route path="/water-system/dashboard" component={WaterDashboard} />
-      <Route path="/water-system/material" component={Material} />
-      <Route path="/water-system/microdosing" component={Microdosing} />
-      <Route path="/water-system/storage" component={Storage} />
-      <Route path="/water-system/production" component={Production} />
-      <Route path="/water-system/orders" component={Orders} />
-      <Route path="/water-system/rfid" component={RFID} />
-      <Route path="/water-system/weighbridge" component={Weighbridge} />
-      <Route path="/water-system/alarms" component={Alarms} />
-      <Route path="/water-system/admin" component={Admin} />
-      <Route path="/water-system/engineering" component={Engineering} />
-      <Route path="/water-system/plc-reports" component={PLCReports} />
+      {/* Legacy water-system routes redirect to clean URLs */}
+      <Route path="/water-system" component={() => { window.location.href = '/dashboard'; return null; }} />
+      <Route path="/water-system/dashboard" component={() => { window.location.href = '/dashboard'; return null; }} />
+      <Route path="/water-system/material" component={() => { window.location.href = '/material'; return null; }} />
+      <Route path="/water-system/microdosing" component={() => { window.location.href = '/microdosing'; return null; }} />
+      <Route path="/water-system/storage" component={() => { window.location.href = '/storage'; return null; }} />
+      <Route path="/water-system/production" component={() => { window.location.href = '/production'; return null; }} />
+      <Route path="/water-system/orders" component={() => { window.location.href = '/orders'; return null; }} />
+      <Route path="/water-system/rfid" component={() => { window.location.href = '/rfid'; return null; }} />
+      <Route path="/water-system/weighbridge" component={() => { window.location.href = '/weighbridge'; return null; }} />
+      <Route path="/water-system/alarms" component={() => { window.location.href = '/alarms'; return null; }} />
+      <Route path="/water-system/admin" component={() => { window.location.href = '/admin'; return null; }} />
+      <Route path="/water-system/engineering" component={() => { window.location.href = '/engineering'; return null; }} />
+      <Route path="/water-system/plc-reports" component={() => { window.location.href = '/plc-reports'; return null; }} />
       
       {/* Legacy Hercules facility routes - kept for existing facility functionality */}
       <Route path="/facility/:id">
@@ -63,8 +75,8 @@ function Router() {
         </AppLayout>
       </Route>
       
-      {/* Catch all - redirect to Fakieh */}
-      <Route component={() => { window.location.href = '/water-system/dashboard'; return null; }} />
+      {/* Catch all - redirect to dashboard */}
+      <Route component={() => { window.location.href = '/dashboard'; return null; }} />
     </Switch>
   );
 }

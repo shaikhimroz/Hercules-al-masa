@@ -263,6 +263,14 @@ alerts: {
   - Enhanced with modern light/dark theme support and professional UI styling
   - Included time picker for 24-hour format email scheduling and recipient management
 
+- July 28, 2025: Cleaned up URL structure for production deployment to www.herculesv2.com:
+  - Removed "/water-system" prefix from all application routes for clean URLs
+  - Updated main application routes to load directly from root domain (/, /dashboard, /material, etc.)
+  - Added legacy route redirects to maintain backward compatibility with old "/water-system" URLs
+  - Updated sidebar navigation to use clean URLs without path prefixes
+  - Application now loads directly at https://www.herculesv2.com/dashboard instead of /water-system/dashboard
+  - Maintained existing facility routes (/facility/:id) for legacy Hercules functionality
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
