@@ -31,7 +31,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         >
           <source src={futuristicNeonVideo} type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40 dark:from-slate-950/30 dark:via-slate-950/20 dark:to-slate-950/40 light:from-white/20 light:via-white/10 light:to-white/30"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40 dark:from-slate-950/30 dark:via-slate-950/20 dark:to-slate-950/40 light:from-gray-100/5 light:via-transparent light:to-gray-100/10"></div>
       </div>
       {/* Sidebar */}
       <Sidebar 
