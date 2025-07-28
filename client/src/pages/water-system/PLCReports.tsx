@@ -410,39 +410,39 @@ interface FiltersProps {
 
 function ReportFilters({ filters, onFiltersChange, availableBins, availableBatches, availableLines }: FiltersProps) {
   return (
-    <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200 mb-6 light:shadow-md">
-      <CardHeader>
-        <CardTitle className="text-white light:text-gray-900 flex items-center gap-2">
-          <Filter className="h-5 w-5 text-cyan-400 light:text-blue-600" />
+    <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200 mb-4 light:shadow-md">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-white light:text-gray-900 flex items-center gap-2 text-lg">
+          <Filter className="h-4 w-4 text-cyan-400 light:text-blue-600" />
           Report Filters
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+      <CardContent className="pt-0">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
-            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Start Date</label>
+            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Start Date</label>
             <Input
               type="date"
               value={filters.startDate}
               onChange={(e) => onFiltersChange({ ...filters, startDate: e.target.value })}
-              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700"
+              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
             />
           </div>
           
           <div>
-            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">End Date</label>
+            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">End Date</label>
             <Input
               type="date"
               value={filters.endDate}
               onChange={(e) => onFiltersChange({ ...filters, endDate: e.target.value })}
-              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700"
+              className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
             />
           </div>
           
           <div>
-            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Production Lines</label>
+            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Production Lines</label>
             <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedLines: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700">
+              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
                 <SelectValue placeholder="All Lines" />
               </SelectTrigger>
               <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
@@ -455,9 +455,9 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
           </div>
           
           <div>
-            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Bins</label>
+            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Bins</label>
             <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedBins: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700">
+              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
                 <SelectValue placeholder="All Bins" />
               </SelectTrigger>
               <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
@@ -470,9 +470,9 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
           </div>
           
           <div>
-            <label className="text-slate-300 light:text-gray-700 text-sm mb-2 block">Batches</label>
+            <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Batches</label>
             <Select onValueChange={(value) => onFiltersChange({ ...filters, selectedBatches: value === 'all' ? [] : [value] })}>
-              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700">
+              <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
                 <SelectValue placeholder="All Batches" />
               </SelectTrigger>
               <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
@@ -494,7 +494,8 @@ function ReportFilters({ filters, onFiltersChange, availableBins, availableBatch
                 selectedLines: []
               })}
               variant="outline"
-              className="border-slate-600 light:border-gray-500 text-slate-300 light:text-gray-700 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800 bg-transparent light:bg-white"
+              size="sm"
+              className="border-slate-600 light:border-gray-500 text-slate-300 light:text-gray-700 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800 bg-transparent light:bg-white h-8"
             >
               Clear Filters
             </Button>
@@ -547,25 +548,25 @@ function PLCReportsContent() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2 flex items-center gap-3">
-            <Database className="h-8 w-8 text-cyan-400" />
+          <h1 className="text-2xl font-bold text-white light:text-gray-900 mb-1 flex items-center gap-2">
+            <Database className="h-6 w-6 text-cyan-400 light:text-blue-600" />
             PLC Production Reports
           </h1>
-          <p className="text-slate-300">
+          <p className="text-slate-300 light:text-gray-600 text-sm">
             Comprehensive production line reporting with Mix Line 1 & 2 integration
           </p>
         </div>
         
         <div className="flex gap-2">
-          <Button onClick={exportData} variant="outline" className="border-green-600 light:border-green-600 text-green-400 light:text-green-700 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-800 bg-transparent light:bg-white">
+          <Button onClick={exportData} variant="outline" size="sm" className="border-green-600 light:border-green-600 text-green-400 light:text-green-700 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-800 bg-transparent light:bg-white">
             <Download className="h-4 w-4 mr-2" />
             Export CSV
           </Button>
-          <Button onClick={() => window.print()} variant="outline" className="border-blue-600 light:border-blue-600 text-blue-400 light:text-blue-700 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-800 bg-transparent light:bg-white">
+          <Button onClick={() => window.print()} variant="outline" size="sm" className="border-blue-600 light:border-blue-600 text-blue-400 light:text-blue-700 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-800 bg-transparent light:bg-white">
             <Printer className="h-4 w-4 mr-2" />
             Print
           </Button>
@@ -606,71 +607,71 @@ function PLCReportsContent() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="daily" className="mt-6">
-          <Card className="bg-slate-800/30 border-slate-700">
-            <CardHeader>
-              <CardTitle className="text-white">Daily Production Summary</CardTitle>
-              <CardDescription className="text-slate-300">
+        <TabsContent value="daily" className="mt-3">
+          <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white light:text-gray-900 text-lg">Daily Production Summary</CardTitle>
+              <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
                 Daily aggregated production data from Mix Line 1 & 2 ({filteredData.length} records)
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <ProductSummaryTable data={dailyData} />
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="weekly" className="mt-6">
-          <Card className="bg-slate-800/30 border-slate-700">
-            <CardHeader>
-              <CardTitle className="text-white">Weekly Production Summary</CardTitle>
-              <CardDescription className="text-slate-300">
+        <TabsContent value="weekly" className="mt-3">
+          <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white light:text-gray-900 text-lg">Weekly Production Summary</CardTitle>
+              <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
                 Weekly aggregated production data from Mix Line 1 & 2 ({filteredData.length} records)
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <ProductSummaryTable data={weeklyData} />
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="monthly" className="mt-6">
-          <Card className="bg-slate-800/30 border-slate-700">
-            <CardHeader>
-              <CardTitle className="text-white">Monthly Production Summary</CardTitle>
-              <CardDescription className="text-slate-300">
+        <TabsContent value="monthly" className="mt-3">
+          <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white light:text-gray-900 text-lg">Monthly Production Summary</CardTitle>
+              <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
                 Monthly aggregated production data from Mix Line 1 & 2 ({filteredData.length} records)
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <ProductSummaryTable data={monthlyData} />
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="detailed" className="mt-6">
-          <Card className="bg-slate-800/30 border-slate-700">
-            <CardHeader>
-              <CardTitle className="text-white">Detailed Batch Report</CardTitle>
-              <CardDescription className="text-slate-300">
+        <TabsContent value="detailed" className="mt-3">
+          <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white light:text-gray-900 text-lg">Detailed Batch Report</CardTitle>
+              <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
                 Complete batch-level data with all Mix Line information ({filteredData.length} records)
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <DetailedReportTable data={filteredData} reportType="detailed" />
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="material" className="mt-6">
-          <Card className="bg-slate-800/30 border-slate-700">
-            <CardHeader>
-              <CardTitle className="text-white">Material Consumption Analysis</CardTitle>
-              <CardDescription className="text-slate-300">
+        <TabsContent value="material" className="mt-3">
+          <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white light:text-gray-900 text-lg">Material Consumption Analysis</CardTitle>
+              <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
                 Material usage efficiency and consumption patterns ({filteredData.length} records)
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-0">
               <MaterialConsumptionTable data={materialData} />
             </CardContent>
           </Card>
