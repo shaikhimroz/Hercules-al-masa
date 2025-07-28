@@ -52,9 +52,11 @@ const bulkLineData = [
 ]
 
 const ptLineData = [
-  { id: 1, orderNumber: 'PT-001', truckId: 'TRK-4444', product: 'Processed Feed', quantity: '29T', destination: 'Regional Hub', status: 'Loading', timestamp: '2025-01-28 11:00' },
-  { id: 2, orderNumber: 'PT-002', truckId: 'TRK-5555', product: 'Special Mix', quantity: '32T', destination: 'Premium Farms', status: 'Completed', timestamp: '2025-01-28 09:15' },
-  { id: 3, orderNumber: 'PT-003', truckId: 'TRK-6666', product: 'Custom Blend', quantity: '27T', destination: 'Custom Client', status: 'Scheduled', timestamp: '2025-01-28 17:30' }
+  { id: 1, badgeNo: 'B024', sourceMaterialCode: 'PT-001A', feed: 'Premium Feed A', recipeName: 'PTRecipe_01', recipeSet: 'PT-SET-001', recipeQuantity: '29000', recipeQuantityConsumed: '28200', weightInv: '28500', weightWt: '28800', weightOn: '29100', productionLine: 'PT-LINE-A', batchNo: 'BATCH-001', qualityGrade: 'Grade-A' },
+  { id: 2, badgeNo: 'B025', sourceMaterialCode: 'PT-002B', feed: 'Special Mix B', recipeName: 'PTRecipe_02', recipeSet: 'PT-SET-002', recipeQuantity: '32000', recipeQuantityConsumed: '31400', weightInv: '31700', weightWt: '32100', weightOn: '32300', productionLine: 'PT-LINE-B', batchNo: 'BATCH-002', qualityGrade: 'Grade-B' },
+  { id: 3, badgeNo: 'B026', sourceMaterialCode: 'PT-003C', feed: 'Custom Blend C', recipeName: 'PTRecipe_03', recipeSet: 'PT-SET-003', recipeQuantity: '27000', recipeQuantityConsumed: '26300', weightInv: '26600', weightWt: '27200', weightOn: '27400', productionLine: 'PT-LINE-C', batchNo: 'BATCH-003', qualityGrade: 'Grade-A' },
+  { id: 4, badgeNo: 'B027', sourceMaterialCode: 'PT-004D', feed: 'Advanced Mix D', recipeName: 'PTRecipe_04', recipeSet: 'PT-SET-004', recipeQuantity: '35000', recipeQuantityConsumed: '34100', weightInv: '34500', weightWt: '34900', weightOn: '35200', productionLine: 'PT-LINE-D', batchNo: 'BATCH-004', qualityGrade: 'Grade-A' },
+  { id: 5, badgeNo: 'B028', sourceMaterialCode: 'PT-005E', feed: 'Standard Mix E', recipeName: 'PTRecipe_05', recipeSet: 'PT-SET-005', recipeQuantity: '24000', recipeQuantityConsumed: '23400', weightInv: '23700', weightWt: '24100', weightOn: '24300', productionLine: 'PT-LINE-E', batchNo: 'BATCH-005', qualityGrade: 'Grade-B' }
 ]
 
 const getStatusColor = (status: string) => {
@@ -273,6 +275,81 @@ const renderBulkLineTable = (data: any[], title: string) => (
   </div>
 )
 
+// Helper function to render table for PT line
+const renderPTLineTable = (data: any[], title: string) => (
+  <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
+    <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
+      <h3 className="text-lg font-semibold text-white light:text-gray-900">{title}</h3>
+    </div>
+    <div className="p-6">
+      <div className="rounded-md border border-slate-700/30 light:border-gray-200">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
+              <TableHead className="text-white light:text-gray-900 font-semibold">Badge No</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Source Material Code</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Feed</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Name</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Set</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Quantity</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Quantity_CONSUMED</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Weight_INV</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Weight_WT</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Weight_ON</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Production_Line</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Batch_No</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Quality_Grade</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((item) => (
+              <TableRow key={item.id} className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors">
+                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.badgeNo}</TableCell>
+                <TableCell className="text-white light:text-gray-900">{item.sourceMaterialCode}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.feed}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.recipeName}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.recipeSet}</TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 light:bg-yellow-100 border border-yellow-500/20 light:border-yellow-300 text-yellow-400 light:text-yellow-600">
+                    {item.recipeQuantity}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 light:bg-orange-100 border border-orange-500/20 light:border-orange-300 text-orange-400 light:text-orange-600">
+                    {item.recipeQuantityConsumed}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 light:bg-blue-100 border border-blue-500/20 light:border-blue-300 text-blue-400 light:text-blue-600">
+                    {item.weightInv}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 light:bg-purple-100 border border-purple-500/20 light:border-purple-300 text-purple-400 light:text-purple-600">
+                    {item.weightWt}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 light:bg-green-100 border border-green-500/20 light:border-green-300 text-green-400 light:text-green-600">
+                    {item.weightOn}
+                  </span>
+                </TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.productionLine}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.batchNo}</TableCell>
+                <TableCell>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${item.qualityGrade === 'Grade-A' ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100 border-green-500/20 light:border-green-300' : 'text-yellow-400 light:text-yellow-600 bg-yellow-500/10 light:bg-yellow-100 border-yellow-500/20 light:border-yellow-300'}`}>
+                    {item.qualityGrade}
+                  </span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  </div>
+)
+
 export function Orders() {
   return (
     <WaterSystemLayout 
@@ -321,7 +398,7 @@ export function Orders() {
           </TabsContent>
 
           <TabsContent value="pt-line" className="space-y-4">
-            {renderOutloadingTable(ptLineData, "PT Line Orders")}
+            {renderPTLineTable(ptLineData, "PT Line Orders")}
           </TabsContent>
         </Tabs>
       </div>
