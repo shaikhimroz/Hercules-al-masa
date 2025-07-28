@@ -26,11 +26,11 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           loop
           muted
           playsInline
-          className="w-full h-full object-cover opacity-70 light:opacity-50"
+          className="w-full h-full object-cover opacity-70 light:opacity-80"
         >
           <source src={futuristicNeonVideo} type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40 light:from-white/60 light:via-white/40 light:to-white/70"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40 light:from-white/20 light:via-white/10 light:to-white/30"></div>
       </div>
       {/* Sidebar */}
       <Sidebar 
