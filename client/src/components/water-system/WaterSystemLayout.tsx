@@ -3,6 +3,7 @@ import { Sidebar } from './Sidebar'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
+import { useTheme } from '@/contexts/ThemeContext'
 import futuristicNeonVideo from '@assets/20250725_1923_Futuristic Neon Serenity_simple_compose_01k112wfdvfd5v7jndrbpsca92_1753707277024.mp4'
 
 
@@ -14,6 +15,7 @@ interface WaterSystemLayoutProps {
 
 export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const { theme } = useTheme()
 
   return (
     <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
@@ -22,18 +24,25 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
       {/* Futuristic Video Background */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <video
+          key={theme} 
           autoPlay
           loop
           muted
           playsInline
-          className="w-full h-full object-cover opacity-70"
+          className="w-full h-full object-cover"
+          style={{ 
+            opacity: theme === 'dark' ? 0.7 : 0.8,
+            filter: theme === 'light' ? 'brightness(0.8) contrast(1.2)' : 'none'
+          }}
         >
           <source src={futuristicNeonVideo} type="video/mp4" />
         </video>
-        {/* Dark mode overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40 dark:block hidden"></div>
-        {/* Light mode overlay - much lighter */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/5 via-transparent to-white/5 dark:hidden block"></div>
+        {theme === 'dark' && (
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40"></div>
+        )}
+        {theme === 'light' && (
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-gray-50/20"></div>
+        )}
       </div>
       {/* Sidebar */}
       <Sidebar 
