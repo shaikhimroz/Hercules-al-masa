@@ -44,9 +44,11 @@ const outloading3Data = [
 ]
 
 const bulkLineData = [
-  { id: 1, orderNumber: 'BL-001', truckId: 'TRK-1111', product: 'Bulk Grain', quantity: '50T', destination: 'Export Terminal', status: 'Loading', timestamp: '2025-01-28 10:30' },
-  { id: 2, orderNumber: 'BL-002', truckId: 'TRK-2222', product: 'Raw Material', quantity: '45T', destination: 'Processing Plant', status: 'Completed', timestamp: '2025-01-28 08:00' },
-  { id: 3, orderNumber: 'BL-003', truckId: 'TRK-3333', product: 'Feed Ingredient', quantity: '38T', destination: 'Distributor A', status: 'Preparing', timestamp: '2025-01-28 16:00' }
+  { id: 1, badgeNo: 'B019', sourceMaterialCode: 'BG-001', feed: 'Bulk Grain Mix', recipeName: 'BulkRecipe_01', recipeSet: 'R-SET-001', recipeQuantity: '50000', recipeQuantityConsumed: '48500', weightInv: '49200', weightWt: '49800', weightOn: '50100' },
+  { id: 2, badgeNo: 'B020', sourceMaterialCode: 'RM-002', feed: 'Raw Material Blend', recipeName: 'BulkRecipe_02', recipeSet: 'R-SET-002', recipeQuantity: '45000', recipeQuantityConsumed: '44200', weightInv: '44800', weightWt: '45200', weightOn: '45500' },
+  { id: 3, badgeNo: 'B021', sourceMaterialCode: 'FI-003', feed: 'Feed Ingredient Mix', recipeName: 'BulkRecipe_03', recipeSet: 'R-SET-003', recipeQuantity: '38000', recipeQuantityConsumed: '37100', weightInv: '37600', weightWt: '38200', weightOn: '38400' },
+  { id: 4, badgeNo: 'B022', sourceMaterialCode: 'PM-004', feed: 'Premium Mix', recipeName: 'BulkRecipe_04', recipeSet: 'R-SET-004', recipeQuantity: '42000', recipeQuantityConsumed: '41300', weightInv: '41800', weightWt: '42100', weightOn: '42300' },
+  { id: 5, badgeNo: 'B023', sourceMaterialCode: 'SM-005', feed: 'Standard Mix', recipeName: 'BulkRecipe_05', recipeSet: 'R-SET-005', recipeQuantity: '35000', recipeQuantityConsumed: '34500', weightInv: '34800', weightWt: '35100', weightOn: '35200' }
 ]
 
 const ptLineData = [
@@ -206,6 +208,71 @@ const renderOutloadingTable = (data: any[], title: string) => (
   </div>
 )
 
+// Helper function to render table for bulk line
+const renderBulkLineTable = (data: any[], title: string) => (
+  <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
+    <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
+      <h3 className="text-lg font-semibold text-white light:text-gray-900">{title}</h3>
+    </div>
+    <div className="p-6">
+      <div className="rounded-md border border-slate-700/30 light:border-gray-200">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
+              <TableHead className="text-white light:text-gray-900 font-semibold">Badge No</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Source Material Code</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Feed</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Name</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Set</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Quantity</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Recipe_Quantity_CONSUMED</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Weight_INV</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Weight_WT</TableHead>
+              <TableHead className="text-white light:text-gray-900 font-semibold">Weight_ON</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((item) => (
+              <TableRow key={item.id} className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors">
+                <TableCell className="text-cyan-400 light:text-blue-600 font-medium">{item.badgeNo}</TableCell>
+                <TableCell className="text-white light:text-gray-900">{item.sourceMaterialCode}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.feed}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.recipeName}</TableCell>
+                <TableCell className="text-slate-300 light:text-gray-700">{item.recipeSet}</TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 light:bg-yellow-100 border border-yellow-500/20 light:border-yellow-300 text-yellow-400 light:text-yellow-600">
+                    {item.recipeQuantity}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 light:bg-orange-100 border border-orange-500/20 light:border-orange-300 text-orange-400 light:text-orange-600">
+                    {item.recipeQuantityConsumed}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 light:bg-blue-100 border border-blue-500/20 light:border-blue-300 text-blue-400 light:text-blue-600">
+                    {item.weightInv}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-500/10 light:bg-purple-100 border border-purple-500/20 light:border-purple-300 text-purple-400 light:text-purple-600">
+                    {item.weightWt}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-500/10 light:bg-green-100 border border-green-500/20 light:border-green-300 text-green-400 light:text-green-600">
+                    {item.weightOn}
+                  </span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  </div>
+)
+
 export function Orders() {
   return (
     <WaterSystemLayout 
@@ -250,7 +317,7 @@ export function Orders() {
           </TabsContent>
 
           <TabsContent value="bulk-line" className="space-y-4">
-            {renderOutloadingTable(bulkLineData, "Bulk Line Orders")}
+            {renderBulkLineTable(bulkLineData, "Bulk Line Orders")}
           </TabsContent>
 
           <TabsContent value="pt-line" className="space-y-4">
