@@ -19,7 +19,7 @@ import Material from "./pages/water-system/Material";
 import { Microdosing } from "./pages/water-system/Microdosing";
 import Storage from "./pages/water-system/Storage";
 import Production from "./pages/water-system/Production";
-import { Orders } from "./pages/water-system/Orders";
+import { Recipes } from "./pages/water-system/Recipes";
 import { RFID } from "./pages/water-system/RFID";
 import { Weighbridge } from "./pages/water-system/Weighbridge";
 import { Alarms } from "./pages/water-system/Alarms";
@@ -37,7 +37,7 @@ function Router() {
       <Route path="/microdosing" component={Microdosing} />
       <Route path="/storage" component={Storage} />
       <Route path="/production" component={Production} />
-      <Route path="/orders" component={Orders} />
+      <Route path="/recipes" component={Recipes} />
       <Route path="/rfid" component={RFID} />
       <Route path="/weighbridge" component={Weighbridge} />
       <Route path="/alarms" component={Alarms} />
@@ -52,7 +52,8 @@ function Router() {
       <Route path="/water-system/microdosing" component={() => { window.location.href = '/microdosing'; return null; }} />
       <Route path="/water-system/storage" component={() => { window.location.href = '/storage'; return null; }} />
       <Route path="/water-system/production" component={() => { window.location.href = '/production'; return null; }} />
-      <Route path="/water-system/orders" component={() => { window.location.href = '/orders'; return null; }} />
+      <Route path="/water-system/orders" component={() => { window.location.href = '/recipes'; return null; }} />
+      <Route path="/orders" component={() => { window.location.href = '/recipes'; return null; }} />
       <Route path="/water-system/rfid" component={() => { window.location.href = '/rfid'; return null; }} />
       <Route path="/water-system/weighbridge" component={() => { window.location.href = '/weighbridge'; return null; }} />
       <Route path="/water-system/alarms" component={() => { window.location.href = '/alarms'; return null; }} />

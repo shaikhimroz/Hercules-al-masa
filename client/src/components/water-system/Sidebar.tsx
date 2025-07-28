@@ -5,7 +5,7 @@ import {
   Package, 
   Database, 
   Factory, 
-  Truck, 
+  BookOpen, 
   Radio, 
   Scale, 
   Bell,
@@ -48,10 +48,10 @@ const menuItems = [
     description: 'Production Management'
   },
   { 
-    path: '/orders', 
-    icon: Truck, 
-    label: 'Orders',
-    description: 'Orders Management'
+    path: '/recipes', 
+    icon: BookOpen, 
+    label: 'Recipes',
+    description: 'Batch Recipe Management'
   },
   { 
     path: '/microdosing', 
