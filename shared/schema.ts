@@ -122,6 +122,29 @@ export const materials = pgTable("materials", {
   status: text("status").notNull().default('In Stock'), // 'In Stock', 'Low Stock', 'Critical', 'Out of Stock'
   supplier: text("supplier"),
   description: text("description"),
+  binLocation: text("bin_location"),
+  binCapacity: real("bin_capacity"),
+  binType: text("bin_type"), // 'standard', 'hazmat', 'refrigerated', 'bulk'
+  warehouseZone: text("warehouse_zone"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Storage Bins Configuration
+export const storageBins = pgTable("storage_bins", {
+  id: serial("id").primaryKey(),
+  binCode: text("bin_code").notNull().unique(),
+  binType: text("bin_type").notNull(), // 'standard', 'hazmat', 'refrigerated', 'bulk'
+  capacity: real("capacity").notNull(),
+  currentOccupancy: real("current_occupancy").default(0),
+  warehouseZone: text("warehouse_zone").notNull(),
+  aisle: text("aisle"),
+  row: text("row"),
+  shelf: text("shelf"),
+  isActive: boolean("is_active").default(true),
+  temperatureControlled: boolean("temperature_controlled").default(false),
+  hazmatCertified: boolean("hazmat_certified").default(false),
+  maxWeight: real("max_weight"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -132,8 +155,18 @@ export const insertMaterialSchema = createInsertSchema(materials).omit({
   updatedAt: true,
 });
 
+export const insertStorageBinSchema = createInsertSchema(storageBins).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const updateMaterialSchema = insertMaterialSchema.partial();
+export const updateStorageBinSchema = insertStorageBinSchema.partial();
 
 export type Material = typeof materials.$inferSelect;
 export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
 export type UpdateMaterial = z.infer<typeof updateMaterialSchema>;
+export type StorageBin = typeof storageBins.$inferSelect;
+export type InsertStorageBin = z.infer<typeof insertStorageBinSchema>;
+export type UpdateStorageBin = z.infer<typeof updateStorageBinSchema>;

@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayout'
 import { KPICard } from '../../components/water-system/KPICard'
-import { Search, Filter, Plus, AlertTriangle, CheckCircle, XCircle, Clock, Edit, Trash2 } from 'lucide-react'
+import { Search, Filter, Plus, AlertTriangle, CheckCircle, XCircle, Clock, Edit, Trash2, Package, Settings, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from '@/lib/queryClient'
-import { type Material, type InsertMaterial, type UpdateMaterial } from '@shared/schema'
+import { type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin } from '@shared/schema'
 import { MaterialForm } from '../../components/water-system/MaterialForm'
 import { 
   Dialog, 
@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/hooks/use-toast'
 
 const getStatusColor = (status: string) => {
@@ -59,6 +60,10 @@ export function Material() {
   const [filterType, setFilterType] = useState('All')
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null)
+  const [activeTab, setActiveTab] = useState('materials')
+  const [binSearchTerm, setBinSearchTerm] = useState('')
+  const [isCreateBinDialogOpen, setIsCreateBinDialogOpen] = useState(false)
+  const [editingBin, setEditingBin] = useState<StorageBin | null>(null)
   
   const { toast } = useToast()
   const queryClient = useQueryClient()
