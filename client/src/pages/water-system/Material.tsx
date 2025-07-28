@@ -155,7 +155,7 @@ export function Material() {
       <div className="space-y-6">
         
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-6 gap-4">
           <KPICard
             title="TOTAL MATERIALS"
             value={totalMaterials.toString()}
@@ -197,14 +197,6 @@ export function Material() {
             chartType="line"
           />
           <KPICard
-            title="URGENT STOCK"
-            value="3"
-            subtitle="Reorder Required"
-            icon="activity"
-            color="orange"
-            chartType="circle"
-          />
-          <KPICard
             title="EXPIRED ITEMS"
             value="1"
             subtitle="Requires Attention"
@@ -214,8 +206,22 @@ export function Material() {
           />
         </div>
 
-        {/* Material Management Table */}
-        <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm">
+        {/* Tabbed Interface */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-slate-800/50">
+            <TabsTrigger value="materials" className="flex items-center gap-2">
+              <Package className="h-4 w-4" />
+              Material Inventory
+            </TabsTrigger>
+            <TabsTrigger value="bins" className="flex items-center gap-2">
+              <Settings className="h-4 w-4" />
+              Bin Configuration
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="materials" className="mt-6">
+            {/* Material Management Table */}
+            <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm">
           
           {/* Table Header */}
           <div className="p-6 border-b border-slate-700/30">
@@ -374,7 +380,43 @@ export function Material() {
             </table>
           </div>
           )}
-        </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="bins" className="mt-6">
+            {/* Bin Configuration Interface */}
+            <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm">
+              <div className="p-6 border-b border-slate-700/30">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-white">Storage Bin Configuration</h3>
+                  <Button className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Bin
+                  </Button>
+                </div>
+                
+                <div className="flex items-center space-x-4">
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      placeholder="Search bins by code or location..."
+                      value={binSearchTerm}
+                      onChange={(e) => setBinSearchTerm(e.target.value)}
+                      className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-8 text-center text-slate-400">
+                <MapPin className="h-12 w-12 mx-auto mb-4 text-slate-500" />
+                <h3 className="text-lg font-medium text-white mb-2">Bin Configuration</h3>
+                <p className="text-slate-400 mb-4">Configure storage bins, warehouse zones, and material assignments</p>
+                <p className="text-sm text-slate-500">Coming Soon: Full bin management interface with capacity tracking and zone mapping</p>
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </WaterSystemLayout>
   )
