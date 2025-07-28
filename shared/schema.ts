@@ -108,3 +108,32 @@ export type DashboardWidget = typeof dashboardWidgets.$inferSelect;
 export type InsertDashboardWidget = z.infer<typeof insertDashboardWidgetSchema>;
 export type AdminConfig = typeof adminConfig.$inferSelect;
 export type InsertAdminConfig = z.infer<typeof insertAdminConfigSchema>;
+
+// Materials Management
+export const materials = pgTable("materials", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  code: text("code").notNull().unique(),
+  type: text("type").notNull(), // 'Raw Material', 'Treated Material', 'Finished Product'
+  stock: real("stock").notNull().default(0),
+  unit: text("unit").notNull(), // 'KG', 'L', 'Units', etc.
+  cost: real("cost").notNull().default(0),
+  reorderLevel: real("reorder_level").notNull().default(0),
+  status: text("status").notNull().default('In Stock'), // 'In Stock', 'Low Stock', 'Critical', 'Out of Stock'
+  supplier: text("supplier"),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMaterialSchema = createInsertSchema(materials).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateMaterialSchema = insertMaterialSchema.partial();
+
+export type Material = typeof materials.$inferSelect;
+export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
+export type UpdateMaterial = z.infer<typeof updateMaterialSchema>;

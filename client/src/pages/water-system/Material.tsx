@@ -1,65 +1,32 @@
 import React, { useState } from 'react'
 import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayout'
 import { KPICard } from '../../components/water-system/KPICard'
-import { Search, Filter, Plus, AlertTriangle, CheckCircle, XCircle, Clock } from 'lucide-react'
+import { Search, Filter, Plus, AlertTriangle, CheckCircle, XCircle, Clock, Edit, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-
-// Mock material data
-const materials = [
-  {
-    id: 'MAT-001',
-    name: 'Mixed Acid',
-    code: 'MAT-001',
-    type: 'Raw Material',
-    stock: 15000,
-    unit: 'KG',
-    cost: 5.5,
-    reorderLevel: 10000,
-    status: 'In Stock',
-    supplier: 'Chemical Corp',
-    lastUpdated: '2025-01-24T10:30:00Z'
-  },
-  {
-    id: 'MAT-002',
-    name: 'Corn Meal',
-    code: 'CNO-001',
-    type: 'Raw Material',
-    stock: 8500,
-    unit: 'KG',
-    cost: 1.25,
-    reorderLevel: 5000,
-    status: 'Low Stock',
-    supplier: 'Farm Supply Co',
-    lastUpdated: '2025-01-24T09:15:00Z'
-  },
-  {
-    id: 'MAT-003',
-    name: 'Sodium Acid',
-    code: 'SCA-002',
-    type: 'Treated Material',
-    stock: 2300,
-    unit: 'L',
-    cost: 12.8,
-    reorderLevel: 3000,
-    status: 'Critical',
-    supplier: 'Industrial Chemicals Ltd',
-    lastUpdated: '2025-01-24T08:45:00Z'
-  },
-  {
-    id: 'MAT-004',
-    name: 'Filter Media',
-    code: 'MH-004',
-    type: 'Raw Material',
-    stock: 450,
-    unit: 'Units',
-    cost: 45.0,
-    reorderLevel: 200,
-    status: 'In Stock',
-    supplier: 'Filter Systems Inc',
-    lastUpdated: '2025-01-24T07:20:00Z'
-  }
-]
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiRequest } from '@/lib/queryClient'
+import { type Material, type InsertMaterial, type UpdateMaterial } from '@shared/schema'
+import { MaterialForm } from '../../components/water-system/MaterialForm'
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger 
+} from '@/components/ui/dialog'
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import { useToast } from '@/hooks/use-toast'
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -90,6 +57,76 @@ const getStatusIcon = (status: string) => {
 export function Material() {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterType, setFilterType] = useState('All')
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [editingMaterial, setEditingMaterial] = useState<Material | null>(null)
+  
+  const { toast } = useToast()
+  const queryClient = useQueryClient()
+
+  // Fetch materials
+  const { data: materials = [], isLoading } = useQuery({
+    queryKey: ['/api/materials'],
+  })
+
+  // Create material mutation
+  const createMaterial = useMutation({
+    mutationFn: (data: InsertMaterial) => apiRequest('/api/materials', 'POST', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/materials'] })
+      setIsCreateDialogOpen(false)
+      toast({
+        title: 'Success',
+        description: 'Material created successfully',
+      })
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to create material',
+        variant: 'destructive',
+      })
+    }
+  })
+
+  // Update material mutation
+  const updateMaterial = useMutation({
+    mutationFn: ({ id, ...data }: UpdateMaterial & { id: number }) => 
+      apiRequest(`/api/materials/${id}`, 'PATCH', data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/materials'] })
+      setEditingMaterial(null)
+      toast({
+        title: 'Success',
+        description: 'Material updated successfully',
+      })
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to update material',
+        variant: 'destructive',
+      })
+    }
+  })
+
+  // Delete material mutation
+  const deleteMaterial = useMutation({
+    mutationFn: (id: number) => apiRequest(`/api/materials/${id}`, 'DELETE', {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/materials'] })
+      toast({
+        title: 'Success',
+        description: 'Material deleted successfully',
+      })
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to delete material',
+        variant: 'destructive',
+      })
+    }
+  })
 
   const filteredMaterials = materials.filter(material => {
     const matchesSearch = material.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -97,6 +134,13 @@ export function Material() {
     const matchesFilter = filterType === 'All' || material.type === filterType
     return matchesSearch && matchesFilter
   })
+
+  // Calculate KPIs
+  const totalMaterials = materials.length
+  const inStockCount = materials.filter(m => m.status === 'In Stock').length
+  const lowStockCount = materials.filter(m => m.status === 'Low Stock').length
+  const criticalStockCount = materials.filter(m => m.status === 'Critical').length
+  const totalValue = materials.reduce((sum, m) => sum + (m.stock * m.cost), 0)
 
   return (
     <WaterSystemLayout 
@@ -106,22 +150,46 @@ export function Material() {
       <div className="space-y-6">
         
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <KPICard
-            title="ACTIVE MATERIALS"
-            value="29.9K"
-            subtitle="Programs & Recipes"
+            title="TOTAL MATERIALS"
+            value={totalMaterials.toString()}
+            subtitle="Active Materials"
             icon="activity"
             color="blue"
             chartType="line"
           />
           <KPICard
-            title="IN STOCK ITEMS"
-            value="29.9K"
-            subtitle="Ready to Handling"
+            title="IN STOCK"
+            value={inStockCount.toString()}
+            subtitle="Available Items"
             icon="gauge"
             color="green"
             chartType="bar"
+          />
+          <KPICard
+            title="LOW STOCK"
+            value={lowStockCount.toString()}
+            subtitle="Need Reorder"
+            icon="activity"
+            color="orange"
+            chartType="gauge"
+          />
+          <KPICard
+            title="CRITICAL"
+            value={criticalStockCount.toString()}
+            subtitle="Urgent Action"
+            icon="gauge"
+            color="orange"
+            chartType="bar"
+          />
+          <KPICard
+            title="TOTAL VALUE"
+            value={`$${(totalValue / 1000).toFixed(1)}K`}
+            subtitle="Inventory Worth"
+            icon="activity"
+            color="purple"
+            chartType="line"
           />
           <KPICard
             title="URGENT STOCK"
@@ -147,11 +215,25 @@ export function Material() {
           {/* Table Header */}
           <div className="p-6 border-b border-slate-700/30">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-white">Material Management</h3>
-              <Button className="bg-cyan-600 hover:bg-cyan-700 text-white">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Material
-              </Button>
+              <h3 className="text-lg font-semibold text-white">Material Inventory</h3>
+              <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Material
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl bg-slate-900 border-slate-700">
+                  <DialogHeader>
+                    <DialogTitle className="text-white">Add New Material</DialogTitle>
+                  </DialogHeader>
+                  <MaterialForm
+                    onSubmit={(data: InsertMaterial) => createMaterial.mutate(data)}
+                    onCancel={() => setIsCreateDialogOpen(false)}
+                    isLoading={createMaterial.isPending}
+                  />
+                </DialogContent>
+              </Dialog>
             </div>
             
             {/* Search and Filters */}
@@ -159,73 +241,134 @@ export function Material() {
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
-                  placeholder="Search materials..."
+                  placeholder="Search materials by name or code..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
                 />
               </div>
-              <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
-                <Filter className="h-4 w-4 mr-2" />
-                All Filters
-              </Button>
-              <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800">
-                All Types
-              </Button>
+              <select
+                value={filterType}
+                onChange={(e) => setFilterType(e.target.value)}
+                className="px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-md text-white"
+              >
+                <option value="All">All Types</option>
+                <option value="Raw Material">Raw Material</option>
+                <option value="Treated Material">Treated Material</option>
+                <option value="Finished Product">Finished Product</option>
+              </select>
             </div>
           </div>
           
           {/* Table Content */}
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-slate-700/30">
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Material</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Code</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Type</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Stock</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Unit</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Cost/Unit</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Status</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Supplier</th>
-                  <th className="text-left p-4 text-sm font-medium text-slate-300">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredMaterials.map((material) => (
-                  <tr key={material.id} className="border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors">
-                    <td className="p-4">
-                      <div className="font-medium text-white">{material.name}</div>
-                    </td>
-                    <td className="p-4 text-slate-300">{material.code}</td>
-                    <td className="p-4 text-slate-300">{material.type}</td>
-                    <td className="p-4">
-                      <div className="font-medium text-white">{material.stock.toLocaleString()}</div>
-                    </td>
-                    <td className="p-4 text-slate-300">{material.unit}</td>
-                    <td className="p-4 text-slate-300">${material.cost}</td>
-                    <td className="p-4">
-                      <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(material.status)}`}>
-                        {getStatusIcon(material.status)}
-                        <span className="ml-1">{material.status}</span>
-                      </div>
-                    </td>
-                    <td className="p-4 text-slate-300">{material.supplier}</td>
-                    <td className="p-4">
-                      <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm" className="text-cyan-400 hover:bg-cyan-400/10">
-                          View
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-slate-400 hover:bg-slate-700/50">
-                          Edit
-                        </Button>
-                      </div>
+          {isLoading ? (
+            <div className="p-8 text-center text-slate-400">Loading materials...</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gradient-to-r from-cyan-900/30 to-blue-900/30 border-b border-slate-700/30">
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Material</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Code</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Type</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Stock</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Unit</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Cost/Unit</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Status</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Supplier</th>
+                    <th className="text-left p-4 text-sm font-medium text-cyan-300">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredMaterials.map((material, index) => (
+                    <tr key={material.id} className={`border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors ${index % 2 === 0 ? 'bg-slate-900/20' : 'bg-slate-800/20'}`}>
+                      <td className="p-4">
+                        <div className="font-medium text-white">{material.name}</div>
+                        <div className="text-xs text-slate-400">{material.description}</div>
+                      </td>
+                      <td className="p-4 text-slate-300 font-mono">{material.code}</td>
+                      <td className="p-4 text-slate-300">{material.type}</td>
+                      <td className="p-4">
+                        <div className="font-medium text-white">{material.stock.toLocaleString()}</div>
+                        {material.stock < material.reorderLevel && (
+                          <div className="text-xs text-orange-400">Below reorder level</div>
+                        )}
+                      </td>
+                      <td className="p-4 text-slate-300">{material.unit}</td>
+                      <td className="p-4 text-slate-300">${material.cost.toFixed(2)}</td>
+                      <td className="p-4">
+                        <div className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(material.status)}`}>
+                          {getStatusIcon(material.status)}
+                          <span className="ml-1">{material.status}</span>
+                        </div>
+                      </td>
+                      <td className="p-4 text-slate-300">{material.supplier || 'N/A'}</td>
+                      <td className="p-4">
+                        <div className="flex items-center space-x-2">
+                          <Dialog open={editingMaterial?.id === material.id} onOpenChange={(open) => !open && setEditingMaterial(null)}>
+                            <DialogTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="text-cyan-400 hover:bg-cyan-400/10"
+                                onClick={() => setEditingMaterial(material)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-2xl bg-slate-900 border-slate-700">
+                              <DialogHeader>
+                                <DialogTitle className="text-white">Edit Material</DialogTitle>
+                              </DialogHeader>
+                              <MaterialForm
+                                material={material}
+                                onSubmit={(data: InsertMaterial) => updateMaterial.mutate({ id: material.id, ...data })}
+                                onCancel={() => setEditingMaterial(null)}
+                                isLoading={updateMaterial.isPending}
+                              />
+                            </DialogContent>
+                          </Dialog>
+                          
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="ghost" size="sm" className="text-red-400 hover:bg-red-400/10">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent className="bg-slate-900 border-slate-700">
+                              <AlertDialogHeader>
+                                <AlertDialogTitle className="text-white">Delete Material</AlertDialogTitle>
+                                <AlertDialogDescription className="text-slate-300">
+                                  Are you sure you want to delete "{material.name}"? This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel className="bg-slate-800 text-white border-slate-600">Cancel</AlertDialogCancel>
+                                <AlertDialogAction 
+                                  onClick={() => deleteMaterial.mutate(material.id)}
+                                  className="bg-red-600 hover:bg-red-700"
+                                  disabled={deleteMaterial.isPending}
+                                >
+                                  {deleteMaterial.isPending ? 'Deleting...' : 'Delete'}
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                     </td>
                   </tr>
                 ))}
+                {filteredMaterials.length === 0 && (
+                  <tr>
+                    <td colSpan={9} className="p-8 text-center text-slate-400">
+                      No materials found matching your criteria
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
+          )}
         </div>
       </div>
     </WaterSystemLayout>

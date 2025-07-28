@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema } from "@shared/schema";
+import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Facilities endpoints
@@ -288,6 +288,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(overview);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch dashboard overview" });
+    }
+  });
+
+  // Materials Management endpoints
+  app.get("/api/materials", async (req, res) => {
+    try {
+      const materials = await storage.getAllMaterials();
+      res.json(materials);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch materials" });
+    }
+  });
+
+  app.get("/api/materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const material = await storage.getMaterial(id);
+      
+      if (!material) {
+        return res.status(404).json({ message: "Material not found" });
+      }
+      
+      res.json(material);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch material" });
+    }
+  });
+
+  app.post("/api/materials", async (req, res) => {
+    try {
+      const materialData = insertMaterialSchema.parse(req.body);
+      const material = await storage.createMaterial(materialData);
+      res.status(201).json(material);
+    } catch (error) {
+      console.error('Material creation error:', error);
+      res.status(400).json({ message: "Invalid material data" });
+    }
+  });
+
+  app.patch("/api/materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = updateMaterialSchema.parse(req.body);
+      
+      const material = await storage.updateMaterial(id, updateData);
+      
+      if (!material) {
+        return res.status(404).json({ message: "Material not found" });
+      }
+      
+      res.json(material);
+    } catch (error) {
+      console.error('Material update error:', error);
+      res.status(400).json({ message: "Invalid material update data" });
+    }
+  });
+
+  app.delete("/api/materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteMaterial(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Material not found" });
+      }
+      
+      res.json({ message: "Material deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete material" });
     }
   });
 

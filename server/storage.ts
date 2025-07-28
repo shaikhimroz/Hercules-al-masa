@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -30,6 +30,13 @@ export interface IStorage {
   createAdminConfig(config: InsertAdminConfig): Promise<AdminConfig>;
   updateAdminConfig(id: number, updates: Partial<AdminConfig>): Promise<AdminConfig | undefined>;
   deleteAdminConfig(id: number): Promise<boolean>;
+  
+  // Materials Management
+  getAllMaterials(): Promise<Material[]>;
+  getMaterial(id: number): Promise<Material | undefined>;
+  createMaterial(material: InsertMaterial): Promise<Material>;
+  updateMaterial(id: number, updates: UpdateMaterial): Promise<Material | undefined>;
+  deleteMaterial(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -38,11 +45,13 @@ export class MemStorage implements IStorage {
   private alerts: Map<number, Alert>;
   private dashboardWidgets: Map<number, DashboardWidget>;
   private adminConfigs: Map<number, AdminConfig>;
+  private materials: Map<number, Material>;
   private currentFacilityId: number;
   private currentMetricId: number;
   private currentAlertId: number;
   private currentWidgetId: number;
   private currentAdminConfigId: number;
+  private currentMaterialId: number;
 
   constructor() {
     this.facilities = new Map();
@@ -50,11 +59,13 @@ export class MemStorage implements IStorage {
     this.alerts = new Map();
     this.dashboardWidgets = new Map();
     this.adminConfigs = new Map();
+    this.materials = new Map();
     this.currentFacilityId = 1;
     this.currentMetricId = 1;
     this.currentAlertId = 1;
     this.currentWidgetId = 1;
     this.currentAdminConfigId = 1;
+    this.currentMaterialId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
@@ -140,6 +151,80 @@ export class MemStorage implements IStorage {
         id,
         ...config,
         createdAt: new Date(),
+      });
+    });
+
+    // Initialize mock materials
+    const mockMaterials = [
+      {
+        name: 'Mixed Acid',
+        code: 'MAT-001',
+        type: 'Raw Material',
+        stock: 15000,
+        unit: 'KG',
+        cost: 5.5,
+        reorderLevel: 10000,
+        status: 'In Stock',
+        supplier: 'Chemical Corp',
+        description: 'Industrial grade mixed acid for water treatment'
+      },
+      {
+        name: 'Corn Meal',
+        code: 'CNO-001',
+        type: 'Raw Material',
+        stock: 8500,
+        unit: 'KG',
+        cost: 1.25,
+        reorderLevel: 5000,
+        status: 'Low Stock',
+        supplier: 'Farm Supply Co',
+        description: 'Organic corn meal for filtration process'
+      },
+      {
+        name: 'Sodium Acid',
+        code: 'SCA-002',
+        type: 'Treated Material',
+        stock: 2300,
+        unit: 'L',
+        cost: 12.8,
+        reorderLevel: 3000,
+        status: 'Critical',
+        supplier: 'Industrial Chemicals Ltd',
+        description: 'Sodium-based acid solution for pH adjustment'
+      },
+      {
+        name: 'Filter Media',
+        code: 'MH-004',
+        type: 'Raw Material',
+        stock: 450,
+        unit: 'Units',
+        cost: 45.0,
+        reorderLevel: 200,
+        status: 'In Stock',
+        supplier: 'Filter Systems Inc',
+        description: 'High-grade filter media for water purification'
+      },
+      {
+        name: 'Chlorine Solution',
+        code: 'CHL-005',
+        type: 'Treated Material',
+        stock: 12000,
+        unit: 'L',
+        cost: 8.2,
+        reorderLevel: 8000,
+        status: 'In Stock',
+        supplier: 'Chemical Corp',
+        description: 'Chlorine solution for water disinfection'
+      }
+    ];
+
+    mockMaterials.forEach(material => {
+      const id = this.currentMaterialId++;
+      this.materials.set(id, {
+        id,
+        ...material,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       });
     });
   }
@@ -298,6 +383,74 @@ export class MemStorage implements IStorage {
 
   async deleteAdminConfig(id: number): Promise<boolean> {
     return this.adminConfigs.delete(id);
+  }
+
+  // Materials Management Methods
+  async getAllMaterials(): Promise<Material[]> {
+    return Array.from(this.materials.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async getMaterial(id: number): Promise<Material | undefined> {
+    return this.materials.get(id);
+  }
+
+  async createMaterial(insertMaterial: InsertMaterial): Promise<Material> {
+    const id = this.currentMaterialId++;
+    
+    // Auto-calculate status based on stock levels
+    let status = 'In Stock';
+    if (insertMaterial.stock <= 0) {
+      status = 'Out of Stock';
+    } else if (insertMaterial.stock < insertMaterial.reorderLevel * 0.5) {
+      status = 'Critical';
+    } else if (insertMaterial.stock < insertMaterial.reorderLevel) {
+      status = 'Low Stock';
+    }
+
+    const material: Material = {
+      id,
+      ...insertMaterial,
+      status: insertMaterial.status || status,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.materials.set(id, material);
+    return material;
+  }
+
+  async updateMaterial(id: number, updates: UpdateMaterial): Promise<Material | undefined> {
+    const material = this.materials.get(id);
+    if (!material) return undefined;
+    
+    // Auto-calculate status if stock or reorderLevel is being updated
+    let status = material.status;
+    const newStock = updates.stock ?? material.stock;
+    const newReorderLevel = updates.reorderLevel ?? material.reorderLevel;
+    
+    if (updates.stock !== undefined || updates.reorderLevel !== undefined) {
+      if (newStock <= 0) {
+        status = 'Out of Stock';
+      } else if (newStock < newReorderLevel * 0.5) {
+        status = 'Critical';
+      } else if (newStock < newReorderLevel) {
+        status = 'Low Stock';
+      } else {
+        status = 'In Stock';
+      }
+    }
+
+    const updatedMaterial = { 
+      ...material, 
+      ...updates, 
+      status: updates.status || status,
+      updatedAt: new Date() 
+    };
+    this.materials.set(id, updatedMaterial);
+    return updatedMaterial;
+  }
+
+  async deleteMaterial(id: number): Promise<boolean> {
+    return this.materials.delete(id);
   }
 }
 
