@@ -71,16 +71,16 @@ const menuItems = [
     description: 'Alarms & Notifications'
   },
   { 
+    path: '/water-system/plc-reports', 
+    icon: Database, 
+    label: 'Historical Reports',
+    description: 'Production Line Reports & Analytics'
+  },
+  { 
     path: '/water-system/engineering', 
     icon: Settings, 
     label: 'Engineering',
     description: 'PLC Configuration & Field Management'
-  },
-  { 
-    path: '/water-system/plc-reports', 
-    icon: Database, 
-    label: 'PLC Reports',
-    description: 'Production Line Reports & Analytics'
   },
   { 
     path: '/water-system/admin', 
