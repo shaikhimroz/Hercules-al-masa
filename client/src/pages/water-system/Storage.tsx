@@ -1,9 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayout'
 import { KPICard } from '../../components/water-system/KPICard'
 import { AlertTriangle, CheckCircle, Clock, TrendingUp, Filter, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Mock storage tank data
 const tanks = [
@@ -189,6 +192,40 @@ const getLevelColor = (utilization: number) => {
 }
 
 export function Storage() {
+  const [filters, setFilters] = useState({
+    binName: '',
+    materialName: '',
+    materialCode: '',
+    hlActive: 'all',
+    lockActive: 'all'
+  })
+
+  // Get unique values for filter options
+  const uniqueMaterials = [...new Set(binMaterials.map(item => item.materialName))].sort()
+  const uniqueCodes = [...new Set(binMaterials.map(item => item.materialCode))].sort()
+  const uniqueBins = [...new Set(binMaterials.map(item => item.binName))].sort()
+
+  // Filter the data based on current filters
+  const filteredBinMaterials = binMaterials.filter(item => {
+    return (
+      (filters.binName === '' || item.binName.toLowerCase().includes(filters.binName.toLowerCase())) &&
+      (filters.materialName === 'all' || filters.materialName === '' || item.materialName === filters.materialName) &&
+      (filters.materialCode === 'all' || filters.materialCode === '' || item.materialCode === filters.materialCode) &&
+      (filters.hlActive === 'all' || (filters.hlActive === 'true' ? item.hlActive : !item.hlActive)) &&
+      (filters.lockActive === 'all' || (filters.lockActive === 'true' ? item.lockActive : !item.lockActive))
+    )
+  })
+
+  const clearFilters = () => {
+    setFilters({
+      binName: '',
+      materialName: '',
+      materialCode: '',
+      hlActive: 'all',
+      lockActive: 'all'
+    })
+  }
+
   return (
     <WaterSystemLayout 
       title="Storage Management" 
@@ -232,6 +269,99 @@ export function Storage() {
           />
         </div>
 
+        {/* Filter Section */}
+        <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200 mb-4 light:shadow-md">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-white light:text-gray-900 flex items-center gap-2 text-lg">
+              <Filter className="h-4 w-4 text-cyan-400 light:text-blue-600" />
+              Bin Materials Filters
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+              <div>
+                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Bin Name</label>
+                <Input
+                  type="text"
+                  placeholder="Search bin..."
+                  value={filters.binName}
+                  onChange={(e) => setFilters({ ...filters, binName: e.target.value })}
+                  className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
+                />
+              </div>
+              
+              <div>
+                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Material Name</label>
+                <Select onValueChange={(value) => setFilters({ ...filters, materialName: value })}>
+                  <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
+                    <SelectValue placeholder="All Materials" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
+                    <SelectItem value="all">All Materials</SelectItem>
+                    {uniqueMaterials.map(material => (
+                      <SelectItem key={material} value={material}>{material}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Material Code</label>
+                <Select onValueChange={(value) => setFilters({ ...filters, materialCode: value })}>
+                  <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
+                    <SelectValue placeholder="All Codes" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
+                    <SelectItem value="all">All Codes</SelectItem>
+                    {uniqueCodes.map(code => (
+                      <SelectItem key={code} value={code}>{code}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">HL Active</label>
+                <Select onValueChange={(value) => setFilters({ ...filters, hlActive: value })}>
+                  <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
+                    <SelectValue placeholder="All Status" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="true">Active (TRUE)</SelectItem>
+                    <SelectItem value="false">Inactive (FALSE)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Lock Active</label>
+                <Select onValueChange={(value) => setFilters({ ...filters, lockActive: value })}>
+                  <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
+                    <SelectValue placeholder="All Status" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="true">Locked (TRUE)</SelectItem>
+                    <SelectItem value="false">Unlocked (FALSE)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="flex items-end gap-2">
+                <Button
+                  onClick={clearFilters}
+                  variant="outline"
+                  size="sm"
+                  className="border-slate-600 light:border-gray-500 text-slate-300 light:text-gray-700 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800 bg-transparent light:bg-white h-8"
+                >
+                  Clear Filters
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Bin Materials Data Table */}
         <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
           
@@ -254,7 +384,7 @@ export function Storage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {binMaterials.map((item, index) => (
+                  {filteredBinMaterials.map((item, index) => (
                     <TableRow 
                       key={index} 
                       className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors"
