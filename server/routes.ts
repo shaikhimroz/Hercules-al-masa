@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema } from "@shared/schema";
+import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema, insertProductionOrderSchema, updateProductionOrderSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Facilities endpoints
@@ -357,6 +357,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Material deleted successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to delete material" });
+    }
+  });
+
+  // Production Orders endpoints
+  app.get("/api/production-orders", async (req, res) => {
+    try {
+      const orders = await storage.getAllProductionOrders();
+      res.json(orders);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch production orders" });
+    }
+  });
+
+  app.get("/api/production-orders/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const order = await storage.getProductionOrder(id);
+      
+      if (!order) {
+        return res.status(404).json({ message: "Production order not found" });
+      }
+      
+      res.json(order);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch production order" });
+    }
+  });
+
+  app.post("/api/production-orders", async (req, res) => {
+    try {
+      const orderData = insertProductionOrderSchema.parse(req.body);
+      const order = await storage.createProductionOrder(orderData);
+      res.status(201).json(order);
+    } catch (error) {
+      console.error('Production order creation error:', error);
+      res.status(400).json({ message: "Invalid production order data" });
+    }
+  });
+
+  app.patch("/api/production-orders/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = updateProductionOrderSchema.parse(req.body);
+      
+      const order = await storage.updateProductionOrder(id, updateData);
+      
+      if (!order) {
+        return res.status(404).json({ message: "Production order not found" });
+      }
+      
+      res.json(order);
+    } catch (error) {
+      console.error('Production order update error:', error);
+      res.status(400).json({ message: "Invalid production order update data" });
+    }
+  });
+
+  app.delete("/api/production-orders/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteProductionOrder(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Production order not found" });
+      }
+      
+      res.json({ message: "Production order deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete production order" });
     }
   });
 

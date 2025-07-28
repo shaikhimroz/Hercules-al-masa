@@ -191,3 +191,40 @@ export type UpdateStorageBin = z.infer<typeof updateStorageBinSchema>;
 export type BinMaterial = typeof binMaterials.$inferSelect;
 export type InsertBinMaterial = z.infer<typeof insertBinMaterialSchema>;
 export type UpdateBinMaterial = z.infer<typeof updateBinMaterialSchema>;
+
+// Production Orders Management
+export const productionOrders = pgTable("production_orders", {
+  id: serial("id").primaryKey(),
+  orderNumber: text("order_number").notNull().unique(),
+  productionLine: text("production_line").notNull(), // 'Production Line 1', 'Production Line 2', etc.
+  productName: text("product_name").notNull(),
+  targetQuantity: real("target_quantity").notNull(),
+  unit: text("unit").notNull().default('kg'),
+  currentQuantity: real("current_quantity").notNull().default(0),
+  progress: real("progress").notNull().default(0), // Percentage 0-100
+  status: text("status").notNull().default('queued'), // 'queued', 'running', 'paused', 'completed', 'stopped'
+  priority: text("priority").notNull().default('normal'), // 'low', 'normal', 'high', 'urgent'
+  recipeId: text("recipe_id"), // Reference to recipe if using recipes
+  estimatedDuration: integer("estimated_duration"), // Minutes
+  actualDuration: integer("actual_duration"), // Minutes
+  startTime: timestamp("start_time"),
+  endTime: timestamp("end_time"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertProductionOrderSchema = createInsertSchema(productionOrders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateProductionOrderSchema = createInsertSchema(productionOrders).omit({
+  id: true,
+  orderNumber: true,
+  createdAt: true,
+}).partial();
+
+export type ProductionOrder = typeof productionOrders.$inferSelect;
+export type InsertProductionOrder = z.infer<typeof insertProductionOrderSchema>;
+export type UpdateProductionOrder = z.infer<typeof updateProductionOrderSchema>;

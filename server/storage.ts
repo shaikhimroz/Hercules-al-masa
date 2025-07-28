@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -51,6 +51,13 @@ export interface IStorage {
   createBinMaterial(assignment: InsertBinMaterial): Promise<BinMaterial>;
   updateBinMaterial(id: number, updates: UpdateBinMaterial): Promise<BinMaterial | undefined>;
   deleteBinMaterial(id: number): Promise<boolean>;
+  
+  // Production Orders Management
+  getAllProductionOrders(): Promise<ProductionOrder[]>;
+  getProductionOrder(id: number): Promise<ProductionOrder | undefined>;
+  createProductionOrder(order: InsertProductionOrder): Promise<ProductionOrder>;
+  updateProductionOrder(id: number, updates: UpdateProductionOrder): Promise<ProductionOrder | undefined>;
+  deleteProductionOrder(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -62,6 +69,7 @@ export class MemStorage implements IStorage {
   private materials: Map<number, Material>;
   private storageBins: Map<number, StorageBin>;
   private binMaterials: Map<number, BinMaterial>;
+  private productionOrders: Map<number, ProductionOrder>;
   private currentFacilityId: number;
   private currentMetricId: number;
   private currentAlertId: number;
@@ -70,6 +78,7 @@ export class MemStorage implements IStorage {
   private currentMaterialId: number;
   private currentStorageBinId: number;
   private currentBinMaterialId: number;
+  private currentProductionOrderId: number;
 
   constructor() {
     this.facilities = new Map();
@@ -80,6 +89,7 @@ export class MemStorage implements IStorage {
     this.materials = new Map();
     this.storageBins = new Map();
     this.binMaterials = new Map();
+    this.productionOrders = new Map();
     this.currentFacilityId = 1;
     this.currentMetricId = 1;
     this.currentAlertId = 1;
@@ -88,9 +98,11 @@ export class MemStorage implements IStorage {
     this.currentMaterialId = 1;
     this.currentStorageBinId = 1;
     this.currentBinMaterialId = 1;
+    this.currentProductionOrderId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
+    this.initializeProductionOrderData();
   }
 
   private initializeMockData() {
@@ -570,6 +582,126 @@ export class MemStorage implements IStorage {
 
   async deleteMaterial(id: number): Promise<boolean> {
     return this.materials.delete(id);
+  }
+
+  // Production Orders Implementation
+  async getAllProductionOrders(): Promise<ProductionOrder[]> {
+    return Array.from(this.productionOrders.values());
+  }
+
+  async getProductionOrder(id: number): Promise<ProductionOrder | undefined> {
+    return this.productionOrders.get(id);
+  }
+
+  async createProductionOrder(insertOrder: InsertProductionOrder): Promise<ProductionOrder> {
+    const id = this.currentProductionOrderId++;
+    const order: ProductionOrder = {
+      id,
+      ...insertOrder,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.productionOrders.set(id, order);
+    return order;
+  }
+
+  async updateProductionOrder(id: number, updates: UpdateProductionOrder): Promise<ProductionOrder | undefined> {
+    const order = this.productionOrders.get(id);
+    if (!order) return undefined;
+
+    const updatedOrder = { 
+      ...order, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.productionOrders.set(id, updatedOrder);
+    return updatedOrder;
+  }
+
+  async deleteProductionOrder(id: number): Promise<boolean> {
+    return this.productionOrders.delete(id);
+  }
+
+  private initializeProductionOrderData() {
+    const mockOrders = [
+      {
+        orderNumber: "PO-2025-001",
+        productionLine: "Production Line 1",
+        productName: "Premium Feed Mix A",
+        targetQuantity: 5000,
+        unit: "kg",
+        currentQuantity: 2800,
+        progress: 56,
+        status: "running",
+        priority: "high",
+        estimatedDuration: 180,
+        actualDuration: 102,
+        startTime: new Date(Date.now() - 102 * 60 * 1000), // Started 102 minutes ago
+      },
+      {
+        orderNumber: "PO-2025-002",
+        productionLine: "Production Line 2",
+        productName: "Protein Blend Special",
+        targetQuantity: 3200,
+        unit: "kg",
+        currentQuantity: 3200,
+        progress: 100,
+        status: "completed",
+        priority: "normal",
+        estimatedDuration: 150,
+        actualDuration: 145,
+        startTime: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
+        endTime: new Date(Date.now() - 2.5 * 60 * 60 * 1000), // Completed 2.5 hours ago
+      },
+      {
+        orderNumber: "PO-2025-003",
+        productionLine: "Production Line 3",
+        productName: "Grain Meal Standard",
+        targetQuantity: 8000,
+        unit: "kg",
+        currentQuantity: 0,
+        progress: 0,
+        status: "queued",
+        priority: "normal",
+        estimatedDuration: 240,
+      },
+      {
+        orderNumber: "PO-2025-004",
+        productionLine: "Production Line 1",
+        productName: "Vitamin Supplement Mix",
+        targetQuantity: 1000,
+        unit: "kg",
+        currentQuantity: 450,
+        progress: 45,
+        status: "paused",
+        priority: "urgent",
+        estimatedDuration: 90,
+        actualDuration: 40,
+        startTime: new Date(Date.now() - 40 * 60 * 1000), // Started 40 minutes ago
+      },
+      {
+        orderNumber: "PO-2025-005",
+        productionLine: "Production Line 2",
+        productName: "Feed Mix B Economy",
+        targetQuantity: 6500,
+        unit: "kg",
+        currentQuantity: 0,
+        progress: 0,
+        status: "queued",
+        priority: "low",
+        estimatedDuration: 200,
+      },
+    ];
+
+    mockOrders.forEach(order => {
+      const id = this.currentProductionOrderId++;
+      this.productionOrders.set(id, {
+        id,
+        ...order,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
   }
 }
 
