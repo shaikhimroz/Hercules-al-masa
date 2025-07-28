@@ -3,6 +3,7 @@ import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayo
 import { KPICard } from '../../components/water-system/KPICard'
 import { AlertTriangle, CheckCircle, Clock, TrendingUp, Filter, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 // Mock storage tank data
 const tanks = [
@@ -77,6 +78,80 @@ const tanks = [
     lastUpdated: '2 mins ago',
     status: 'Warning',
     utilization: 15
+  }
+]
+
+// Mock bin material data
+const binMaterials = [
+  {
+    binName: '101',
+    materialName: 'Corn',
+    materialCode: '100215',
+    hlActive: true,
+    lockActive: false
+  },
+  {
+    binName: '102',
+    materialName: 'Wheat Feed',
+    materialCode: '100216',
+    hlActive: true,
+    lockActive: true
+  },
+  {
+    binName: '103',
+    materialName: 'Soybean',
+    materialCode: '100217',
+    hlActive: false,
+    lockActive: false
+  },
+  {
+    binName: '104',
+    materialName: 'Barley',
+    materialCode: '100218',
+    hlActive: true,
+    lockActive: false
+  },
+  {
+    binName: '105',
+    materialName: 'Rice Meal',
+    materialCode: '100219',
+    hlActive: true,
+    lockActive: true
+  },
+  {
+    binName: '106',
+    materialName: 'Mixed Feed',
+    materialCode: '100220',
+    hlActive: false,
+    lockActive: false
+  },
+  {
+    binName: '107',
+    materialName: 'Oat Meal',
+    materialCode: '100221',
+    hlActive: true,
+    lockActive: false
+  },
+  {
+    binName: '108',
+    materialName: 'Sunflower Meal',
+    materialCode: '100222',
+    hlActive: true,
+    lockActive: true
+  },
+  {
+    binName: '109',
+    materialName: 'Canola Meal',
+    materialCode: '100223',
+    hlActive: false,
+    lockActive: false
+  },
+  {
+    binName: '110',
+    materialName: 'Pea Protein',
+    materialCode: '100224',
+    hlActive: true,
+    lockActive: false
   }
 ]
 
@@ -248,6 +323,80 @@ export function Storage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Bin Materials Data Table */}
+        <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
+          
+          {/* Header */}
+          <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-white light:text-gray-900">Bin Materials Configuration</h3>
+              <div className="flex items-center space-x-2">
+                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
+                  <Filter className="h-4 w-4 mr-2" />
+                  Filter
+                </Button>
+                <Button variant="outline" className="border-slate-600 light:border-gray-300 text-slate-300 light:text-gray-700 hover:bg-slate-800 light:hover:bg-gray-50">
+                  <Search className="h-4 w-4 mr-2" />
+                  Search
+                </Button>
+              </div>
+            </div>
+          </div>
+          
+          {/* Data Table */}
+          <div className="p-6">
+            <div className="rounded-md border border-slate-700/30 light:border-gray-200">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Bin Name</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Material Name</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Material Code</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">HL Active</TableHead>
+                    <TableHead className="text-white light:text-gray-900 font-semibold">Lock Active</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {binMaterials.map((item, index) => (
+                    <TableRow 
+                      key={index} 
+                      className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors"
+                    >
+                      <TableCell className="text-white light:text-gray-900 font-medium">
+                        {item.binName}
+                      </TableCell>
+                      <TableCell className="text-slate-300 light:text-gray-700">
+                        {item.materialName}
+                      </TableCell>
+                      <TableCell className="text-slate-300 light:text-gray-700">
+                        {item.materialCode}
+                      </TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          item.hlActive 
+                            ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100' 
+                            : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100'
+                        }`}>
+                          {item.hlActive ? 'TRUE' : 'FALSE'}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          item.lockActive 
+                            ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100' 
+                            : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100'
+                        }`}>
+                          {item.lockActive ? 'TRUE' : 'FALSE'}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           </div>
         </div>
