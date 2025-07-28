@@ -38,7 +38,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
                           px-6 py-4 flex items-center justify-between shadow-lg light:shadow-xl">
           <div>
             <h1 className="text-xl font-bold text-white light:text-gray-900">{title}</h1>
-            <p className="text-sm text-slate-400 light:text-gray-600">{subtitle}</p>
+            <p className="text-sm text-slate-400 light:text-gray-600">Production Intelligence Dashboard</p>
           </div>
           
           <div className="flex items-center space-x-4">
