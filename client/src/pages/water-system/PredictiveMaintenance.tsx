@@ -194,43 +194,43 @@ export default function PredictiveMaintenance() {
         <KPICard
           title="Total Equipment"
           value={totalEquipment.toString()}
-          icon={<Settings className="h-6 w-6" />}
-          trend="stable"
+          icon="package"
+          trend={0}
           color="blue"
         />
         <KPICard
           title="Operational"
           value={operationalEquipment.toString()}
-          icon={<CheckCircle className="h-6 w-6" />}
-          trend="up"
+          icon="activity"
+          trend={5}
           color="green"
         />
         <KPICard
           title="Critical Alerts"
           value={criticalAlerts.toString()}
-          icon={<AlertTriangle className="h-6 w-6" />}
-          trend="down"
+          icon="signal"
+          trend={-2}
           color="red"
         />
         <KPICard
           title="Avg Health Score"
           value={`${avgHealthScore}%`}
-          icon={<Gauge className="h-6 w-6" />}
-          trend="stable"
+          icon="gauge"
+          trend={0}
           color="cyan"
         />
         <KPICard
           title="Pending Work Orders"
           value={pendingWorkOrders.toString()}
-          icon={<Clock className="h-6 w-6" />}
-          trend="up"
+          icon="radio"
+          trend={3}
           color="yellow"
         />
         <KPICard
           title="AI Predictions"
           value={activePredictions.toString()}
-          icon={<Brain className="h-6 w-6" />}
-          trend="stable"
+          icon="activity"
+          trend={0}
           color="purple"
         />
       </div>

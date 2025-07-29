@@ -253,7 +253,7 @@ export function KPICard({
       <div className="flex items-center justify-between h-full relative z-10">
         {/* Left side - Icon and content */}
         <div className="flex items-center space-x-3 flex-1">
-          <Icon className={`h-5 w-5 ${colors.text} flex-shrink-0 group-hover:scale-110 transition-transform duration-300`} />
+          {icon && <div className={`${colors.text} flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>{icon}</div>}
           <div className="flex-1 min-w-0">
             <div className="text-xs text-slate-400 uppercase tracking-wide truncate font-semibold">{title}</div>
             <div className="flex items-baseline space-x-1">
