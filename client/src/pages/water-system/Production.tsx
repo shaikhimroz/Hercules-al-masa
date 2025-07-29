@@ -564,22 +564,22 @@ export default function Production() {
         </div>
       </div>
 
-      {/* Production Lines - Vertical Layout */}
-      <div className="space-y-6">
+      {/* Production Lines - Compact Layout */}
+      <div className="space-y-3">
         {filteredLines.map((line) => (
-          <div key={line.id} className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg p-6 hover:bg-slate-800/70 transition-all duration-200 hover:border-cyan-500/30">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-blue-500/20 rounded-lg border border-blue-500/30">
-                  <Factory className="h-6 w-6 text-blue-400" />
+          <div key={line.id} className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg p-4 hover:bg-slate-800/70 transition-all duration-200 hover:border-cyan-500/30">
+            {/* Compact Header with Equipment Status */}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-500/20 rounded border border-blue-500/30">
+                  <Factory className="h-4 w-4 text-blue-400" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold text-white">{line.name}</h3>
-                  <p className="text-sm text-slate-400">{line.zone}</p>
+                  <h3 className="text-lg font-semibold text-white">{line.name}</h3>
+                  <p className="text-xs text-slate-400">{line.zone}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
                 <Badge className={`text-xs ${getEquipmentStatusColor(line.equipmentStatus)} border flex items-center gap-1`}>
                   {getEquipmentStatusIcon(line.equipmentStatus)}
                   {line.equipmentStatus.toUpperCase()}
@@ -587,244 +587,216 @@ export default function Production() {
                 <Badge className="text-xs text-blue-400 bg-blue-500/10 border-blue-500/20">
                   {line.operatingMode.toUpperCase()}
                 </Badge>
+                <div className="flex items-center gap-1 text-xs">
+                  <div className={`w-2 h-2 rounded-full ${line.feedingEnabled ? 'bg-green-400' : 'bg-red-400'}`} />
+                  <Shield className={`w-3 h-3 ${line.safetyInterlocks ? 'text-green-400' : 'text-red-400'}`} />
+                  <span className="text-yellow-400 font-mono">{line.currentSpeed}/{line.targetSpeed}</span>
+                  {line.alarms > 0 && <AlertTriangle className="w-3 h-3 text-red-400" />}
+                </div>
               </div>
             </div>
 
-            {/* Equipment Status Panel */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* Compact Current Order & Queue Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+              {/* Current Order - Left Column */}
               <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">Feeding</span>
-                  <div className={`w-3 h-3 rounded-full ${line.feedingEnabled ? 'bg-green-400' : 'bg-red-400'}`} />
-                </div>
-                <div className="text-white font-medium">{line.feedingEnabled ? 'Enabled' : 'Disabled'}</div>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">Safety</span>
-                  <Shield className={`w-4 h-4 ${line.safetyInterlocks ? 'text-green-400' : 'text-red-400'}`} />
-                </div>
-                <div className="text-white font-medium">{line.safetyInterlocks ? 'Active' : 'Bypassed'}</div>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">Speed</span>
-                  <Zap className="w-4 h-4 text-yellow-400" />
-                </div>
-                <div className="text-white font-medium">{line.currentSpeed}/{line.targetSpeed}</div>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">Alarms</span>
-                  <AlertTriangle className={`w-4 h-4 ${line.alarms > 0 ? 'text-red-400' : 'text-slate-400'}`} />
-                </div>
-                <div className="text-white font-medium">{line.alarms} / {line.warnings}</div>
-              </div>
-            </div>
-
-            {/* Current Order Section */}
-            {line.currentOrder ? (
-              <div className="bg-slate-900/50 p-4 rounded border border-slate-600/50 mb-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="h-5 w-5 text-cyan-400" />
-                    <span className="text-lg font-medium text-white">Active Order</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge className={`text-xs ${getOrderStatusColor(line.currentOrder.status)} border`}>
-                      {line.currentOrder.status.toUpperCase()}
-                    </Badge>
-                    <Badge className={`text-xs ${getPriorityColor(line.currentOrder.priority)} border`}>
-                      {line.currentOrder.priority.toUpperCase()}
-                    </Badge>
-                  </div>
-                </div>
-                
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <div className="text-sm text-slate-400">Order Details</div>
-                    <div className="text-white font-medium">{line.currentOrder.orderNumber}</div>
-                    <div className="text-sm text-slate-300">{line.currentOrder.recipeName} ({line.currentOrder.recipeCode})</div>
-                    <div className="text-xs text-slate-400">
-                      Target: {line.currentOrder.targetQuantity.toLocaleString()} {line.currentOrder.unit}
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-400">Progress</span>
-                      <span className="text-sm text-green-400 font-medium">{line.currentOrder.progress}%</span>
-                    </div>
-                    <Progress value={line.currentOrder.progress} className="mb-2" />
-                    <div className="text-xs text-slate-400">
-                      Current: {line.currentOrder.currentQuantity.toLocaleString()} {line.currentOrder.unit}
-                    </div>
-                    {line.currentOrder.startTime && (
-                      <div className="text-xs text-slate-400">
-                        Started: {new Date(line.currentOrder.startTime).toLocaleTimeString()}
+                {line.currentOrder ? (
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <BookOpen className="h-4 w-4 text-cyan-400" />
+                        <span className="text-sm font-medium text-white">Active Order</span>
                       </div>
+                      <div className="flex items-center gap-1">
+                        <Badge className={`text-xs ${getOrderStatusColor(line.currentOrder.status)} border`}>
+                          {line.currentOrder.status.toUpperCase()}
+                        </Badge>
+                        <Badge className={`text-xs ${getPriorityColor(line.currentOrder.priority)} border`}>
+                          {line.currentOrder.priority.toUpperCase()}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="text-white font-medium text-sm">{line.currentOrder.orderNumber}</div>
+                      <div className="text-xs text-slate-300">{line.currentOrder.recipeName} ({line.currentOrder.recipeCode})</div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-slate-400">Progress: {line.currentOrder.currentQuantity.toLocaleString()}/{line.currentOrder.targetQuantity.toLocaleString()} {line.currentOrder.unit}</span>
+                        <span className="text-xs text-green-400 font-medium">{line.currentOrder.progress}%</span>
+                      </div>
+                      <Progress value={line.currentOrder.progress} className="h-1" />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-2">
+                    <Clock className="h-6 w-6 text-slate-500 mx-auto mb-1" />
+                    <p className="text-xs text-slate-400 mb-2">No active order</p>
+                    <Button 
+                      size="sm" 
+                      className="bg-cyan-600 hover:bg-cyan-700 text-white h-6 px-3 text-xs"
+                      onClick={() => {
+                        setSelectedLine(line)
+                        setShowNewOrderDialog(true)
+                      }}
+                    >
+                      <Plus className="h-3 w-3 mr-1" />
+                      New Order
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* Queue - Right Column */}
+              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Timer className="h-4 w-4 text-purple-400" />
+                    <span className="text-sm font-medium text-white">Queue</span>
+                    <Badge className="text-xs text-purple-400 bg-purple-500/10 border-purple-500/20">
+                      {line.queuedOrders.length}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="bg-cyan-600/20 border-cyan-500 text-cyan-400 hover:bg-cyan-600/30 h-6 px-2 text-xs"
+                      onClick={() => {
+                        setSelectedLine(line)
+                        setShowNewOrderDialog(true)
+                      }}
+                    >
+                      <Plus className="h-3 w-3" />
+                    </Button>
+                    {line.queuedOrders.length > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-6 px-1 text-xs"
+                        onClick={() => toggleQueue(line.id)}
+                      >
+                        {expandedQueues[line.id] ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                      </Button>
                     )}
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="bg-slate-900/50 p-4 rounded border border-slate-600/50 mb-6 text-center">
-                <Clock className="h-8 w-8 text-slate-500 mx-auto mb-2" />
-                <p className="text-sm text-slate-400 mb-4">No active order on this line</p>
-                <Button 
-                  size="sm" 
-                  className="bg-cyan-600 hover:bg-cyan-700 text-white"
-                  onClick={() => {
-                    setSelectedLine(line)
-                    setShowNewOrderDialog(true)
-                  }}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create New Order
-                </Button>
-              </div>
-            )}
 
-            {/* Queue Management */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Timer className="h-5 w-5 text-purple-400" />
-                  <span className="text-lg font-medium text-white">Order Queue</span>
-                  <Badge className="text-xs text-purple-400 bg-purple-500/10 border-purple-500/20">
-                    {line.queuedOrders.length}
-                  </Badge>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    className="bg-cyan-600/20 border-cyan-500 text-cyan-400 hover:bg-cyan-600/30"
-                    onClick={() => {
-                      setSelectedLine(line)
-                      setShowNewOrderDialog(true)
-                    }}
-                  >
-                    <Plus className="h-4 w-4 mr-1" />
-                    Add Order
-                  </Button>
-                  {line.queuedOrders.length > 0 && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30"
-                      onClick={() => toggleQueue(line.id)}
-                    >
-                      {expandedQueues[line.id] ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              {line.queuedOrders.length > 0 ? (
-                <div className="space-y-2">
-                  {(expandedQueues[line.id] ? line.queuedOrders : line.queuedOrders.slice(0, 1)).map((order) => (
-                    <div key={order.id} className="bg-slate-800/30 p-3 rounded border border-slate-700/30">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <Badge className="text-xs text-slate-400 bg-slate-500/10 border-slate-500/20 w-8 text-center">
+                {line.queuedOrders.length > 0 ? (
+                  <div className="space-y-1">
+                    {(expandedQueues[line.id] ? line.queuedOrders : line.queuedOrders.slice(0, 2)).map((order) => (
+                      <div key={order.id} className="bg-slate-800/30 p-2 rounded border border-slate-700/30 flex items-center justify-between">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <Badge className="text-xs text-slate-400 bg-slate-500/10 border-slate-500/20 w-6 h-4 text-center p-0 text-[10px]">
                             #{order.queuePosition}
                           </Badge>
-                          <div>
-                            <div className="text-sm text-white font-medium">{order.orderNumber}</div>
-                            <div className="text-xs text-slate-400">{order.recipeName} - {order.targetQuantity.toLocaleString()} {order.unit}</div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs text-white font-medium truncate">{order.orderNumber}</div>
+                            <div className="text-[10px] text-slate-400 truncate">{order.recipeName} - {order.targetQuantity.toLocaleString()} {order.unit}</div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Badge className={`text-xs ${getOrderStatusColor(order.status)} border`}>
-                            {order.status.toUpperCase()}
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Badge className={`text-[10px] ${getOrderStatusColor(order.status)} border`}>
+                            {order.status === 'unreleased' ? 'UNREL' : 'REL'}
                           </Badge>
-                          <Badge className={`text-xs ${getPriorityColor(order.priority)} border`}>
-                            {order.priority.toUpperCase()}
+                          <Badge className={`text-[10px] ${getPriorityColor(order.priority)} border`}>
+                            {order.priority.charAt(0).toUpperCase()}
                           </Badge>
-                          <div className="flex gap-1">
-                            {order.status === 'unreleased' ? (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-6 px-2 text-xs"
-                                onClick={() => handleRelease(order.id)}
-                              >
-                                Release
-                              </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30 h-6 px-2 text-xs"
-                                onClick={() => handleUnrelease(order.id)}
-                              >
-                                Unrelease
-                              </Button>
-                            )}
-                          </div>
+                          {order.status === 'unreleased' ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-5 px-1 text-[10px]"
+                              onClick={() => handleRelease(order.id)}
+                            >
+                              REL
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30 h-5 px-1 text-[10px]"
+                              onClick={() => handleUnrelease(order.id)}
+                            >
+                              UNREL
+                            </Button>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  ))}
-                  {!expandedQueues[line.id] && line.queuedOrders.length > 1 && (
-                    <div className="text-center text-xs text-slate-500 py-2">
-                      +{line.queuedOrders.length - 1} more orders in queue
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center text-sm text-slate-500 py-4">
-                  No orders in queue
-                </div>
-              )}
+                    ))}
+                    {!expandedQueues[line.id] && line.queuedOrders.length > 2 && (
+                      <div className="text-center text-[10px] text-slate-500 py-1">
+                        +{line.queuedOrders.length - 2} more
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center text-xs text-slate-500 py-1">
+                    No orders queued
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Industrial Control Panel */}
-            <div className="bg-slate-900/50 p-4 rounded border border-slate-600/50">
-              <div className="flex items-center gap-2 mb-4">
-                <CircuitBoard className="h-5 w-5 text-blue-400" />
-                <span className="text-lg font-medium text-white">Line Controls</span>
+            {/* Compact Industrial Control Panel */}
+            <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <CircuitBoard className="h-4 w-4 text-blue-400" />
+                  <span className="text-sm font-medium text-white">Line Controls</span>
+                </div>
+                <div className="flex items-center gap-3 text-xs">
+                  <div className="flex items-center gap-1">
+                    <span className="text-slate-400">Eff:</span>
+                    <span className="text-white font-medium">{line.efficiency}%</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-slate-400">Up:</span>
+                    <span className="text-white font-medium">{line.uptime}%</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-slate-400">Total:</span>
+                    <span className="text-white font-medium">{(line.totalProduced / 1000).toFixed(1)}K</span>
+                  </div>
+                </div>
               </div>
               
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
                 {/* Primary Controls */}
                 {line.equipmentStatus === 'running' ? (
                   <>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-yellow-600/20 border-yellow-500 text-yellow-400 hover:bg-yellow-600/30"
+                      className="bg-yellow-600/20 border-yellow-500 text-yellow-400 hover:bg-yellow-600/30 h-7 px-3 text-xs"
                       onClick={() => handlePause(line.id)}
                     >
-                      <Pause className="h-4 w-4 mr-1" />
+                      <Pause className="h-3 w-3 mr-1" />
                       Pause
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30"
+                      className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30 h-7 px-3 text-xs"
                       onClick={() => handleHold(line.id)}
                     >
-                      <Shield className="h-4 w-4 mr-1" />
+                      <Shield className="h-3 w-3 mr-1" />
                       Hold
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30"
+                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30 h-7 px-3 text-xs"
                       onClick={() => handleStop(line.id)}
                     >
-                      <StopCircle className="h-4 w-4 mr-1" />
+                      <StopCircle className="h-3 w-3 mr-1" />
                       Stop
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30"
+                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
                       onClick={() => handleReset(line.id)}
                     >
-                      <RotateCcw className="h-4 w-4 mr-1" />
+                      <RotateCcw className="h-3 w-3 mr-1" />
                       Reset
                     </Button>
                   </>
@@ -833,37 +805,37 @@ export default function Production() {
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30"
+                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-7 px-3 text-xs"
                       onClick={() => handleStart(line.id)}
                     >
-                      <Play className="h-4 w-4 mr-1" />
+                      <Play className="h-3 w-3 mr-1" />
                       Resume
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30"
+                      className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30 h-7 px-3 text-xs"
                       onClick={() => handleHold(line.id)}
                     >
-                      <Shield className="h-4 w-4 mr-1" />
+                      <Shield className="h-3 w-3 mr-1" />
                       Hold
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30"
+                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30 h-7 px-3 text-xs"
                       onClick={() => handleStop(line.id)}
                     >
-                      <StopCircle className="h-4 w-4 mr-1" />
+                      <StopCircle className="h-3 w-3 mr-1" />
                       Stop
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30"
+                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
                       onClick={() => handleReset(line.id)}
                     >
-                      <RotateCcw className="h-4 w-4 mr-1" />
+                      <RotateCcw className="h-3 w-3 mr-1" />
                       Reset
                     </Button>
                   </>
@@ -872,37 +844,37 @@ export default function Production() {
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30"
+                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-7 px-3 text-xs"
                       onClick={() => handleStart(line.id)}
                     >
-                      <Play className="h-4 w-4 mr-1" />
+                      <Play className="h-3 w-3 mr-1" />
                       Resume
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30"
+                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30 h-7 px-3 text-xs"
                       onClick={() => handleStop(line.id)}
                     >
-                      <StopCircle className="h-4 w-4 mr-1" />
+                      <StopCircle className="h-3 w-3 mr-1" />
                       Stop
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30"
+                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
                       onClick={() => handleReset(line.id)}
                     >
-                      <RotateCcw className="h-4 w-4 mr-1" />
+                      <RotateCcw className="h-3 w-3 mr-1" />
                       Reset
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30`}
+                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
                       onClick={() => handleEnableFeeding(line.id)}
                     >
-                      <Power className="h-4 w-4 mr-1" />
+                      <Power className="h-3 w-3 mr-1" />
                       {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
                     </Button>
                   </>
@@ -911,59 +883,42 @@ export default function Production() {
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30"
+                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-7 px-3 text-xs"
                       onClick={() => handleStart(line.id)}
                     >
-                      <Play className="h-4 w-4 mr-1" />
+                      <Play className="h-3 w-3 mr-1" />
                       Start
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30"
+                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
                       onClick={() => handleReset(line.id)}
                     >
-                      <RotateCcw className="h-4 w-4 mr-1" />
+                      <RotateCcw className="h-3 w-3 mr-1" />
                       Reset
                     </Button>
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30`}
+                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
                       onClick={() => handleEnableFeeding(line.id)}
                     >
-                      <Power className="h-4 w-4 mr-1" />
+                      <Power className="h-3 w-3 mr-1" />
                       {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
                     </Button>
                   </>
                 ) : line.equipmentStatus === 'maintenance' ? (
-                  <div className="col-span-4 text-center text-sm text-orange-400 py-2">
-                    <Wrench className="h-4 w-4 inline mr-2" />
+                  <div className="text-center text-xs text-orange-400 py-2">
+                    <Wrench className="h-3 w-3 inline mr-1" />
                     Equipment under maintenance
                   </div>
                 ) : (
-                  <div className="col-span-4 text-center text-sm text-slate-500 py-2">
-                    <Clock className="h-4 w-4 inline mr-2" />
+                  <div className="text-center text-xs text-slate-500 py-2">
+                    <Clock className="h-3 w-3 inline mr-1" />
                     No active orders - Create order to enable controls
                   </div>
                 )}
-              </div>
-              
-              {/* Performance Metrics */}
-              <Separator className="my-4 bg-slate-600" />
-              <div className="grid grid-cols-3 gap-4 text-sm">
-                <div>
-                  <span className="text-slate-400">Efficiency</span>
-                  <div className="text-white font-medium">{line.efficiency}%</div>
-                </div>
-                <div>
-                  <span className="text-slate-400">Uptime</span>
-                  <div className="text-white font-medium">{line.uptime}%</div>
-                </div>
-                <div>
-                  <span className="text-slate-400">Total Produced</span>
-                  <div className="text-white font-medium">{(line.totalProduced / 1000).toFixed(1)}K kg</div>
-                </div>
               </div>
             </div>
           </div>
