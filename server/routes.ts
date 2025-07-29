@@ -519,6 +519,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Weighbridge Management Routes
+  app.get("/api/weighbridge-transactions", async (req, res) => {
+    try {
+      const transactions = await storage.getAllWeighbridgeTransactions();
+      res.json(transactions);
+    } catch (error) {
+      console.error('Error fetching weighbridge transactions:', error);
+      res.status(500).json({ error: 'Failed to fetch weighbridge transactions' });
+    }
+  });
+
+  app.get("/api/weighbridge-transactions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const transaction = await storage.getWeighbridgeTransaction(id);
+      if (!transaction) {
+        return res.status(404).json({ error: 'Transaction not found' });
+      }
+      res.json(transaction);
+    } catch (error) {
+      console.error('Error fetching weighbridge transaction:', error);
+      res.status(500).json({ error: 'Failed to fetch weighbridge transaction' });
+    }
+  });
+
+  app.post("/api/weighbridge-transactions", async (req, res) => {
+    try {
+      const transaction = await storage.createWeighbridgeTransaction(req.body);
+      res.status(201).json(transaction);
+    } catch (error) {
+      console.error('Error creating weighbridge transaction:', error);
+      res.status(400).json({ error: 'Failed to create weighbridge transaction' });
+    }
+  });
+
+  app.patch("/api/weighbridge-transactions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const transaction = await storage.updateWeighbridgeTransaction(id, req.body);
+      if (!transaction) {
+        return res.status(404).json({ error: 'Transaction not found' });
+      }
+      res.json(transaction);
+    } catch (error) {
+      console.error('Error updating weighbridge transaction:', error);
+      res.status(400).json({ error: 'Failed to update weighbridge transaction' });
+    }
+  });
+
+  app.delete("/api/weighbridge-transactions/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteWeighbridgeTransaction(id);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Transaction not found' });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting weighbridge transaction:', error);
+      res.status(500).json({ error: 'Failed to delete weighbridge transaction' });
+    }
+  });
+
+  // Weighbridge Queue Routes
+  app.get("/api/weighbridge-queues", async (req, res) => {
+    try {
+      const queues = await storage.getAllWeighbridgeQueues();
+      res.json(queues);
+    } catch (error) {
+      console.error('Error fetching weighbridge queues:', error);
+      res.status(500).json({ error: 'Failed to fetch weighbridge queues' });
+    }
+  });
+
+  app.post("/api/weighbridge-queues", async (req, res) => {
+    try {
+      const queue = await storage.createWeighbridgeQueue(req.body);
+      res.status(201).json(queue);
+    } catch (error) {
+      console.error('Error creating weighbridge queue:', error);
+      res.status(400).json({ error: 'Failed to create weighbridge queue' });
+    }
+  });
+
+  app.patch("/api/weighbridge-queues/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const queue = await storage.updateWeighbridgeQueue(id, req.body);
+      if (!queue) {
+        return res.status(404).json({ error: 'Queue entry not found' });
+      }
+      res.json(queue);
+    } catch (error) {
+      console.error('Error updating weighbridge queue:', error);
+      res.status(400).json({ error: 'Failed to update weighbridge queue' });
+    }
+  });
+
+  app.delete("/api/weighbridge-queues/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteWeighbridgeQueue(id);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Queue entry not found' });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting weighbridge queue:', error);
+      res.status(500).json({ error: 'Failed to delete weighbridge queue' });
+    }
+  });
+
+  // Weighbridge Scale Routes
+  app.get("/api/weighbridge-scales", async (req, res) => {
+    try {
+      const scales = await storage.getAllWeighbridgeScales();
+      res.json(scales);
+    } catch (error) {
+      console.error('Error fetching weighbridge scales:', error);
+      res.status(500).json({ error: 'Failed to fetch weighbridge scales' });
+    }
+  });
+
+  app.post("/api/weighbridge-scales", async (req, res) => {
+    try {
+      const scale = await storage.createWeighbridgeScale(req.body);
+      res.status(201).json(scale);
+    } catch (error) {
+      console.error('Error creating weighbridge scale:', error);
+      res.status(400).json({ error: 'Failed to create weighbridge scale' });
+    }
+  });
+
+  app.patch("/api/weighbridge-scales/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const scale = await storage.updateWeighbridgeScale(id, req.body);
+      if (!scale) {
+        return res.status(404).json({ error: 'Scale not found' });
+      }
+      res.json(scale);
+    } catch (error) {
+      console.error('Error updating weighbridge scale:', error);
+      res.status(400).json({ error: 'Failed to update weighbridge scale' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

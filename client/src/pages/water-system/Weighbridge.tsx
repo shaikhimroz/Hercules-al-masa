@@ -1,316 +1,527 @@
 import React, { useState } from 'react'
-import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayout'
-import { KPICard } from '../../components/water-system/KPICard'
-import { Scale, Truck, AlertTriangle, CheckCircle, Plus, Filter } from 'lucide-react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { WaterSystemLayout } from '@/components/water-system/WaterSystemLayout'
+import { KPICard } from '@/components/water-system/KPICard'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import { 
+  Scale, 
+  Truck, 
+  Timer, 
+  Users, 
+  TrendingUp, 
+  AlertTriangle,
+  CheckCircle,
+  Clock,
+  Search,
+  Plus,
+  RotateCcw,
+  PlayCircle,
+  PauseCircle,
+  FileText,
+  Eye,
+  Edit,
+  Trash2,
+  Calendar,
+  MapPin,
+  Weight,
+  User,
+  Package,
+  Settings
+} from 'lucide-react'
 
-// Mock weighbridge table data based on the provided image
-const weighbridgeData = [
-  {
-    truckId: 1,
-    truckPlate: '4234',
-    truckDriver: 'Bakri',
-    truckMaterial: 'Corn',
-    weight: '24T',
-    rfidLinked: 'YES',
-    orderLinked: 'Intake Line 2'
-  },
-  {
-    truckId: 2,
-    truckPlate: '53232',
-    truckDriver: 'Ahamd',
-    truckMaterial: 'Wheat',
-    weight: '35T',
-    rfidLinked: 'NO',
-    orderLinked: 'NA'
-  },
-  {
-    truckId: 3,
-    truckPlate: '7845',
-    truckDriver: 'Sami',
-    truckMaterial: 'Rice',
-    weight: '28T',
-    rfidLinked: 'YES',
-    orderLinked: 'Processing Line 1'
-  },
-  {
-    truckId: 4,
-    truckPlate: '9123',
-    truckDriver: 'Omar',
-    truckMaterial: 'Barley',
-    weight: '31T',
-    rfidLinked: 'YES',
-    orderLinked: 'Storage Bay A'
-  },
-  {
-    truckId: 5,
-    truckPlate: '2156',
-    truckDriver: 'Ali',
-    truckMaterial: 'Corn',
-    weight: '26T',
-    rfidLinked: 'NO',
-    orderLinked: 'NA'
-  },
-  {
-    truckId: 6,
-    truckPlate: '8907',
-    truckDriver: 'Hassan',
-    truckMaterial: 'Soybean',
-    weight: '33T',
-    rfidLinked: 'YES',
-    orderLinked: 'Intake Line 1'
-  },
-  {
-    truckId: 7,
-    truckPlate: '4512',
-    truckDriver: 'Khalid',
-    truckMaterial: 'Wheat',
-    weight: '29T',
-    rfidLinked: 'NO',
-    orderLinked: 'NA'
-  },
-  {
-    truckId: 8,
-    truckPlate: '3678',
-    truckDriver: 'Fahad',
-    truckMaterial: 'Rice',
-    weight: '32T',
-    rfidLinked: 'YES',
-    orderLinked: 'Processing Line 2'
-  }
-]
+interface WeighbridgeTransaction {
+  id: number
+  ticketNumber: string
+  truckLicensePlate: string
+  driverName: string
+  driverLicense?: string
+  materialType: string
+  supplier?: string
+  customer?: string
+  grossWeight?: number
+  tareWeight?: number
+  netWeight?: number
+  firstWeighTime?: Date
+  secondWeighTime?: Date
+  status: 'in_progress' | 'completed' | 'cancelled'
+  transactionType: 'inbound' | 'outbound'
+  weighbridgeOperator: string
+  remarks?: string
+  createdAt: Date
+  completedAt?: Date
+}
+
+interface WeighbridgeQueue {
+  id: number
+  truckLicensePlate: string
+  driverName: string
+  materialType: string
+  transactionType: 'inbound' | 'outbound'
+  priority: 'urgent' | 'high' | 'normal' | 'low'
+  estimatedWeight?: number
+  queuePosition: number
+  waitStartTime: Date
+  status: 'waiting' | 'called' | 'weighing' | 'completed'
+}
+
+interface WeighbridgeScale {
+  id: number
+  scaleName: string
+  scaleId: string
+  location: string
+  capacity: number
+  accuracy: number
+  status: 'operational' | 'maintenance' | 'offline'
+  currentWeight: number
+  isOccupied: boolean
+  lastCalibration?: Date
+  nextCalibration?: Date
+  operatorId?: string
+}
 
 export function Weighbridge() {
-  const [filters, setFilters] = useState({
-    truckId: '',
-    truckPlate: '',
-    truckDriver: '',
-    truckMaterial: 'all',
-    rfidLinked: 'all',
-    orderLinked: 'all'
+  const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState('All')
+  const [typeFilter, setTypeFilter] = useState('All')
+  const [selectedTransaction, setSelectedTransaction] = useState<WeighbridgeTransaction | null>(null)
+  const queryClient = useQueryClient()
+
+  // Data fetching
+  const { data: transactions = [] } = useQuery<WeighbridgeTransaction[]>({
+    queryKey: ['/api/weighbridge-transactions'],
   })
 
-  // Get unique values for filter options
-  const uniqueMaterials = [...new Set(weighbridgeData.map(item => item.truckMaterial))].sort()
-  const uniqueOrders = [...new Set(weighbridgeData.map(item => item.orderLinked).filter(order => order !== 'NA'))].sort()
-
-  // Filter the table data based on current filters
-  const filteredWeighbridgeData = weighbridgeData.filter(item => {
-    return (
-      (filters.truckId === '' || item.truckId.toString().includes(filters.truckId)) &&
-      (filters.truckPlate === '' || item.truckPlate.toLowerCase().includes(filters.truckPlate.toLowerCase())) &&
-      (filters.truckDriver === '' || item.truckDriver.toLowerCase().includes(filters.truckDriver.toLowerCase())) &&
-      (filters.truckMaterial === 'all' || item.truckMaterial === filters.truckMaterial) &&
-      (filters.rfidLinked === 'all' || item.rfidLinked === filters.rfidLinked) &&
-      (filters.orderLinked === 'all' || item.orderLinked === filters.orderLinked)
-    )
+  const { data: queues = [] } = useQuery<WeighbridgeQueue[]>({
+    queryKey: ['/api/weighbridge-queues'],
   })
 
-  const clearFilters = () => {
-    setFilters({
-      truckId: '',
-      truckPlate: '',
-      truckDriver: '',
-      truckMaterial: 'all',
-      rfidLinked: 'all',
-      orderLinked: 'all'
+  const { data: scales = [] } = useQuery<WeighbridgeScale[]>({
+    queryKey: ['/api/weighbridge-scales'],
+  })
+
+  // Filter transactions
+  const filteredTransactions = transactions.filter(transaction => {
+    const matchesSearch = transaction.ticketNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         transaction.truckLicensePlate.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         transaction.driverName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         transaction.materialType.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesStatus = statusFilter === 'All' || transaction.status === statusFilter
+    const matchesType = typeFilter === 'All' || transaction.transactionType === typeFilter
+    return matchesSearch && matchesStatus && matchesType
+  })
+
+  // Calculate KPIs
+  const totalTransactions = transactions.length
+  const completedToday = transactions.filter(t => 
+    t.status === 'completed' && 
+    new Date(t.completedAt!).toDateString() === new Date().toDateString()
+  ).length
+  const inProgress = transactions.filter(t => t.status === 'in_progress').length
+  const queueLength = queues.filter(q => q.status === 'waiting').length
+  const operationalScales = scales.filter(s => s.status === 'operational').length
+  const avgWaitTime = queues.length > 0 ? 
+    queues.reduce((sum, q) => sum + (Date.now() - new Date(q.waitStartTime).getTime()) / (1000 * 60), 0) / queues.length : 0
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return 'bg-green-500/20 text-green-400 border-green-500/30'
+      case 'in_progress': return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+      case 'cancelled': return 'bg-red-500/20 text-red-400 border-red-500/30'
+      case 'waiting': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+      case 'called': return 'bg-orange-500/20 text-orange-400 border-orange-500/30'
+      case 'weighing': return 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
+      case 'operational': return 'bg-green-500/20 text-green-400 border-green-500/30'
+      case 'maintenance': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+      case 'offline': return 'bg-red-500/20 text-red-400 border-red-500/30'
+      default: return 'bg-slate-500/20 text-slate-400 border-slate-500/30'
+    }
+  }
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'urgent': return 'bg-red-500/20 text-red-400 border-red-500/30'
+      case 'high': return 'bg-orange-500/20 text-orange-400 border-orange-500/30'
+      case 'normal': return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+      case 'low': return 'bg-slate-500/20 text-slate-400 border-slate-500/30'
+      default: return 'bg-slate-500/20 text-slate-400 border-slate-500/30'
+    }
+  }
+
+  const formatTime = (date: Date | string) => {
+    return new Date(date).toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    })
+  }
+
+  const formatDate = (date: Date | string) => {
+    return new Date(date).toLocaleDateString('en-US', { 
+      month: '2-digit', 
+      day: '2-digit',
+      year: 'numeric'
     })
   }
 
   return (
     <WaterSystemLayout 
       title="Weighbridge Management" 
-      subtitle="Vehicle weighing, truck logging, and weight management"
+      subtitle="Industrial truck weighing and material flow control"
     >
       <div className="space-y-6">
         
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Weighbridge KPI Cards */}
+        <div className="grid grid-cols-6 gap-4">
           <KPICard
-            title="TOTAL TRUCKS"
-            value="1"
+            title="TOTAL SCALES"
+            value={scales.length.toString()}
+            subtitle="Active"
             icon="gauge"
-            color="blue"
-            chartType="bar"
+            color="cyan"
+            chartType="gauge"
           />
           <KPICard
-            title="ACTIVE BAYS"
-            value="1"
+            title="OPERATIONAL"
+            value={operationalScales.toString()}
+            subtitle="Scales"
             icon="activity"
-            color="orange"
+            color="green"
             chartType="circle"
           />
           <KPICard
-            title="WEIGHING"
-            value="0"
-            icon="pump"
-            color="purple"
+            title="TRANSACTIONS"
+            value={totalTransactions.toString()}
+            subtitle="Today"
+            icon="package"
+            color="blue"
             chartType="line"
           />
           <KPICard
-            title="COMPLETE TODAY"
-            value="1"
-            icon="water"
-            color="green"
+            title="IN PROGRESS"
+            value={inProgress.toString()}
+            subtitle="Active"
+            icon="gauge"
+            color="orange"
             chartType="gauge"
+          />
+          <KPICard
+            title="QUEUE LENGTH"
+            value={queueLength.toString()}
+            subtitle="Waiting"
+            icon="gauge"
+            color="purple"
+            chartType="bar"
+          />
+          <KPICard
+            title="AVG WAIT"
+            value={`${avgWaitTime.toFixed(0)}m`}
+            subtitle="Queue Time"
+            icon="gauge"
+            color="yellow"
+            chartType="line"
           />
         </div>
 
-        {/* Filter Section */}
-        <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200 mb-4 light:shadow-md">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-white light:text-gray-900 flex items-center gap-2 text-lg">
-              <Filter className="h-4 w-4 text-cyan-400 light:text-blue-600" />
-              Weighbridge Filters
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
-              <div>
-                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Truck ID</label>
-                <Input
-                  type="text"
-                  placeholder="Search ID..."
-                  value={filters.truckId}
-                  onChange={(e) => setFilters({ ...filters, truckId: e.target.value })}
-                  className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
-                />
-              </div>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          
+          {/* Main Transaction Management */}
+          <div className="lg:col-span-3 space-y-6">
+            
+            {/* Transaction Management */}
+            <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-xl font-semibold text-white flex items-center gap-2">
+                    <Scale className="h-6 w-6 text-cyan-400" />
+                    Weighbridge Transactions
+                  </CardTitle>
+                  <Button className="bg-green-600 hover:bg-green-700 text-white">
+                    <Plus className="h-4 w-4 mr-2" />
+                    New Transaction
+                  </Button>
+                </div>
+                
+                {/* Filters */}
+                <div className="grid grid-cols-3 gap-4 mt-6">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Search Transactions</label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Input
+                        placeholder="Search ticket, truck, driver..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Status Filter</label>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                      <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="All">All Status</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">Type Filter</label>
+                    <Select value={typeFilter} onValueChange={setTypeFilter}>
+                      <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="All">All Types</SelectItem>
+                        <SelectItem value="inbound">Inbound</SelectItem>
+                        <SelectItem value="outbound">Outbound</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardHeader>
               
-              <div>
-                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Truck Plate</label>
-                <Input
-                  type="text"
-                  placeholder="Search plate..."
-                  value={filters.truckPlate}
-                  onChange={(e) => setFilters({ ...filters, truckPlate: e.target.value })}
-                  className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
-                />
-              </div>
-              
-              <div>
-                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Driver</label>
-                <Input
-                  type="text"
-                  placeholder="Search driver..."
-                  value={filters.truckDriver}
-                  onChange={(e) => setFilters({ ...filters, truckDriver: e.target.value })}
-                  className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm"
-                />
-              </div>
-              
-              <div>
-                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">Material</label>
-                <Select onValueChange={(value) => setFilters({ ...filters, truckMaterial: value })}>
-                  <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
-                    <SelectValue placeholder="All Materials" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
-                    <SelectItem value="all">All Materials</SelectItem>
-                    {uniqueMaterials.map(material => (
-                      <SelectItem key={material} value={material}>{material}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div>
-                <label className="text-slate-300 light:text-gray-700 text-xs mb-1 block">RFID Linked</label>
-                <Select onValueChange={(value) => setFilters({ ...filters, rfidLinked: value })}>
-                  <SelectTrigger className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300 text-white light:text-gray-700 h-8 text-sm">
-                    <SelectValue placeholder="All Status" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 light:bg-white border-slate-600 light:border-gray-300">
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="YES">YES</SelectItem>
-                    <SelectItem value="NO">NO</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="flex items-end gap-2">
-                <Button
-                  onClick={clearFilters}
-                  variant="outline"
-                  size="sm"
-                  className="border-slate-600 light:border-gray-500 text-slate-300 light:text-gray-700 hover:bg-slate-700 light:hover:bg-gray-100 light:hover:text-gray-800 bg-transparent light:bg-white h-8"
-                >
-                  Clear Filters
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              <CardContent>
+                <div className="space-y-3">
+                  {filteredTransactions.length === 0 ? (
+                    <div className="text-center py-8 text-slate-400">
+                      <Scale className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p>No transactions found matching your criteria</p>
+                    </div>
+                  ) : (
+                    filteredTransactions.slice(0, 10).map((transaction) => (
+                      <div 
+                        key={transaction.id}
+                        className="bg-slate-900/50 border border-slate-700/30 rounded-lg p-4 hover:border-cyan-500/50 
+                                   transition-all duration-200 cursor-pointer"
+                        onClick={() => setSelectedTransaction(transaction)}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4">
+                            <div className={`p-2 rounded-lg ${transaction.transactionType === 'inbound' ? 'bg-green-500/20' : 'bg-blue-500/20'}`}>
+                              <Truck className={`h-5 w-5 ${transaction.transactionType === 'inbound' ? 'text-green-400' : 'text-blue-400'}`} />
+                            </div>
+                            <div>
+                              <div className="flex items-center space-x-3">
+                                <span className="font-semibold text-white">{transaction.ticketNumber}</span>
+                                <Badge className={getStatusColor(transaction.status)}>
+                                  {transaction.status}
+                                </Badge>
+                                <Badge variant="outline" className="text-slate-300 border-slate-600">
+                                  {transaction.transactionType}
+                                </Badge>
+                              </div>
+                              <div className="text-sm text-slate-400 mt-1">
+                                <span className="mr-4">🚛 {transaction.truckLicensePlate}</span>
+                                <span className="mr-4">👤 {transaction.driverName}</span>
+                                <span>📦 {transaction.materialType}</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="text-right">
+                            {transaction.netWeight && (
+                              <div className="text-lg font-bold text-cyan-400">
+                                {transaction.netWeight.toFixed(1)} t
+                              </div>
+                            )}
+                            {transaction.firstWeighTime && (
+                              <div className="text-sm text-slate-400">
+                                {formatTime(transaction.firstWeighTime)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
 
-        {/* Weighbridge Data Table */}
-        <div className="bg-slate-950/50 light:bg-white border border-slate-700/30 light:border-gray-200 rounded-lg backdrop-blur-sm light:shadow-lg">
-          
-          {/* Header */}
-          <div className="p-6 border-b border-slate-700/30 light:border-gray-200">
-            <h3 className="text-lg font-semibold text-white light:text-gray-900">Weighbridge Data Table</h3>
-          </div>
-          
-          {/* Data Table */}
-          <div className="p-6">
-            <div className="rounded-md border border-slate-700/30 light:border-gray-200">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/50 light:hover:bg-gray-50">
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Truck ID</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Truck Plate</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Truck Driver</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Truck Material</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Weight</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">RFID Linked</TableHead>
-                    <TableHead className="text-white light:text-gray-900 font-semibold">Order Linked</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredWeighbridgeData.map((item, index) => (
-                    <TableRow 
-                      key={index} 
-                      className="border-slate-700/30 light:border-gray-200 hover:bg-slate-800/30 light:hover:bg-gray-50 transition-colors"
+            {/* Weighbridge Scales Status */}
+            <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-xl font-semibold text-white flex items-center gap-2">
+                  <Weight className="h-6 w-6 text-cyan-400" />
+                  Weighbridge Scales Status
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-3 gap-4">
+                  {scales.map((scale) => (
+                    <div 
+                      key={scale.id}
+                      className="bg-slate-900/50 border border-slate-700/30 rounded-lg p-4"
                     >
-                      <TableCell className="text-white light:text-gray-900 font-medium">
-                        {item.truckId}
-                      </TableCell>
-                      <TableCell className="text-slate-300 light:text-gray-700">
-                        {item.truckPlate}
-                      </TableCell>
-                      <TableCell className="text-slate-300 light:text-gray-700">
-                        {item.truckDriver}
-                      </TableCell>
-                      <TableCell className="text-slate-300 light:text-gray-700">
-                        {item.truckMaterial}
-                      </TableCell>
-                      <TableCell>
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-500/10 light:bg-yellow-100 border border-yellow-500/20 light:border-yellow-300 text-yellow-400 light:text-yellow-600">
-                          {item.weight}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          item.rfidLinked === 'YES' 
-                            ? 'text-green-400 light:text-green-600 bg-green-500/10 light:bg-green-100 border border-green-500/20 light:border-green-300' 
-                            : 'text-red-400 light:text-red-600 bg-red-500/10 light:bg-red-100 border border-red-500/20 light:border-red-300'
-                        }`}>
-                          {item.rfidLinked}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-slate-300 light:text-gray-700">
-                        <span className={item.orderLinked === 'NA' ? 'text-slate-500 light:text-gray-400 italic' : ''}>
-                          {item.orderLinked}
-                        </span>
-                      </TableCell>
-                    </TableRow>
+                      <div className="flex items-center justify-between mb-3">
+                        <h4 className="font-semibold text-white">{scale.scaleName}</h4>
+                        <Badge className={getStatusColor(scale.status)}>
+                          {scale.status}
+                        </Badge>
+                      </div>
+                      
+                      <div className="space-y-2 text-sm text-slate-300">
+                        <div className="flex justify-between">
+                          <span>Scale ID:</span>
+                          <span className="text-cyan-400">{scale.scaleId}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Location:</span>
+                          <span>{scale.location}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Capacity:</span>
+                          <span className="text-green-400">{scale.capacity}t</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Current Weight:</span>
+                          <span className={scale.currentWeight > 0 ? 'text-orange-400' : 'text-slate-400'}>
+                            {scale.currentWeight.toFixed(1)}t
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Occupied:</span>
+                          <span className={scale.isOccupied ? 'text-red-400' : 'text-green-400'}>
+                            {scale.isOccupied ? 'Yes' : 'No'}
+                          </span>
+                        </div>
+                        {scale.operatorId && (
+                          <div className="flex justify-between">
+                            <span>Operator:</span>
+                            <span className="text-cyan-400">{scale.operatorId}</span>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {scale.nextCalibration && (
+                        <div className="mt-3 pt-3 border-t border-slate-700/50">
+                          <div className="text-xs text-slate-400">
+                            Next Calibration: {formatDate(scale.nextCalibration)}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   ))}
-                </TableBody>
-              </Table>
-            </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Sidebar */}
+          <div className="space-y-6">
+            
+            {/* Current Queue */}
+            <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Timer className="h-5 w-5 text-cyan-400" />
+                  Current Queue
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {queues.filter(q => q.status === 'waiting' || q.status === 'called').slice(0, 8).map((queue) => (
+                    <div 
+                      key={queue.id}
+                      className="bg-slate-900/50 border border-slate-700/30 rounded-lg p-3"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-white">#{queue.queuePosition}</span>
+                        <div className="flex items-center space-x-2">
+                          <Badge className={getPriorityColor(queue.priority)}>
+                            {queue.priority}
+                          </Badge>
+                          <Badge className={getStatusColor(queue.status)}>
+                            {queue.status}
+                          </Badge>
+                        </div>
+                      </div>
+                      
+                      <div className="text-sm text-slate-300 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <Truck className="h-3 w-3 text-slate-400" />
+                          <span>{queue.truckLicensePlate}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <User className="h-3 w-3 text-slate-400" />
+                          <span>{queue.driverName}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Package className="h-3 w-3 text-slate-400" />
+                          <span className="text-xs">{queue.materialType}</span>
+                        </div>
+                        {queue.estimatedWeight && (
+                          <div className="flex items-center gap-2">
+                            <Weight className="h-3 w-3 text-slate-400" />
+                            <span className="text-xs">{queue.estimatedWeight}t</span>
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="mt-2 text-xs text-slate-400">
+                        Wait: {Math.round((Date.now() - new Date(queue.waitStartTime).getTime()) / (1000 * 60))}min
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {queues.filter(q => q.status === 'waiting' || q.status === 'called').length === 0 && (
+                    <div className="text-center py-4 text-slate-400">
+                      <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">No trucks in queue</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
+                  <Settings className="h-5 w-5 text-cyan-400" />
+                  Quick Actions
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <Button 
+                    className="w-full bg-green-600 hover:bg-green-700 text-white justify-start"
+                  >
+                    <PlayCircle className="h-4 w-4 mr-2" />
+                    Start Weighing
+                  </Button>
+                  <Button 
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white justify-start"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add to Queue
+                  </Button>
+                  <Button 
+                    className="w-full bg-orange-600 hover:bg-orange-700 text-white justify-start"
+                  >
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    Tare Scale
+                  </Button>
+                  <Button 
+                    className="w-full bg-purple-600 hover:bg-purple-700 text-white justify-start"
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    Generate Report
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+            
           </div>
         </div>
       </div>

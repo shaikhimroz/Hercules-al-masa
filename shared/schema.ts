@@ -54,6 +54,78 @@ export type InsertMetric = z.infer<typeof insertMetricSchema>;
 export type Alert = typeof alerts.$inferSelect;
 export type InsertAlert = z.infer<typeof insertAlertSchema>;
 
+// Weighbridge Management Schema
+export const weighbridgeTransactions = pgTable("weighbridge_transactions", {
+  id: serial("id").primaryKey(),
+  ticketNumber: text("ticket_number").notNull().unique(),
+  truckLicensePlate: text("truck_license_plate").notNull(),
+  driverName: text("driver_name").notNull(),
+  driverLicense: text("driver_license"),
+  materialType: text("material_type").notNull(),
+  supplier: text("supplier"),
+  customer: text("customer"),
+  grossWeight: real("gross_weight"),
+  tareWeight: real("tare_weight"),
+  netWeight: real("net_weight"),
+  firstWeighTime: timestamp("first_weigh_time"),
+  secondWeighTime: timestamp("second_weigh_time"),
+  status: text("status").notNull().default('in_progress'), // 'in_progress', 'completed', 'cancelled'
+  transactionType: text("transaction_type").notNull(), // 'inbound', 'outbound'
+  weighbridgeOperator: text("weighbridge_operator").notNull(),
+  remarks: text("remarks"),
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const weighbridgeQueues = pgTable("weighbridge_queues", {
+  id: serial("id").primaryKey(),
+  truckLicensePlate: text("truck_license_plate").notNull(),
+  driverName: text("driver_name").notNull(),
+  materialType: text("material_type").notNull(),
+  transactionType: text("transaction_type").notNull(), // 'inbound', 'outbound'
+  priority: text("priority").notNull().default('normal'), // 'urgent', 'high', 'normal', 'low'
+  estimatedWeight: real("estimated_weight"),
+  queuePosition: integer("queue_position").notNull(),
+  waitStartTime: timestamp("wait_start_time").defaultNow(),
+  status: text("status").notNull().default('waiting'), // 'waiting', 'called', 'weighing', 'completed'
+});
+
+export const weighbridgeScales = pgTable("weighbridge_scales", {
+  id: serial("id").primaryKey(),
+  scaleName: text("scale_name").notNull(),
+  scaleId: text("scale_id").notNull().unique(),
+  location: text("location").notNull(),
+  capacity: real("capacity").notNull(), // in tons
+  accuracy: real("accuracy").notNull(), // in kg
+  status: text("status").notNull().default('operational'), // 'operational', 'maintenance', 'offline'
+  currentWeight: real("current_weight").default(0),
+  isOccupied: boolean("is_occupied").default(false),
+  lastCalibration: timestamp("last_calibration"),
+  nextCalibration: timestamp("next_calibration"),
+  operatorId: text("operator_id"),
+});
+
+export const insertWeighbridgeTransactionSchema = createInsertSchema(weighbridgeTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertWeighbridgeQueueSchema = createInsertSchema(weighbridgeQueues).omit({
+  id: true,
+  waitStartTime: true,
+});
+
+export const insertWeighbridgeScaleSchema = createInsertSchema(weighbridgeScales).omit({
+  id: true,
+});
+
+export type WeighbridgeTransaction = typeof weighbridgeTransactions.$inferSelect;
+export type InsertWeighbridgeTransaction = z.infer<typeof insertWeighbridgeTransactionSchema>;
+export type WeighbridgeQueue = typeof weighbridgeQueues.$inferSelect;
+export type InsertWeighbridgeQueue = z.infer<typeof insertWeighbridgeQueueSchema>;
+export type WeighbridgeScale = typeof weighbridgeScales.$inferSelect;
+export type InsertWeighbridgeScale = z.infer<typeof insertWeighbridgeScaleSchema>;
+
 // Chart data types
 export type ChartDataPoint = {
   timestamp: string;

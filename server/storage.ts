@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder, type RfidAsset, type InsertRfidAsset, type UpdateRfidAsset, type RfidLocationHistory, type InsertRfidLocationHistory, type RfidReader, type InsertRfidReader, type UpdateRfidReader } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder, type RfidAsset, type InsertRfidAsset, type UpdateRfidAsset, type RfidLocationHistory, type InsertRfidLocationHistory, type RfidReader, type InsertRfidReader, type UpdateRfidReader, type WeighbridgeTransaction, type InsertWeighbridgeTransaction, type WeighbridgeQueue, type InsertWeighbridgeQueue, type WeighbridgeScale, type InsertWeighbridgeScale } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -77,6 +77,28 @@ export interface IStorage {
   createRfidReader(reader: InsertRfidReader): Promise<RfidReader>;
   updateRfidReader(id: number, updates: UpdateRfidReader): Promise<RfidReader | undefined>;
   deleteRfidReader(id: number): Promise<boolean>;
+
+  // Weighbridge Management
+  getAllWeighbridgeTransactions(): Promise<WeighbridgeTransaction[]>;
+  getWeighbridgeTransaction(id: number): Promise<WeighbridgeTransaction | undefined>;
+  getTransactionByTicket(ticketNumber: string): Promise<WeighbridgeTransaction | undefined>;
+  createWeighbridgeTransaction(transaction: InsertWeighbridgeTransaction): Promise<WeighbridgeTransaction>;
+  updateWeighbridgeTransaction(id: number, updates: Partial<WeighbridgeTransaction>): Promise<WeighbridgeTransaction | undefined>;
+  deleteWeighbridgeTransaction(id: number): Promise<boolean>;
+
+  // Weighbridge Queue Management
+  getAllWeighbridgeQueues(): Promise<WeighbridgeQueue[]>;
+  getWeighbridgeQueue(id: number): Promise<WeighbridgeQueue | undefined>;
+  createWeighbridgeQueue(queue: InsertWeighbridgeQueue): Promise<WeighbridgeQueue>;
+  updateWeighbridgeQueue(id: number, updates: Partial<WeighbridgeQueue>): Promise<WeighbridgeQueue | undefined>;
+  deleteWeighbridgeQueue(id: number): Promise<boolean>;
+
+  // Weighbridge Scale Management
+  getAllWeighbridgeScales(): Promise<WeighbridgeScale[]>;
+  getWeighbridgeScale(id: number): Promise<WeighbridgeScale | undefined>;
+  createWeighbridgeScale(scale: InsertWeighbridgeScale): Promise<WeighbridgeScale>;
+  updateWeighbridgeScale(id: number, updates: Partial<WeighbridgeScale>): Promise<WeighbridgeScale | undefined>;
+  deleteWeighbridgeScale(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -104,6 +126,12 @@ export class MemStorage implements IStorage {
   private currentRfidAssetId: number;
   private currentRfidLocationHistoryId: number;
   private currentRfidReaderId: number;
+  private weighbridgeTransactions: Map<number, WeighbridgeTransaction>;
+  private weighbridgeQueues: Map<number, WeighbridgeQueue>;
+  private weighbridgeScales: Map<number, WeighbridgeScale>;
+  private currentWeighbridgeTransactionId: number;
+  private currentWeighbridgeQueueId: number;
+  private currentWeighbridgeScaleId: number;
 
   constructor() {
     this.facilities = new Map();
@@ -130,11 +158,18 @@ export class MemStorage implements IStorage {
     this.currentRfidAssetId = 1;
     this.currentRfidLocationHistoryId = 1;
     this.currentRfidReaderId = 1;
+    this.weighbridgeTransactions = new Map();
+    this.weighbridgeQueues = new Map();
+    this.weighbridgeScales = new Map();
+    this.currentWeighbridgeTransactionId = 1;
+    this.currentWeighbridgeQueueId = 1;
+    this.currentWeighbridgeScaleId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
     this.initializeProductionOrderData();
     this.initializeRfidData();
+    this.initializeWeighbridgeData();
   }
 
   private initializeMockData() {
@@ -1035,6 +1070,248 @@ export class MemStorage implements IStorage {
         createdAt: new Date(),
         updatedAt: new Date(),
       });
+    });
+  }
+
+  // Weighbridge Management Implementation
+  async getAllWeighbridgeTransactions(): Promise<WeighbridgeTransaction[]> {
+    return Array.from(this.weighbridgeTransactions.values());
+  }
+
+  async getWeighbridgeTransaction(id: number): Promise<WeighbridgeTransaction | undefined> {
+    return this.weighbridgeTransactions.get(id);
+  }
+
+  async getTransactionByTicket(ticketNumber: string): Promise<WeighbridgeTransaction | undefined> {
+    return Array.from(this.weighbridgeTransactions.values()).find(t => t.ticketNumber === ticketNumber);
+  }
+
+  async createWeighbridgeTransaction(transaction: InsertWeighbridgeTransaction): Promise<WeighbridgeTransaction> {
+    const id = this.currentWeighbridgeTransactionId++;
+    const newTransaction: WeighbridgeTransaction = {
+      id,
+      ...transaction,
+      createdAt: new Date(),
+      completedAt: null,
+    };
+    this.weighbridgeTransactions.set(id, newTransaction);
+    return newTransaction;
+  }
+
+  async updateWeighbridgeTransaction(id: number, updates: Partial<WeighbridgeTransaction>): Promise<WeighbridgeTransaction | undefined> {
+    const transaction = this.weighbridgeTransactions.get(id);
+    if (!transaction) return undefined;
+    
+    const updatedTransaction = { ...transaction, ...updates };
+    this.weighbridgeTransactions.set(id, updatedTransaction);
+    return updatedTransaction;
+  }
+
+  async deleteWeighbridgeTransaction(id: number): Promise<boolean> {
+    return this.weighbridgeTransactions.delete(id);
+  }
+
+  // Weighbridge Queue Management
+  async getAllWeighbridgeQueues(): Promise<WeighbridgeQueue[]> {
+    return Array.from(this.weighbridgeQueues.values()).sort((a, b) => a.queuePosition - b.queuePosition);
+  }
+
+  async getWeighbridgeQueue(id: number): Promise<WeighbridgeQueue | undefined> {
+    return this.weighbridgeQueues.get(id);
+  }
+
+  async createWeighbridgeQueue(queue: InsertWeighbridgeQueue): Promise<WeighbridgeQueue> {
+    const id = this.currentWeighbridgeQueueId++;
+    const newQueue: WeighbridgeQueue = {
+      id,
+      ...queue,
+      waitStartTime: new Date(),
+    };
+    this.weighbridgeQueues.set(id, newQueue);
+    return newQueue;
+  }
+
+  async updateWeighbridgeQueue(id: number, updates: Partial<WeighbridgeQueue>): Promise<WeighbridgeQueue | undefined> {
+    const queue = this.weighbridgeQueues.get(id);
+    if (!queue) return undefined;
+    
+    const updatedQueue = { ...queue, ...updates };
+    this.weighbridgeQueues.set(id, updatedQueue);
+    return updatedQueue;
+  }
+
+  async deleteWeighbridgeQueue(id: number): Promise<boolean> {
+    return this.weighbridgeQueues.delete(id);
+  }
+
+  // Weighbridge Scale Management
+  async getAllWeighbridgeScales(): Promise<WeighbridgeScale[]> {
+    return Array.from(this.weighbridgeScales.values());
+  }
+
+  async getWeighbridgeScale(id: number): Promise<WeighbridgeScale | undefined> {
+    return this.weighbridgeScales.get(id);
+  }
+
+  async createWeighbridgeScale(scale: InsertWeighbridgeScale): Promise<WeighbridgeScale> {
+    const id = this.currentWeighbridgeScaleId++;
+    const newScale: WeighbridgeScale = {
+      id,
+      ...scale,
+    };
+    this.weighbridgeScales.set(id, newScale);
+    return newScale;
+  }
+
+  async updateWeighbridgeScale(id: number, updates: Partial<WeighbridgeScale>): Promise<WeighbridgeScale | undefined> {
+    const scale = this.weighbridgeScales.get(id);
+    if (!scale) return undefined;
+    
+    const updatedScale = { ...scale, ...updates };
+    this.weighbridgeScales.set(id, updatedScale);
+    return updatedScale;
+  }
+
+  async deleteWeighbridgeScale(id: number): Promise<boolean> {
+    return this.weighbridgeScales.delete(id);
+  }
+
+  private initializeWeighbridgeData() {
+    // Initialize Weighbridge Scales
+    const scales: InsertWeighbridgeScale[] = [
+      {
+        scaleName: "Main Weighbridge - North Gate",
+        scaleId: "WB-001",
+        location: "North Entrance",
+        capacity: 80,
+        accuracy: 10,
+        status: "operational",
+        currentWeight: 0,
+        isOccupied: false,
+        operatorId: "OP001",
+        lastCalibration: new Date('2025-07-20'),
+        nextCalibration: new Date('2025-08-20')
+      },
+      {
+        scaleName: "Secondary Weighbridge - South Gate",
+        scaleId: "WB-002", 
+        location: "South Entrance",
+        capacity: 60,
+        accuracy: 10,
+        status: "operational",
+        currentWeight: 0,
+        isOccupied: false,
+        operatorId: "OP002",
+        lastCalibration: new Date('2025-07-15'),
+        nextCalibration: new Date('2025-08-15')
+      },
+      {
+        scaleName: "Raw Material Weighbridge",
+        scaleId: "WB-003",
+        location: "Raw Material Yard",
+        capacity: 100,
+        accuracy: 20,
+        status: "maintenance",
+        currentWeight: 0,
+        isOccupied: false,
+        operatorId: null,
+        lastCalibration: new Date('2025-07-10'),
+        nextCalibration: new Date('2025-08-10')
+      }
+    ];
+
+    scales.forEach(scale => {
+      const id = this.currentWeighbridgeScaleId++;
+      this.weighbridgeScales.set(id, { id, ...scale });
+    });
+
+    // Initialize Sample Transactions
+    const transactions: InsertWeighbridgeTransaction[] = [
+      {
+        ticketNumber: "TKT-2025-001",
+        truckLicensePlate: "ABC-1234",
+        driverName: "Ahmed Al-Rashid",
+        driverLicense: "DL123456789",
+        materialType: "Raw Material - Limestone",
+        supplier: "Al-Jawhara Quarries",
+        customer: "Hercules Factory",
+        grossWeight: 45.2,
+        tareWeight: 12.8,
+        netWeight: 32.4,
+        firstWeighTime: new Date('2025-07-29T08:15:00'),
+        secondWeighTime: new Date('2025-07-29T08:45:00'),
+        status: "completed",
+        transactionType: "inbound",
+        weighbridgeOperator: "Mohammad Hassan",
+        remarks: "Quality approved, material stored in Bin A-15"
+      },
+      {
+        ticketNumber: "TKT-2025-002",
+        truckLicensePlate: "XYZ-5678",
+        driverName: "Khalid Al-Mansouri",
+        driverLicense: "DL987654321",
+        materialType: "Finished Product - Cement",
+        supplier: "Hercules Factory",
+        customer: "Al-Birr Construction",
+        grossWeight: 52.6,
+        tareWeight: 14.2,
+        netWeight: 38.4,
+        firstWeighTime: new Date('2025-07-29T09:30:00'),
+        secondWeighTime: null,
+        status: "in_progress",
+        transactionType: "outbound",
+        weighbridgeOperator: "Fatima Al-Zahra",
+        remarks: "Awaiting second weigh after loading"
+      }
+    ];
+
+    transactions.forEach(transaction => {
+      const id = this.currentWeighbridgeTransactionId++;
+      this.weighbridgeTransactions.set(id, { 
+        id, 
+        ...transaction, 
+        createdAt: new Date(), 
+        completedAt: transaction.status === 'completed' ? new Date() : null 
+      });
+    });
+
+    // Initialize Current Queue
+    const queues: InsertWeighbridgeQueue[] = [
+      {
+        truckLicensePlate: "DEF-9012",
+        driverName: "Saeed Al-Harbi",
+        materialType: "Sand",
+        transactionType: "inbound",
+        priority: "high",
+        estimatedWeight: 28.5,
+        queuePosition: 1,
+        status: "waiting"
+      },
+      {
+        truckLicensePlate: "GHI-3456",
+        driverName: "Omar Al-Dosari",
+        materialType: "Cement",
+        transactionType: "outbound",
+        priority: "normal",
+        estimatedWeight: 35.0,
+        queuePosition: 2,
+        status: "waiting"
+      },
+      {
+        truckLicensePlate: "JKL-7890",
+        driverName: "Ali Al-Shehri",
+        materialType: "Gravel",
+        transactionType: "inbound",
+        priority: "urgent",
+        estimatedWeight: 42.0,
+        queuePosition: 3,
+        status: "called"
+      }
+    ];
+
+    queues.forEach(queue => {
+      const id = this.currentWeighbridgeQueueId++;
+      this.weighbridgeQueues.set(id, { id, ...queue, waitStartTime: new Date() });
     });
   }
 }
