@@ -93,9 +93,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </header>
         
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full smooth-scroll
-                         bg-transparent light:bg-gray-50" 
-              style={{ height: 'calc(100vh - 125px)' }}>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative smooth-scroll
+                         bg-transparent light:bg-gray-50">
           
           {/* Background Grid Pattern - Hidden in light mode */}
           <div className="absolute inset-0 pointer-events-none opacity-5 light:opacity-0">
@@ -131,8 +130,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </main>
         
         {/* Attribution Footer */}
-        <footer className="hidden bg-slate-900/95 light:bg-white border-t border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
-                          px-6 py-1.5 flex items-center justify-center shadow-lg light:shadow-xl relative z-20">
+        <footer className="bg-slate-900/95 light:bg-white border-t border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
+                          px-6 py-1.5 flex items-center justify-center shadow-lg light:shadow-xl relative z-20 mt-auto">
           <div className="flex items-center space-x-4">
             {/* Created by text */}
             <span className="text-xs text-slate-400 light:text-gray-600">Created by:</span>
