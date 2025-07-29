@@ -95,7 +95,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full smooth-scroll
                          bg-transparent light:bg-gray-50" 
-              style={{ height: 'calc(100vh - 140px)' }}>
+              style={{ height: 'calc(100vh - 130px)' }}>
           
           {/* Background Grid Pattern - Hidden in light mode */}
           <div className="absolute inset-0 pointer-events-none opacity-5 light:opacity-0">
@@ -132,10 +132,10 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         
         {/* Attribution Footer */}
         <footer className="bg-slate-900/95 light:bg-white border-t border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
-                          px-6 py-3 flex items-center justify-center shadow-lg light:shadow-xl relative z-20">
-          <div className="flex items-center space-x-4">
-            {/* Blue Line */}
-            <div className="w-16 h-0.5 bg-blue-500"></div>
+                          px-6 py-2 flex items-center justify-center shadow-lg light:shadow-xl relative z-20">
+          <div className="flex items-center space-x-3">
+            {/* Created by text */}
+            <span className="text-xs text-slate-400 light:text-gray-600">Created by:</span>
             
             {/* Attribution Text */}
             <div className="text-center">
@@ -148,7 +148,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
               <img 
                 src={herculesFooterLogo} 
                 alt="Hercules Logo" 
-                className="h-8 w-auto object-contain"
+                className="h-6 w-auto object-contain"
               />
             </div>
           </div>
