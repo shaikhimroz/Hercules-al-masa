@@ -439,49 +439,44 @@ const generatePDF = async (
   pdf.setFillColor(255, 255, 255) // white background
   pdf.rect(0, 0, pageWidth, pageHeight, 'F')
   
-  // Compact header section
-  pdf.setFillColor(6, 182, 212) // cyan-500 header
-  pdf.rect(0, 0, pageWidth, 45, 'F')
+  // Clean header section with dark background like screenshot
+  pdf.setFillColor(45, 55, 72) // dark blue-gray header
+  pdf.rect(0, 0, pageWidth, 40, 'F')
   
-  // Add wider Hercules Logo
-  try {
-    pdf.addImage(herculesLogo, 'PNG', 15, 8, 40, 30)
-  } catch (error) {
-    // Fallback wider circle with H
-    pdf.setFillColor(255, 255, 255)
-    pdf.ellipse(35, 23, 20, 15, 'F')
-    pdf.setFontSize(18)
-    pdf.setFont('helvetica', 'bold')
-    pdf.setTextColor(6, 182, 212)
-    pdf.text('H', 35, 27, { align: 'center' })
-  }
-  
-  // Company title - adjusted for wider logo
-  pdf.setFontSize(22)
+  // HERCULES title in white text like screenshot
+  pdf.setFontSize(20)
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(255, 255, 255)
-  pdf.text('HERCULES - SFMS', 65, 20)
+  pdf.text('HERCULES', 20, 18)
   
-  pdf.setFontSize(12)
+  // v2.0 subtitle
+  pdf.setFontSize(10)
   pdf.setFont('helvetica', 'normal')
-  pdf.text('Smart Factory Management System', 65, 30)
+  pdf.setTextColor(200, 200, 200)
+  pdf.text('v2.0', 20, 28)
+  
+  // Smart Factory Management System
+  pdf.setFontSize(14)
+  pdf.setFont('helvetica', 'normal')  
+  pdf.setTextColor(255, 255, 255)
+  pdf.text('Smart Factory Management System', 90, 18)
   
   // Report type and timestamp
   pdf.setFontSize(8)
-  pdf.setTextColor(240, 248, 255)
-  pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - 65, 20)
+  pdf.setTextColor(200, 200, 200)
+  pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - 65, 18)
   
-  // Compact report details section
+  // Report details section
   pdf.setFillColor(248, 250, 252) // light gray background
-  pdf.rect(0, 45, pageWidth, 25, 'F')
+  pdf.rect(0, 40, pageWidth, 25, 'F')
   
   pdf.setFontSize(16)
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(6, 182, 212)
-  pdf.text(`${reportType.toUpperCase()} PRODUCTION REPORT`, 20, 58)
+  pdf.text(`${reportType.toUpperCase()} PRODUCTION REPORT`, 20, 53)
   
   // Filters and date range
-  let yPos = 65
+  let yPos = 60
   if (filters.startDate || filters.endDate) {
     pdf.setFontSize(9)
     pdf.setFont('helvetica', 'normal')
@@ -504,7 +499,7 @@ const generatePDF = async (
     }
   }
 
-  yPos = 80
+  yPos = 75
 
   if (reportType === 'detailed') {
     // Detailed report table
