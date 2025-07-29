@@ -94,7 +94,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative h-full smooth-scroll
                          bg-transparent light:bg-gray-50" 
-              style={{ height: 'calc(100vh - 88px)' }}>
+              style={{ height: 'calc(100vh - 140px)' }}>
           
           {/* Background Grid Pattern - Hidden in light mode */}
           <div className="absolute inset-0 pointer-events-none opacity-5 light:opacity-0">
@@ -128,6 +128,36 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
             ))}
           </div>
         </main>
+        
+        {/* Attribution Footer */}
+        <footer className="bg-slate-900/95 light:bg-white border-t border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
+                          px-6 py-3 flex items-center justify-center shadow-lg light:shadow-xl relative z-20">
+          <div className="flex items-center space-x-4">
+            {/* Blue Line */}
+            <div className="w-16 h-0.5 bg-blue-500"></div>
+            
+            {/* Attribution Text */}
+            <div className="text-center">
+              <div className="text-sm font-semibold text-white light:text-gray-900">Husam Hammami</div>
+              <div className="text-xs text-slate-400 light:text-gray-600">ASM - Hercules V2.0, Data Solutions Architect</div>
+            </div>
+            
+            {/* Hercules Logo */}
+            <div className="flex items-center">
+              <svg 
+                viewBox="0 0 100 40" 
+                className="h-8 w-auto text-white light:text-gray-900" 
+                fill="currentColor"
+              >
+                {/* Simplified Hercules logo representation */}
+                <path d="M10 5 L10 35 M10 20 L25 20 M25 5 L25 35" stroke="currentColor" strokeWidth="2" fill="none"/>
+                <text x="35" y="15" fontSize="8" fontWeight="bold">HERCULES</text>
+                <text x="35" y="25" fontSize="6">INDUSTRIAL</text>
+                <text x="35" y="33" fontSize="6">SOLUTIONS</text>
+              </svg>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );
