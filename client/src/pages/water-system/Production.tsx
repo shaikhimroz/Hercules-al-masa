@@ -1,33 +1,153 @@
 import React, { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { WaterSystemLayout } from '../../components/water-system/WaterSystemLayout'
 import { KPICard } from '../../components/water-system/KPICard'
-import { Search, Filter, Plus, Play, Pause, Square, RotateCcw, Edit, Trash2, Activity, Factory, Target, Timer, TrendingUp, Zap } from 'lucide-react'
+import { Search, Filter, Play, Pause, Square, RotateCcw, Activity, Factory, Target, Timer, TrendingUp, Zap, AlertTriangle, CheckCircle, Clock, BookOpen, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog'
 import { useToast } from '@/hooks/use-toast'
 import { apiRequest } from '@/lib/queryClient'
-import type { ProductionOrder, InsertProductionOrder, UpdateProductionOrder } from '@shared/schema'
 
-// Production Order form schema
-const productionOrderSchema = z.object({
-  orderNumber: z.string().min(1, "Order number is required"),
-  productionLine: z.string().min(1, "Production line is required"),
-  productName: z.string().min(1, "Product name is required"),
-  targetQuantity: z.number().min(0.1, "Target quantity must be positive"),
-  unit: z.string().default('kg'),
-  priority: z.enum(['low', 'normal', 'high', 'urgent']).default('normal'),
-  estimatedDuration: z.number().min(1, "Duration must be at least 1 minute").optional(),
-})
+// Production Line interface
+interface ProductionLine {
+  id: number;
+  name: string;
+  zone: string;
+  status: 'idle' | 'running' | 'paused' | 'maintenance' | 'offline';
+  currentRecipe?: {
+    id: number;
+    name: string;
+    code: string;
+    batchSize: number;
+    duration: number;
+    ingredients: number;
+  };
+  currentOrder?: {
+    id: number;
+    orderNumber: string;
+    progress: number;
+    startTime: string;
+    estimatedCompletion: string;
+    targetQuantity: number;
+    currentQuantity: number;
+  };
+  efficiency: number;
+  uptime: number;
+  lastMaintenance: string;
+}
 
-type ProductionOrderFormData = z.infer<typeof productionOrderSchema>
+// Mock data for production lines with recipes
+const productionLines: ProductionLine[] = [
+  {
+    id: 1,
+    name: 'Production Line A',
+    zone: 'Manufacturing Zone 1',
+    status: 'running',
+    currentRecipe: {
+      id: 1,
+      name: 'Premium Widget Mix',
+      code: 'RCP-001',
+      batchSize: 5000,
+      duration: 120,
+      ingredients: 8
+    },
+    currentOrder: {
+      id: 101,
+      orderNumber: 'PO-2025-001',
+      progress: 65,
+      startTime: '2025-07-29T07:30:00Z',
+      estimatedCompletion: '2025-07-29T11:30:00Z',
+      targetQuantity: 5000,
+      currentQuantity: 3250
+    },
+    efficiency: 94,
+    uptime: 98.5,
+    lastMaintenance: '2025-07-20'
+  },
+  {
+    id: 2,
+    name: 'Production Line B',
+    zone: 'Manufacturing Zone 2',
+    status: 'running',
+    currentRecipe: {
+      id: 2,
+      name: 'Standard Component Mix',
+      code: 'RCP-002',
+      batchSize: 8000,
+      duration: 180,
+      ingredients: 12
+    },
+    currentOrder: {
+      id: 102,
+      orderNumber: 'PO-2025-002',
+      progress: 35,
+      startTime: '2025-07-29T06:00:00Z',
+      estimatedCompletion: '2025-07-29T12:00:00Z',
+      targetQuantity: 8000,
+      currentQuantity: 2800
+    },
+    efficiency: 89,
+    uptime: 96.2,
+    lastMaintenance: '2025-07-18'
+  },
+  {
+    id: 3,
+    name: 'Production Line C',
+    zone: 'Manufacturing Zone 3',
+    status: 'paused',
+    currentRecipe: {
+      id: 3,
+      name: 'Specialty Blend Alpha',
+      code: 'RCP-003',
+      batchSize: 3000,
+      duration: 90,
+      ingredients: 6
+    },
+    currentOrder: {
+      id: 103,
+      orderNumber: 'PO-2025-003',
+      progress: 78,
+      startTime: '2025-07-29T08:15:00Z',
+      estimatedCompletion: '2025-07-29T10:45:00Z',
+      targetQuantity: 3000,
+      currentQuantity: 2340
+    },
+    efficiency: 92,
+    uptime: 94.8,
+    lastMaintenance: '2025-07-22'
+  },
+  {
+    id: 4,
+    name: 'Production Line D',
+    zone: 'Manufacturing Zone 4',
+    status: 'idle',
+    efficiency: 91,
+    uptime: 97.1,
+    lastMaintenance: '2025-07-25'
+  },
+  {
+    id: 5,
+    name: 'Production Line E',
+    zone: 'Manufacturing Zone 5',
+    status: 'maintenance',
+    efficiency: 88,
+    uptime: 92.3,
+    lastMaintenance: '2025-07-29'
+  }
+];
+
+// Available recipes for assignment
+const availableRecipes = [
+  { id: 1, name: 'Premium Widget Mix', code: 'RCP-001', batchSize: 5000, duration: 120, ingredients: 8, category: 'Widget' },
+  { id: 2, name: 'Standard Component Mix', code: 'RCP-002', batchSize: 8000, duration: 180, ingredients: 12, category: 'Component' },
+  { id: 3, name: 'Specialty Blend Alpha', code: 'RCP-003', batchSize: 3000, duration: 90, ingredients: 6, category: 'Specialty' },
+  { id: 4, name: 'Economy Grade Basic', code: 'RCP-004', batchSize: 10000, duration: 240, ingredients: 5, category: 'Basic' },
+  { id: 5, name: 'High-Performance Pro', code: 'RCP-005', batchSize: 2000, duration: 60, ingredients: 15, category: 'Pro' },
+];
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -35,612 +155,359 @@ const getStatusColor = (status: string) => {
       return 'text-green-400 bg-green-500/10 border-green-500/20'
     case 'paused':
       return 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20'
-    case 'completed':
-      return 'text-blue-400 bg-blue-500/10 border-blue-500/20'
-    case 'stopped':
-      return 'text-red-400 bg-red-500/10 border-red-500/20'
-    case 'queued':
+    case 'idle':
       return 'text-slate-400 bg-slate-500/10 border-slate-500/20'
+    case 'maintenance':
+      return 'text-orange-400 bg-orange-500/10 border-orange-500/20'
+    case 'offline':
+      return 'text-red-400 bg-red-500/10 border-red-500/20'
     default:
       return 'text-slate-400 bg-slate-500/10 border-slate-500/20'
   }
 }
 
-const getPriorityColor = (priority: string) => {
-  switch (priority) {
-    case 'urgent':
-      return 'text-red-400 bg-red-500/10 border-red-500/20'
-    case 'high':
-      return 'text-orange-400 bg-orange-500/10 border-orange-500/20'
-    case 'normal':
-      return 'text-blue-400 bg-blue-500/10 border-blue-500/20'
-    case 'low':
-      return 'text-slate-400 bg-slate-500/10 border-slate-500/20'
+const getStatusIcon = (status: string) => {
+  switch (status) {
+    case 'running':
+      return <Play className="h-4 w-4" />
+    case 'paused':
+      return <Pause className="h-4 w-4" />
+    case 'idle':
+      return <Clock className="h-4 w-4" />
+    case 'maintenance':
+      return <Settings className="h-4 w-4" />
+    case 'offline':
+      return <AlertTriangle className="h-4 w-4" />
     default:
-      return 'text-slate-400 bg-slate-500/10 border-slate-500/20'
+      return <Clock className="h-4 w-4" />
   }
 }
 
 export default function Production() {
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterLine, setFilterLine] = useState('All')
   const [filterStatus, setFilterStatus] = useState('All')
-  const [filterPriority, setFilterPriority] = useState('All')
-  const [editingOrder, setEditingOrder] = useState<ProductionOrder | null>(null)
-  const [showCreateDialog, setShowCreateDialog] = useState(false)
+  const [filterZone, setFilterZone] = useState('All')
+  const [selectedLine, setSelectedLine] = useState<ProductionLine | null>(null)
+  const [showRecipeDialog, setShowRecipeDialog] = useState(false)
 
   const { toast } = useToast()
-  const queryClient = useQueryClient()
 
-  // Fetch production orders
-  const { data: orders = [], isLoading } = useQuery<ProductionOrder[]>({
-    queryKey: ['/api/production-orders'],
-  })
-
-  // Create mutation
-  const createMutation = useMutation({
-    mutationFn: (data: InsertProductionOrder) => apiRequest('/api/production-orders', 'POST', data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/production-orders'] })
-      setShowCreateDialog(false)
-      form.reset()
-      toast({
-        title: "Success",
-        description: "Production order created successfully",
-      })
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to create production order",
-        variant: "destructive",
-      })
-    },
-  })
-
-  // Update mutation
-  const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number, data: UpdateProductionOrder }) => 
-      apiRequest(`/api/production-orders/${id}`, 'PATCH', data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/production-orders'] })
-      setEditingOrder(null)
-      toast({
-        title: "Success",
-        description: "Production order updated successfully",
-      })
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to update production order",
-        variant: "destructive",
-      })
-    },
-  })
-
-  // Delete mutation
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/production-orders/${id}`, 'DELETE'),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/production-orders'] })
-      toast({
-        title: "Success",
-        description: "Production order deleted successfully",
-      })
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to delete production order",
-        variant: "destructive",
-      })
-    },
-  })
-
-  // Form setup
-  const form = useForm<ProductionOrderFormData>({
-    resolver: zodResolver(productionOrderSchema),
-    defaultValues: {
-      orderNumber: '',
-      productionLine: '',
-      productName: '',
-      targetQuantity: 0,
-      unit: 'kg',
-      priority: 'normal',
-      estimatedDuration: undefined,
-    },
-  })
-
-  // Filter orders
-  const filteredOrders = orders.filter(order => {
-    const matchesSearch = order.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesLine = filterLine === 'All' || order.productionLine === filterLine
-    const matchesStatus = filterStatus === 'All' || order.status === filterStatus
-    const matchesPriority = filterPriority === 'All' || order.priority === filterPriority
-    return matchesSearch && matchesLine && matchesStatus && matchesPriority
+  // Filter production lines
+  const filteredLines = productionLines.filter(line => {
+    const matchesSearch = line.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         line.zone.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesStatus = filterStatus === 'All' || line.status === filterStatus
+    const matchesZone = filterZone === 'All' || line.zone === filterZone
+    return matchesSearch && matchesStatus && matchesZone
   })
 
   // Calculate KPIs
-  const activeLines = orders.filter(o => o.status === 'running').length
-  const queuedOrders = orders.filter(o => o.status === 'queued').length
-  const completedToday = orders.filter(o => o.status === 'completed').length
-  const totalOutput = orders.filter(o => o.status === 'running').reduce((sum, o) => sum + (o.currentQuantity || 0), 0)
-  const totalProgress = orders.length > 0 ? orders.reduce((sum, o) => sum + (o.progress || 0), 0) / orders.length : 0
-  const efficiency = Math.round(totalProgress)
+  const activeLines = productionLines.filter(l => l.status === 'running').length
+  const totalLines = productionLines.length
+  const avgEfficiency = Math.round(productionLines.reduce((sum, l) => sum + l.efficiency, 0) / totalLines)
+  const avgUptime = Math.round(productionLines.reduce((sum, l) => sum + l.uptime, 0) / totalLines * 10) / 10
+  const currentProduction = productionLines
+    .filter(l => l.currentOrder)
+    .reduce((sum, l) => sum + (l.currentOrder?.currentQuantity || 0), 0)
+  const maintenanceNeeded = productionLines.filter(l => l.status === 'maintenance').length
 
-  const onSubmit = (data: ProductionOrderFormData) => {
-    const orderData: InsertProductionOrder = {
-      ...data,
-      currentQuantity: 0,
-      progress: 0,
-      status: 'queued',
-    }
-    createMutation.mutate(orderData)
+  // Control functions
+  const handleStart = (lineId: number) => {
+    toast({
+      title: "Production Started",
+      description: `Production line ${lineId} started successfully`,
+    })
   }
 
-  const handleStatusChange = (orderId: number, newStatus: string) => {
-    const updateData: UpdateProductionOrder = { status: newStatus }
-    
-    // Set timestamps based on status
-    if (newStatus === 'running') {
-      updateData.startTime = new Date()
-    } else if (newStatus === 'completed' || newStatus === 'stopped') {
-      updateData.endTime = new Date()
-      if (newStatus === 'completed') {
-        updateData.progress = 100
-      }
-    }
-    
-    updateMutation.mutate({ id: orderId, data: updateData })
+  const handlePause = (lineId: number) => {
+    toast({
+      title: "Production Paused",
+      description: `Production line ${lineId} paused`,
+    })
   }
 
-  const productionLines = ['Production Line 1', 'Production Line 2', 'Production Line 3']
+  const handleStop = (lineId: number) => {
+    toast({
+      title: "Production Stopped",
+      description: `Production line ${lineId} stopped`,
+    })
+  }
+
+  const handleAssignRecipe = (lineId: number, recipeId: number) => {
+    const recipe = availableRecipes.find(r => r.id === recipeId)
+    toast({
+      title: "Recipe Assigned",
+      description: `Recipe "${recipe?.name}" assigned to line ${lineId}`,
+    })
+    setShowRecipeDialog(false)
+  }
 
   return (
-    <WaterSystemLayout 
-      title="Production Orders" 
-      subtitle="Production line control center and order management"
-    >
-      <div className="space-y-6">
-        
-        {/* Production KPI Cards */}
-        <div className="grid grid-cols-6 gap-4">
-          <KPICard
-            title="ACTIVE LINES"
-            value={activeLines.toString()}
-            subtitle="Running"
-            icon="activity"
-            color="green"
-            chartType="gauge"
-          />
-          <KPICard
-            title="ORDERS QUEUE"
-            value={queuedOrders.toString()}
-            subtitle="Pending"
-            icon="gauge"
-            color="orange"
-            chartType="bar"
-          />
-          <KPICard
-            title="TOTAL OUTPUT"
-            value={`${(totalOutput / 1000).toFixed(1)}K`}
-            subtitle="kg"
-            icon="activity"
-            color="blue"
-            chartType="line"
-          />
-          <KPICard
-            title="EFFICIENCY"
-            value={`${efficiency}%`}
-            subtitle="Overall"
-            icon="gauge"
-            color="purple"
-            chartType="gauge"
-          />
-          <KPICard
-            title="COMPLETED"
-            value={completedToday.toString()}
-            subtitle="Today"
-            icon="activity"
-            color="green"
-            chartType="circle"
-          />
-          <KPICard
-            title="UTILIZATION"
-            value={`${Math.round(activeLines / productionLines.length * 100)}%`}
-            subtitle="Line Usage"
-            icon="gauge"
-            color="cyan"
-            chartType="line"
-          />
-        </div>
+    <WaterSystemLayout title="Production Control Center" subtitle="Recipe-based manufacturing line management">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+        <KPICard
+          title="Active Lines"
+          value={activeLines.toString()}
+          icon="activity"
+          trend={2}
+          color="green"
+        />
+        <KPICard
+          title="Total Lines"
+          value={totalLines.toString()}
+          icon="gauge"
+          trend={0}
+          color="blue"
+        />
+        <KPICard
+          title="Avg Efficiency"
+          value={`${avgEfficiency}%`}
+          icon="gauge"
+          trend={1}
+          color="cyan"
+        />
+        <KPICard
+          title="Avg Uptime"
+          value={`${avgUptime}%`}
+          icon="activity"
+          trend={0}
+          color="purple"
+        />
+        <KPICard
+          title="Current Output"
+          value={`${(currentProduction / 1000).toFixed(1)}K`}
+          icon="package"
+          trend={3}
+          color="yellow"
+        />
+        <KPICard
+          title="Maintenance"
+          value={maintenanceNeeded.toString()}
+          icon="signal"
+          trend={-1}
+          color="orange"
+        />
+      </div>
 
-        {/* Production Orders Management */}
-        <div className="bg-slate-950/50 border border-slate-700/30 rounded-lg backdrop-blur-sm">
-          {/* Orders Control Header */}
-          <div className="p-6 border-b border-slate-700/30">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-semibold text-white flex items-center gap-2">
-                <Factory className="h-6 w-6 text-cyan-400" />
-                Production Line Control Center
-              </h3>
-              <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-                <DialogTrigger asChild>
-                  <Button className="bg-green-600 hover:bg-green-700 text-white">
-                    <Plus className="h-4 w-4 mr-2" />
-                    New Order
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-2xl">
-                  <DialogHeader>
-                    <DialogTitle>Create Production Order</DialogTitle>
-                  </DialogHeader>
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                          control={form.control}
-                          name="orderNumber"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Order Number</FormLabel>
-                              <FormControl>
-                                <Input {...field} placeholder="PO-2025-001" className="bg-slate-800/50 border-slate-600" />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="productionLine"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Production Line</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-600">
-                                    <SelectValue placeholder="Select line" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent className="bg-slate-800 border-slate-600">
-                                  {productionLines.map(line => (
-                                    <SelectItem key={line} value={line}>{line}</SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="productName"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Product Name</FormLabel>
-                              <FormControl>
-                                <Input {...field} placeholder="Premium Feed Mix A" className="bg-slate-800/50 border-slate-600" />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="targetQuantity"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Target Quantity (kg)</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  {...field} 
-                                  type="number" 
-                                  placeholder="1000"
-                                  className="bg-slate-800/50 border-slate-600"
-                                  onChange={e => field.onChange(Number(e.target.value))}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="priority"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Priority</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                  <SelectTrigger className="bg-slate-800/50 border-slate-600">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent className="bg-slate-800 border-slate-600">
-                                  <SelectItem value="low">Low</SelectItem>
-                                  <SelectItem value="normal">Normal</SelectItem>
-                                  <SelectItem value="high">High</SelectItem>
-                                  <SelectItem value="urgent">Urgent</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="estimatedDuration"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Estimated Duration (minutes)</FormLabel>
-                              <FormControl>
-                                <Input 
-                                  {...field} 
-                                  type="number" 
-                                  placeholder="120"
-                                  className="bg-slate-800/50 border-slate-600"
-                                  onChange={e => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                      <div className="flex justify-end gap-3 pt-4">
-                        <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
-                          Cancel
-                        </Button>
-                        <Button type="submit" disabled={createMutation.isPending}>
-                          {createMutation.isPending ? 'Creating...' : 'Create Order'}
-                        </Button>
-                      </div>
-                    </form>
-                  </Form>
-                </DialogContent>
-              </Dialog>
-            </div>
-            
-            {/* Filters */}
-            <div className="grid grid-cols-5 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Search Orders</label>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    placeholder="Search by product or order..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
-                  />
+      {/* Controls */}
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-6">
+        <div className="flex items-center gap-4 flex-1">
+          <div className="flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg px-3 py-2 min-w-0 flex-1 max-w-md">
+            <Search className="h-4 w-4 text-slate-400 shrink-0" />
+            <Input
+              placeholder="Search production lines..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="border-0 bg-transparent placeholder-slate-500 text-white focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
+          </div>
+          
+          <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <SelectTrigger className="w-40 bg-slate-800/50 border-slate-700/50 text-white">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectItem value="All">All Status</SelectItem>
+              <SelectItem value="running">Running</SelectItem>
+              <SelectItem value="paused">Paused</SelectItem>
+              <SelectItem value="idle">Idle</SelectItem>
+              <SelectItem value="maintenance">Maintenance</SelectItem>
+              <SelectItem value="offline">Offline</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={filterZone} onValueChange={setFilterZone}>
+            <SelectTrigger className="w-48 bg-slate-800/50 border-slate-700/50 text-white">
+              <SelectValue placeholder="Zone" />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectItem value="All">All Zones</SelectItem>
+              <SelectItem value="Manufacturing Zone 1">Zone 1</SelectItem>
+              <SelectItem value="Manufacturing Zone 2">Zone 2</SelectItem>
+              <SelectItem value="Manufacturing Zone 3">Zone 3</SelectItem>
+              <SelectItem value="Manufacturing Zone 4">Zone 4</SelectItem>
+              <SelectItem value="Manufacturing Zone 5">Zone 5</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Production Lines Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {filteredLines.map((line) => (
+          <div key={line.id} className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg p-6 hover:bg-slate-800/70 transition-all duration-200 hover:border-cyan-500/30">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-500/20 rounded-lg border border-blue-500/30">
+                  <Factory className="h-5 w-5 text-blue-400" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-white">{line.name}</h3>
+                  <p className="text-sm text-slate-400">{line.zone}</p>
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Line Filter</label>
-                <Select value={filterLine} onValueChange={setFilterLine}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-600">
-                    <SelectItem value="All">All Lines</SelectItem>
-                    {productionLines.map(line => (
-                      <SelectItem key={line} value={line}>{line}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Status Filter</label>
-                <Select value={filterStatus} onValueChange={setFilterStatus}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-600">
-                    <SelectItem value="All">All Status</SelectItem>
-                    <SelectItem value="queued">Queued</SelectItem>
-                    <SelectItem value="running">Running</SelectItem>
-                    <SelectItem value="paused">Paused</SelectItem>
-                    <SelectItem value="completed">Completed</SelectItem>
-                    <SelectItem value="stopped">Stopped</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Priority Filter</label>
-                <Select value={filterPriority} onValueChange={setFilterPriority}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-600">
-                    <SelectItem value="All">All Priority</SelectItem>
-                    <SelectItem value="urgent">Urgent</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                    <SelectItem value="normal">Normal</SelectItem>
-                    <SelectItem value="low">Low</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex items-end">
-                <Button 
-                  variant="outline" 
-                  className="bg-slate-800/50 border-slate-600 text-white hover:bg-slate-700"
-                  onClick={() => {
-                    setSearchTerm('')
-                    setFilterLine('All')
-                    setFilterStatus('All')
-                    setFilterPriority('All')
-                  }}
-                >
-                  <Filter className="h-4 w-4 mr-2" />
-                  Clear Filters
-                </Button>
-              </div>
+              <Badge className={`text-xs ${getStatusColor(line.status)} border flex items-center gap-1`}>
+                {getStatusIcon(line.status)}
+                {line.status.toUpperCase()}
+              </Badge>
             </div>
-          </div>
 
-          {/* Orders Table */}
-          <div className="p-6">
-            {isLoading ? (
-              <div className="text-center py-8 text-slate-400">Loading orders...</div>
+            {/* Current Recipe/Order Info */}
+            {line.currentRecipe && line.currentOrder ? (
+              <div className="space-y-4 mb-4">
+                <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="h-4 w-4 text-cyan-400" />
+                      <span className="text-sm font-medium text-white">Active Recipe</span>
+                    </div>
+                    <Badge className="text-xs text-cyan-400 bg-cyan-500/10 border-cyan-500/20">
+                      {line.currentRecipe.code}
+                    </Badge>
+                  </div>
+                  <div className="text-sm text-slate-300">{line.currentRecipe.name}</div>
+                  <div className="grid grid-cols-3 gap-2 mt-2 text-xs text-slate-400">
+                    <div>Batch: {line.currentRecipe.batchSize.toLocaleString()} kg</div>
+                    <div>Duration: {line.currentRecipe.duration} min</div>
+                    <div>Ingredients: {line.currentRecipe.ingredients}</div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Target className="h-4 w-4 text-green-400" />
+                      <span className="text-sm font-medium text-white">Production Progress</span>
+                    </div>
+                    <span className="text-xs text-green-400 font-medium">{line.currentOrder.progress}%</span>
+                  </div>
+                  <Progress value={line.currentOrder.progress} className="mb-2" />
+                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-400">
+                    <div>Target: {line.currentOrder.targetQuantity.toLocaleString()} kg</div>
+                    <div>Current: {line.currentOrder.currentQuantity.toLocaleString()} kg</div>
+                    <div>Started: {new Date(line.currentOrder.startTime).toLocaleTimeString()}</div>
+                    <div>ETA: {new Date(line.currentOrder.estimatedCompletion).toLocaleTimeString()}</div>
+                  </div>
+                </div>
+              </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-slate-700/30">
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Order</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Product</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Line</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Quantity</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Progress</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Priority</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Status</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Controls</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-slate-300">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredOrders.map((order) => (
-                      <tr key={order.id} className="border-b border-slate-700/30 hover:bg-slate-800/30">
-                        <td className="px-4 py-3 text-cyan-400 font-mono">{order.orderNumber}</td>
-                        <td className="px-4 py-3 text-white">{order.productName}</td>
-                        <td className="px-4 py-3 text-slate-300">{order.productionLine}</td>
-                        <td className="px-4 py-3 text-white">
-                          {order.currentQuantity?.toLocaleString()} / {order.targetQuantity.toLocaleString()} {order.unit}
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <div className="w-16 bg-slate-700 rounded-full h-2">
-                              <div 
-                                className="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full transition-all duration-300"
-                                style={{ width: `${order.progress || 0}%` }}
-                              />
-                            </div>
-                            <span className="text-xs text-slate-300">{Math.round(order.progress || 0)}%</span>
+              <div className="bg-slate-900/50 p-4 rounded border border-slate-600/50 mb-4 text-center">
+                <Clock className="h-8 w-8 text-slate-500 mx-auto mb-2" />
+                <p className="text-sm text-slate-400 mb-2">No active recipe assigned</p>
+                <Dialog open={showRecipeDialog} onOpenChange={setShowRecipeDialog}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      size="sm" 
+                      className="bg-cyan-600 hover:bg-cyan-700 text-white"
+                      onClick={() => setSelectedLine(line)}
+                    >
+                      <BookOpen className="h-4 w-4 mr-2" />
+                      Assign Recipe
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Assign Recipe to {selectedLine?.name}</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid grid-cols-1 gap-4 max-h-96 overflow-y-auto">
+                      {availableRecipes.map((recipe) => (
+                        <div key={recipe.id} className="bg-slate-800/50 p-4 rounded border border-slate-600/50 hover:border-cyan-500/30 cursor-pointer transition-colors"
+                             onClick={() => handleAssignRecipe(selectedLine?.id || 0, recipe.id)}>
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-medium text-white">{recipe.name}</h4>
+                            <Badge className="text-xs text-blue-400 bg-blue-500/10 border-blue-500/20">
+                              {recipe.code}
+                            </Badge>
                           </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={`px-2 py-1 text-xs font-medium rounded ${getPriorityColor(order.priority)}`}>
-                            {order.priority.toUpperCase()}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={`px-2 py-1 text-xs font-medium rounded ${getStatusColor(order.status)}`}>
-                            {order.status.toUpperCase()}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1">
-                            {order.status === 'queued' && (
-                              <Button 
-                                size="sm" 
-                                className="h-7 w-7 p-0 bg-green-600/20 border border-green-500 hover:bg-green-600/30"
-                                onClick={() => handleStatusChange(order.id, 'running')}
-                                disabled={updateMutation.isPending}
-                              >
-                                <Play className="h-3 w-3 text-green-400" />
-                              </Button>
-                            )}
-                            {order.status === 'running' && (
-                              <>
-                                <Button 
-                                  size="sm" 
-                                  className="h-7 w-7 p-0 bg-yellow-600/20 border border-yellow-500 hover:bg-yellow-600/30"
-                                  onClick={() => handleStatusChange(order.id, 'paused')}
-                                  disabled={updateMutation.isPending}
-                                >
-                                  <Pause className="h-3 w-3 text-yellow-400" />
-                                </Button>
-                                <Button 
-                                  size="sm" 
-                                  className="h-7 w-7 p-0 bg-red-600/20 border border-red-500 hover:bg-red-600/30"
-                                  onClick={() => handleStatusChange(order.id, 'stopped')}
-                                  disabled={updateMutation.isPending}
-                                >
-                                  <Square className="h-3 w-3 text-red-400" />
-                                </Button>
-                              </>
-                            )}
-                            {order.status === 'paused' && (
-                              <>
-                                <Button 
-                                  size="sm" 
-                                  className="h-7 w-7 p-0 bg-green-600/20 border border-green-500 hover:bg-green-600/30"
-                                  onClick={() => handleStatusChange(order.id, 'running')}
-                                  disabled={updateMutation.isPending}
-                                >
-                                  <Play className="h-3 w-3 text-green-400" />
-                                </Button>
-                                <Button 
-                                  size="sm" 
-                                  className="h-7 w-7 p-0 bg-red-600/20 border border-red-500 hover:bg-red-600/30"
-                                  onClick={() => handleStatusChange(order.id, 'stopped')}
-                                  disabled={updateMutation.isPending}
-                                >
-                                  <Square className="h-3 w-3 text-red-400" />
-                                </Button>
-                              </>
-                            )}
+                          <div className="grid grid-cols-4 gap-2 text-xs text-slate-400">
+                            <div>Category: {recipe.category}</div>
+                            <div>Batch: {recipe.batchSize.toLocaleString()} kg</div>
+                            <div>Duration: {recipe.duration} min</div>
+                            <div>Ingredients: {recipe.ingredients}</div>
                           </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <Button 
-                              size="sm" 
-                              variant="outline" 
-                              className="h-7 w-7 p-0 bg-blue-600/20 border-blue-500 hover:bg-blue-600/30"
-                              onClick={() => setEditingOrder(order)}
-                            >
-                              <Edit className="h-3 w-3 text-blue-400" />
-                            </Button>
-                            
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button 
-                                  size="sm" 
-                                  variant="outline" 
-                                  className="h-7 w-7 p-0 bg-red-600/20 border-red-500 hover:bg-red-600/30"
-                                >
-                                  <Trash2 className="h-3 w-3 text-red-400" />
-                                </Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent className="bg-slate-900 border-slate-700">
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle className="text-white">Delete Production Order</AlertDialogTitle>
-                                  <AlertDialogDescription className="text-slate-300">
-                                    Are you sure you want to delete order "{order.orderNumber}"? This action cannot be undone.
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel className="bg-slate-800 text-white border-slate-600">Cancel</AlertDialogCancel>
-                                  <AlertDialogAction 
-                                    className="bg-red-600 hover:bg-red-700"
-                                    onClick={() => deleteMutation.mutate(order.id)}
-                                  >
-                                    Delete
-                                  </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                    {filteredOrders.length === 0 && (
-                      <tr>
-                        <td colSpan={9} className="p-8 text-center text-slate-400">
-                          No production orders found matching your criteria
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                        </div>
+                      ))}
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
             )}
+
+            {/* Line Performance */}
+            <div className="grid grid-cols-3 gap-4 mb-4 text-sm">
+              <div>
+                <span className="text-slate-400">Efficiency</span>
+                <div className="text-white font-medium">{line.efficiency}%</div>
+              </div>
+              <div>
+                <span className="text-slate-400">Uptime</span>
+                <div className="text-white font-medium">{line.uptime}%</div>
+              </div>
+              <div>
+                <span className="text-slate-400">Last Maintenance</span>
+                <div className="text-white font-medium">{new Date(line.lastMaintenance).toLocaleDateString()}</div>
+              </div>
+            </div>
+
+            {/* Control Buttons */}
+            <div className="flex items-center gap-2">
+              {line.status === 'running' ? (
+                <>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="bg-yellow-600/20 border-yellow-500 text-yellow-400 hover:bg-yellow-600/30"
+                    onClick={() => handlePause(line.id)}
+                  >
+                    <Pause className="h-4 w-4 mr-2" />
+                    Pause
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30"
+                    onClick={() => handleStop(line.id)}
+                  >
+                    <Square className="h-4 w-4 mr-2" />
+                    Stop
+                  </Button>
+                </>
+              ) : line.status === 'paused' ? (
+                <>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30"
+                    onClick={() => handleStart(line.id)}
+                  >
+                    <Play className="h-4 w-4 mr-2" />
+                    Resume
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30"
+                    onClick={() => handleStop(line.id)}
+                  >
+                    <Square className="h-4 w-4 mr-2" />
+                    Stop
+                  </Button>
+                </>
+              ) : line.status === 'idle' && line.currentRecipe ? (
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30"
+                  onClick={() => handleStart(line.id)}
+                >
+                  <Play className="h-4 w-4 mr-2" />
+                  Start Production
+                </Button>
+              ) : null}
+            </div>
           </div>
-        </div>
+        ))}
       </div>
     </WaterSystemLayout>
   )
