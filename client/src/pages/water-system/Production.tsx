@@ -609,11 +609,30 @@ export default function Production() {
                       </div>
                       <div className="flex items-center gap-1">
                         <Badge className={`text-xs ${getOrderStatusColor(line.currentOrder.status)} border`}>
-                          {line.currentOrder.status.toUpperCase()}
+                          {line.currentOrder.status === 'unreleased' ? 'UNREL' : 'REL'}
                         </Badge>
                         <Badge className={`text-xs ${getPriorityColor(line.currentOrder.priority)} border`}>
-                          {line.currentOrder.priority.toUpperCase()}
+                          {line.currentOrder.priority.charAt(0).toUpperCase()}
                         </Badge>
+                        {line.currentOrder.status === 'unreleased' ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-5 px-1 text-[10px]"
+                            onClick={() => handleRelease(line.currentOrder.id)}
+                          >
+                            REL
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30 h-5 px-1 text-[10px]"
+                            onClick={() => handleUnrelease(line.currentOrder.id)}
+                          >
+                            UNREL
+                          </Button>
+                        )}
                       </div>
                     </div>
                     <div className="space-y-1">
@@ -799,6 +818,15 @@ export default function Production() {
                       <RotateCcw className="h-3 w-3 mr-1" />
                       Reset
                     </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
+                      onClick={() => handleEnableFeeding(line.id)}
+                    >
+                      <Power className="h-3 w-3 mr-1" />
+                      {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
+                    </Button>
                   </>
                 ) : line.equipmentStatus === 'paused' ? (
                   <>
@@ -837,6 +865,15 @@ export default function Production() {
                     >
                       <RotateCcw className="h-3 w-3 mr-1" />
                       Reset
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
+                      onClick={() => handleEnableFeeding(line.id)}
+                    >
+                      <Power className="h-3 w-3 mr-1" />
+                      {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
                     </Button>
                   </>
                 ) : line.equipmentStatus === 'held' ? (
