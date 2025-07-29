@@ -439,72 +439,72 @@ const generatePDF = async (
   pdf.setFillColor(255, 255, 255) // white background
   pdf.rect(0, 0, pageWidth, pageHeight, 'F')
   
-  // Clean header section
+  // Compact header section
   pdf.setFillColor(6, 182, 212) // cyan-500 header
-  pdf.rect(0, 0, pageWidth, 60, 'F')
+  pdf.rect(0, 0, pageWidth, 45, 'F')
   
-  // Add Hercules Logo - larger and better positioned
+  // Add proportional Hercules Logo
   try {
-    pdf.addImage(herculesLogo, 'PNG', 15, 10, 40, 40)
+    pdf.addImage(herculesLogo, 'PNG', 15, 8, 30, 30)
   } catch (error) {
     // Fallback circle with H
     pdf.setFillColor(255, 255, 255)
-    pdf.circle(35, 30, 20, 'F')
-    pdf.setFontSize(24)
+    pdf.circle(30, 23, 15, 'F')
+    pdf.setFontSize(18)
     pdf.setFont('helvetica', 'bold')
     pdf.setTextColor(6, 182, 212)
-    pdf.text('H', 35, 35, { align: 'center' })
+    pdf.text('H', 30, 27, { align: 'center' })
   }
   
-  // Company title - adjusted positioning for larger logo
-  pdf.setFontSize(26)
+  // Company title - compact positioning
+  pdf.setFontSize(22)
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(255, 255, 255)
-  pdf.text('HERCULES - SFMS', 65, 25)
+  pdf.text('HERCULES - SFMS', 55, 20)
   
-  pdf.setFontSize(14)
+  pdf.setFontSize(12)
   pdf.setFont('helvetica', 'normal')
-  pdf.text('Smart Factory Management System', 65, 38)
+  pdf.text('Smart Factory Management System', 55, 30)
   
   // Report type and timestamp
-  pdf.setFontSize(9)
+  pdf.setFontSize(8)
   pdf.setTextColor(240, 248, 255)
-  pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - 70, 25)
+  pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - 65, 20)
   
-  // Clean report details section
+  // Compact report details section
   pdf.setFillColor(248, 250, 252) // light gray background
-  pdf.rect(0, 60, pageWidth, 30, 'F')
+  pdf.rect(0, 45, pageWidth, 25, 'F')
   
-  pdf.setFontSize(20)
+  pdf.setFontSize(16)
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(6, 182, 212)
-  pdf.text(`${reportType.toUpperCase()} PRODUCTION REPORT`, 20, 75)
+  pdf.text(`${reportType.toUpperCase()} PRODUCTION REPORT`, 20, 58)
   
   // Filters and date range
-  let yPos = 82
+  let yPos = 65
   if (filters.startDate || filters.endDate) {
-    pdf.setFontSize(10)
+    pdf.setFontSize(9)
     pdf.setFont('helvetica', 'normal')
     pdf.setTextColor(71, 85, 105)
     const dateRange = `Date Range: ${filters.startDate || 'All'} → ${filters.endDate || 'All'}`
     pdf.text(dateRange, 20, yPos)
-    yPos += 6
+    yPos += 5
   }
 
   if (filters.selectedLines.length > 0 || filters.selectedBins.length > 0) {
-    pdf.setFontSize(9)
+    pdf.setFontSize(8)
     pdf.setTextColor(100, 116, 139)
     if (filters.selectedLines.length > 0) {
       pdf.text(`Lines: ${filters.selectedLines.join(', ')}`, 20, yPos)
-      yPos += 5
+      yPos += 4
     }
     if (filters.selectedBins.length > 0) {
       pdf.text(`Bins: ${filters.selectedBins.join(', ')}`, 20, yPos)
-      yPos += 5
+      yPos += 4
     }
   }
 
-  yPos = 100
+  yPos = 80
 
   if (reportType === 'detailed') {
     // Detailed report table
