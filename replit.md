@@ -304,6 +304,12 @@ alerts: {
     - Real-time environmental monitoring (temperature, humidity), battery level tracking, and signal strength analysis
     - Professional cyberpunk-themed UI with scanning animations, status color coding, and industrial data visualization
 
+- July 29, 2025: Added attribution footer with client branding to website:
+  - Added footer to WaterSystemLayout showing "Husam Hammami - ASM - Hercules V2.0, Data Solutions Architect"
+  - Integrated authentic Hercules logo image provided by client
+  - Footer appears on all water system pages with blue accent line and professional styling
+  - Adjusted main content height to accommodate footer display
+
 - July 29, 2025: Enhanced Weighbridge Management with comprehensive Fleet Management System:
   - **Truck Management Integration**: Added full fleet management capabilities to weighbridge system
     - Created comprehensive truck database schema: trucks, drivers, truckAssignments, truckMaintenance tables

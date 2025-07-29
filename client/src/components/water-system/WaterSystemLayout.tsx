@@ -5,6 +5,7 @@ import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
 import { useTheme } from '@/contexts/ThemeContext'
 import futuristicNeonVideo from '@assets/20250725_1923_Futuristic Neon Serenity_simple_compose_01k112wfdvfd5v7jndrbpsca92_1753707277024.mp4'
+import herculesFooterLogo from '@assets/image_1753777345427.png'
 
 
 interface WaterSystemLayoutProps {
@@ -144,17 +145,11 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
             
             {/* Hercules Logo */}
             <div className="flex items-center">
-              <svg 
-                viewBox="0 0 100 40" 
-                className="h-8 w-auto text-white light:text-gray-900" 
-                fill="currentColor"
-              >
-                {/* Simplified Hercules logo representation */}
-                <path d="M10 5 L10 35 M10 20 L25 20 M25 5 L25 35" stroke="currentColor" strokeWidth="2" fill="none"/>
-                <text x="35" y="15" fontSize="8" fontWeight="bold">HERCULES</text>
-                <text x="35" y="25" fontSize="6">INDUSTRIAL</text>
-                <text x="35" y="33" fontSize="6">SOLUTIONS</text>
-              </svg>
+              <img 
+                src={herculesFooterLogo} 
+                alt="Hercules Logo" 
+                className="h-8 w-auto object-contain"
+              />
             </div>
           </div>
         </footer>
