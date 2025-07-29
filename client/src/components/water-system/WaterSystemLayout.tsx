@@ -56,8 +56,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         <header className="bg-slate-900/95 light:bg-white border-b border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
                           px-6 py-4 flex items-center justify-between shadow-lg light:shadow-xl">
           <div>
-            <h1 className="text-xl font-bold text-white light:text-gray-900">Smart Factory Management System</h1>
-            <p className="text-sm text-slate-400 light:text-gray-600">Production Intelligence Dashboard</p>
+            <h1 className="text-xl font-bold text-white light:text-gray-900">Hercules - SFMS</h1>
+            <p className="text-sm text-slate-400 light:text-gray-600">Smart Factory Management System</p>
           </div>
           
           <div className="flex items-center space-x-4">

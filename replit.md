@@ -1,8 +1,8 @@
-# Hercules - Water Monitoring System
+# Hercules - SFMS (Smart Factory Management System)
 
 ## Overview
 
-This is a modern full-stack web application designed for monitoring and managing water treatment facilities across multiple locations. The system provides real-time dashboards, facility monitoring, metrics tracking, and alert management with a cyberpunk-themed industrial interface. Built with React, Express, PostgreSQL, and featuring a sophisticated UI with real-time data visualization.
+This is a modern full-stack web application designed for comprehensive industrial factory management and automation. The system provides real-time production monitoring, material management, RFID asset tracking, recipe management, storage optimization, and advanced analytics with a cyberpunk-themed industrial interface. Built with React, Express, PostgreSQL, and featuring a sophisticated UI with real-time data visualization.
 
 ## System Architecture
 
