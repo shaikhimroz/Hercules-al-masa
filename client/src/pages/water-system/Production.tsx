@@ -778,182 +778,177 @@ export default function Production() {
                 </div>
               </div>
               
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex justify-center items-center gap-2 flex-wrap">
                 {/* Primary Controls */}
                 {line.equipmentStatus === 'running' ? (
                   <>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-yellow-600/20 border-yellow-500 text-yellow-400 hover:bg-yellow-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-yellow-500/80 to-amber-500/80 border-yellow-400 text-yellow-100 hover:from-yellow-400/90 hover:to-amber-400/90 shadow-lg hover:shadow-yellow-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handlePause(line.id)}
                     >
                       <Pause className="h-3 w-3 mr-1" />
-                      Pause
+                      PAUSE
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-orange-500/80 to-red-500/80 border-orange-400 text-orange-100 hover:from-orange-400/90 hover:to-red-400/90 shadow-lg hover:shadow-orange-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleHold(line.id)}
                     >
                       <Shield className="h-3 w-3 mr-1" />
-                      Hold
+                      HOLD
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-red-600/80 to-red-700/80 border-red-500 text-red-100 hover:from-red-500/90 hover:to-red-600/90 shadow-lg hover:shadow-red-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleStop(line.id)}
                     >
                       <StopCircle className="h-3 w-3 mr-1" />
-                      Stop
+                      STOP
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-slate-500/80 to-slate-600/80 border-slate-400 text-slate-100 hover:from-slate-400/90 hover:to-slate-500/90 shadow-lg hover:shadow-slate-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleReset(line.id)}
                     >
                       <RotateCcw className="h-3 w-3 mr-1" />
-                      Reset
+                      RESET
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
+                      className={`${line.feedingEnabled 
+                        ? 'bg-gradient-to-r from-red-600/80 to-red-700/80 border-red-500 text-red-100 hover:from-red-500/90 hover:to-red-600/90 shadow-lg hover:shadow-red-500/20' 
+                        : 'bg-gradient-to-r from-emerald-500/80 to-green-600/80 border-emerald-400 text-emerald-100 hover:from-emerald-400/90 hover:to-green-500/90 shadow-lg hover:shadow-emerald-500/20'
+                      } h-8 px-4 text-xs font-medium`}
                       onClick={() => handleEnableFeeding(line.id)}
                     >
                       <Power className="h-3 w-3 mr-1" />
-                      {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
+                      {line.feedingEnabled ? 'DISABLE FEED' : 'ENABLE FEED'}
                     </Button>
                   </>
                 ) : line.equipmentStatus === 'paused' ? (
                   <>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-emerald-500/80 to-green-600/80 border-emerald-400 text-emerald-100 hover:from-emerald-400/90 hover:to-green-500/90 shadow-lg hover:shadow-emerald-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleStart(line.id)}
                     >
                       <Play className="h-3 w-3 mr-1" />
-                      Resume
+                      RESUME
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-orange-600/20 border-orange-500 text-orange-400 hover:bg-orange-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-orange-500/80 to-red-500/80 border-orange-400 text-orange-100 hover:from-orange-400/90 hover:to-red-400/90 shadow-lg hover:shadow-orange-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleHold(line.id)}
                     >
                       <Shield className="h-3 w-3 mr-1" />
-                      Hold
+                      HOLD
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-red-600/80 to-red-700/80 border-red-500 text-red-100 hover:from-red-500/90 hover:to-red-600/90 shadow-lg hover:shadow-red-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleStop(line.id)}
                     >
                       <StopCircle className="h-3 w-3 mr-1" />
-                      Stop
+                      STOP
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-slate-500/80 to-slate-600/80 border-slate-400 text-slate-100 hover:from-slate-400/90 hover:to-slate-500/90 shadow-lg hover:shadow-slate-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleReset(line.id)}
                     >
                       <RotateCcw className="h-3 w-3 mr-1" />
-                      Reset
+                      RESET
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
+                      className={`${line.feedingEnabled 
+                        ? 'bg-gradient-to-r from-red-600/80 to-red-700/80 border-red-500 text-red-100 hover:from-red-500/90 hover:to-red-600/90 shadow-lg hover:shadow-red-500/20' 
+                        : 'bg-gradient-to-r from-emerald-500/80 to-green-600/80 border-emerald-400 text-emerald-100 hover:from-emerald-400/90 hover:to-green-500/90 shadow-lg hover:shadow-emerald-500/20'
+                      } h-8 px-4 text-xs font-medium`}
                       onClick={() => handleEnableFeeding(line.id)}
                     >
                       <Power className="h-3 w-3 mr-1" />
-                      {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
+                      {line.feedingEnabled ? 'DISABLE FEED' : 'ENABLE FEED'}
                     </Button>
                   </>
                 ) : line.equipmentStatus === 'held' ? (
                   <>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-emerald-500/80 to-green-600/80 border-emerald-400 text-emerald-100 hover:from-emerald-400/90 hover:to-green-500/90 shadow-lg hover:shadow-emerald-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleStart(line.id)}
                     >
                       <Play className="h-3 w-3 mr-1" />
-                      Resume
+                      RESUME
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-red-600/20 border-red-500 text-red-400 hover:bg-red-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-red-600/80 to-red-700/80 border-red-500 text-red-100 hover:from-red-500/90 hover:to-red-600/90 shadow-lg hover:shadow-red-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleStop(line.id)}
                     >
                       <StopCircle className="h-3 w-3 mr-1" />
-                      Stop
+                      STOP
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-slate-500/80 to-slate-600/80 border-slate-400 text-slate-100 hover:from-slate-400/90 hover:to-slate-500/90 shadow-lg hover:shadow-slate-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleReset(line.id)}
                     >
                       <RotateCcw className="h-3 w-3 mr-1" />
-                      Reset
+                      RESET
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
+                      className={`${line.feedingEnabled 
+                        ? 'bg-gradient-to-r from-red-600/80 to-red-700/80 border-red-500 text-red-100 hover:from-red-500/90 hover:to-red-600/90 shadow-lg hover:shadow-red-500/20' 
+                        : 'bg-gradient-to-r from-emerald-500/80 to-green-600/80 border-emerald-400 text-emerald-100 hover:from-emerald-400/90 hover:to-green-500/90 shadow-lg hover:shadow-emerald-500/20'
+                      } h-8 px-4 text-xs font-medium`}
                       onClick={() => handleEnableFeeding(line.id)}
                     >
                       <Power className="h-3 w-3 mr-1" />
-                      {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
+                      {line.feedingEnabled ? 'DISABLE FEED' : 'ENABLE FEED'}
                     </Button>
                   </>
                 ) : line.equipmentStatus === 'idle' && (line.currentOrder || line.queuedOrders.some(o => o.status === 'released')) ? (
                   <>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-green-600/20 border-green-500 text-green-400 hover:bg-green-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-emerald-500/80 to-green-600/80 border-emerald-400 text-emerald-100 hover:from-emerald-400/90 hover:to-green-500/90 shadow-lg hover:shadow-emerald-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleStart(line.id)}
                     >
                       <Play className="h-3 w-3 mr-1" />
-                      Start
+                      START
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className="bg-slate-600/20 border-slate-500 text-slate-400 hover:bg-slate-600/30 h-7 px-3 text-xs"
+                      className="bg-gradient-to-r from-slate-500/80 to-slate-600/80 border-slate-400 text-slate-100 hover:from-slate-400/90 hover:to-slate-500/90 shadow-lg hover:shadow-slate-500/20 h-8 px-4 text-xs font-medium"
                       onClick={() => handleReset(line.id)}
                     >
                       <RotateCcw className="h-3 w-3 mr-1" />
-                      Reset
+                      RESET
                     </Button>
                     <Button 
                       size="sm" 
-                      variant="outline" 
-                      className={`${line.feedingEnabled ? 'bg-red-600/20 border-red-500 text-red-400' : 'bg-green-600/20 border-green-500 text-green-400'} hover:bg-opacity-30 h-7 px-3 text-xs`}
+                      className={`${line.feedingEnabled 
+                        ? 'bg-gradient-to-r from-red-600/80 to-red-700/80 border-red-500 text-red-100 hover:from-red-500/90 hover:to-red-600/90 shadow-lg hover:shadow-red-500/20' 
+                        : 'bg-gradient-to-r from-emerald-500/80 to-green-600/80 border-emerald-400 text-emerald-100 hover:from-emerald-400/90 hover:to-green-500/90 shadow-lg hover:shadow-emerald-500/20'
+                      } h-8 px-4 text-xs font-medium`}
                       onClick={() => handleEnableFeeding(line.id)}
                     >
                       <Power className="h-3 w-3 mr-1" />
-                      {line.feedingEnabled ? 'Disable' : 'Enable'} Feed
+                      {line.feedingEnabled ? 'DISABLE FEED' : 'ENABLE FEED'}
                     </Button>
                   </>
                 ) : line.equipmentStatus === 'maintenance' ? (
-                  <div className="text-center text-xs text-orange-400 py-2">
-                    <Wrench className="h-3 w-3 inline mr-1" />
-                    Equipment under maintenance
+                  <div className="text-center text-xs text-orange-400 py-2 font-medium">
+                    <Wrench className="h-4 w-4 inline mr-2" />
+                    EQUIPMENT UNDER MAINTENANCE
                   </div>
                 ) : (
-                  <div className="text-center text-xs text-slate-500 py-2">
-                    <Clock className="h-3 w-3 inline mr-1" />
-                    No active orders - Create order to enable controls
+                  <div className="text-center text-xs text-slate-500 py-2 font-medium">
+                    <Clock className="h-4 w-4 inline mr-2" />
+                    NO ACTIVE ORDERS - CREATE ORDER TO ENABLE CONTROLS
                   </div>
                 )}
               </div>
