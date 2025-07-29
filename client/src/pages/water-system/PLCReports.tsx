@@ -435,102 +435,76 @@ const generatePDF = async (
   const pageWidth = pdf.internal.pageSize.width
   const pageHeight = pdf.internal.pageSize.height
   
-  // Add cyberpunk-themed background
-  pdf.setFillColor(15, 23, 42) // slate-900 background
+  // Clean PDF background
+  pdf.setFillColor(255, 255, 255) // white background
   pdf.rect(0, 0, pageWidth, pageHeight, 'F')
   
-  // Add header background with gradient effect (simulate with rectangles)
-  pdf.setFillColor(6, 182, 212) // cyan-500
-  pdf.rect(0, 0, pageWidth, 35, 'F')
-  pdf.setFillColor(59, 130, 246) // blue-500
-  pdf.rect(0, 25, pageWidth, 15, 'F')
+  // Clean header section
+  pdf.setFillColor(6, 182, 212) // cyan-500 header
+  pdf.rect(0, 0, pageWidth, 50, 'F')
   
-  // Add cyberpunk accent lines
-  pdf.setDrawColor(34, 197, 94) // green-500
-  pdf.setLineWidth(1)
-  pdf.line(0, 40, pageWidth, 40)
-  pdf.setDrawColor(249, 115, 22) // orange-500
-  pdf.line(0, 42, pageWidth, 42)
-  
-  // Add Hercules Logo with enhanced styling
+  // Add Hercules Logo
   try {
-    // Logo background with cyberpunk glow effect
-    pdf.setFillColor(255, 255, 255)
-    pdf.ellipse(25, 18, 12, 12, 'F')
-    pdf.setDrawColor(6, 182, 212) // cyan-500
-    pdf.setLineWidth(2)
-    pdf.ellipse(25, 18, 12, 12, 'S')
-    
-    // Load and add the actual logo
-    const img = new Image()
-    img.src = herculesLogo
-    img.crossOrigin = 'anonymous'
-    
-    // Use a simpler approach for logo integration
-    pdf.addImage(herculesLogo, 'PNG', 17, 10, 16, 16)
+    pdf.addImage(herculesLogo, 'PNG', 15, 12, 25, 25)
   } catch (error) {
-    // Enhanced fallback logo
+    // Fallback circle with H
     pdf.setFillColor(255, 255, 255)
-    pdf.ellipse(25, 18, 12, 12, 'F')
-    pdf.setDrawColor(6, 182, 212) // cyan-500
-    pdf.setLineWidth(2)
-    pdf.ellipse(25, 18, 12, 12, 'S')
-    
-    pdf.setFontSize(10)
+    pdf.circle(27.5, 24.5, 12.5, 'F')
+    pdf.setFontSize(16)
     pdf.setFont('helvetica', 'bold')
-    pdf.setTextColor(15, 23, 42)
-    pdf.text('H', 25, 20, { align: 'center' })
+    pdf.setTextColor(6, 182, 212)
+    pdf.text('H', 27.5, 28, { align: 'center' })
   }
   
-  // Main title
-  pdf.setFontSize(22)
+  // Company title
+  pdf.setFontSize(24)
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(255, 255, 255)
-  pdf.text('HERCULES - SFMS', pageWidth / 2, 18, { align: 'center' })
+  pdf.text('HERCULES - SFMS', 50, 22)
   
-  pdf.setFontSize(14)
+  pdf.setFontSize(12)
   pdf.setFont('helvetica', 'normal')
-  pdf.text('Smart Factory Management System', pageWidth / 2, 28, { align: 'center' })
+  pdf.text('Smart Factory Management System', 50, 32)
   
-  // Report details section with cyberpunk styling
-  pdf.setFillColor(30, 41, 59) // slate-800
-  pdf.rect(10, 45, pageWidth - 20, 40, 'F')
-  
-  // Border accent
-  pdf.setDrawColor(6, 182, 212) // cyan-500
-  pdf.setLineWidth(2)
-  pdf.rect(10, 45, pageWidth - 20, 40, 'S')
-  
-  pdf.setFontSize(16)
-  pdf.setFont('helvetica', 'bold')
-  pdf.setTextColor(6, 182, 212) // cyan-500
-  pdf.text(`${reportType.toUpperCase()} PRODUCTION REPORT`, 20, 58)
-  
+  // Report type and timestamp
   pdf.setFontSize(10)
-  pdf.setFont('helvetica', 'normal')
-  pdf.setTextColor(203, 213, 225) // slate-300
-  pdf.text(`Generated: ${new Date().toLocaleString()}`, 20, 68)
+  pdf.setTextColor(240, 248, 255)
+  pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - 60, 20)
   
+  // Clean report details section
+  pdf.setFillColor(248, 250, 252) // light gray background
+  pdf.rect(0, 50, pageWidth, 30, 'F')
+  
+  pdf.setFontSize(18)
+  pdf.setFont('helvetica', 'bold')
+  pdf.setTextColor(6, 182, 212)
+  pdf.text(`${reportType.toUpperCase()} PRODUCTION REPORT`, 20, 65)
+  
+  // Filters and date range
+  let yPos = 72
   if (filters.startDate || filters.endDate) {
+    pdf.setFontSize(10)
+    pdf.setFont('helvetica', 'normal')
+    pdf.setTextColor(71, 85, 105)
     const dateRange = `Date Range: ${filters.startDate || 'All'} → ${filters.endDate || 'All'}`
-    pdf.text(dateRange, 20, 75)
+    pdf.text(dateRange, 20, yPos)
+    yPos += 6
   }
 
-  // Filters section
-  let yPos = 82
   if (filters.selectedLines.length > 0 || filters.selectedBins.length > 0) {
-    pdf.setTextColor(148, 163, 184) // slate-400
+    pdf.setFontSize(9)
+    pdf.setTextColor(100, 116, 139)
     if (filters.selectedLines.length > 0) {
-      pdf.text(`Production Lines: ${filters.selectedLines.join(', ')}`, 20, yPos)
+      pdf.text(`Lines: ${filters.selectedLines.join(', ')}`, 20, yPos)
       yPos += 5
     }
     if (filters.selectedBins.length > 0) {
-      pdf.text(`Storage Bins: ${filters.selectedBins.join(', ')}`, 20, yPos)
+      pdf.text(`Bins: ${filters.selectedBins.join(', ')}`, 20, yPos)
       yPos += 5
     }
   }
 
-  yPos = 95
+  yPos = 90
 
   if (reportType === 'detailed') {
     // Detailed report table
@@ -553,20 +527,20 @@ const generatePDF = async (
       startY: yPos,
       styles: { 
         fontSize: 8,
-        textColor: [255, 255, 255],
-        fillColor: [30, 41, 59], // slate-800
-        lineColor: [71, 85, 105], // slate-600
-        lineWidth: 0.5
+        textColor: [51, 65, 85],
+        fillColor: [255, 255, 255],
+        lineColor: [203, 213, 225],
+        lineWidth: 0.3
       },
       headStyles: { 
-        fillColor: [6, 182, 212], // cyan-500
-        textColor: [15, 23, 42], // slate-900
+        fillColor: [6, 182, 212],
+        textColor: [255, 255, 255],
         fontSize: 9,
         fontStyle: 'bold',
         halign: 'center'
       },
       alternateRowStyles: { 
-        fillColor: [51, 65, 85] // slate-700
+        fillColor: [248, 250, 252]
       },
       margin: { left: 10, right: 10 }
     })
@@ -592,53 +566,45 @@ const generatePDF = async (
       startY: yPos,
       styles: { 
         fontSize: 10,
-        textColor: [255, 255, 255],
-        fillColor: [30, 41, 59], // slate-800
-        lineColor: [71, 85, 105], // slate-600
-        lineWidth: 0.5
+        textColor: [51, 65, 85],
+        fillColor: [255, 255, 255],
+        lineColor: [203, 213, 225],
+        lineWidth: 0.3
       },
       headStyles: { 
-        fillColor: [6, 182, 212], // cyan-500
-        textColor: [15, 23, 42], // slate-900
+        fillColor: [6, 182, 212],
+        textColor: [255, 255, 255],
         fontSize: 11,
         fontStyle: 'bold',
         halign: 'center'
       },
       alternateRowStyles: { 
-        fillColor: [51, 65, 85] // slate-700
+        fillColor: [248, 250, 252]
       },
       margin: { left: 10, right: 10 }
     })
   }
 
-  // Enhanced Footer with cyberpunk theme
+  // Clean professional footer
   const pageCount = pdf.getNumberOfPages()
   for (let i = 1; i <= pageCount; i++) {
     pdf.setPage(i)
     
-    // Footer background
-    pdf.setFillColor(6, 182, 212) // cyan-500
-    pdf.rect(0, pageHeight - 25, pageWidth, 25, 'F')
-    
-    // Footer border
-    pdf.setDrawColor(59, 130, 246) // blue-500
-    pdf.setLineWidth(1)
-    pdf.line(0, pageHeight - 25, pageWidth, pageHeight - 25)
+    // Footer separator line
+    pdf.setDrawColor(6, 182, 212)
+    pdf.setLineWidth(2)
+    pdf.line(20, pageHeight - 25, pageWidth - 20, pageHeight - 25)
     
     // Footer text
-    pdf.setFontSize(9)
+    pdf.setFontSize(10)
     pdf.setFont('helvetica', 'bold')
-    pdf.setTextColor(15, 23, 42) // slate-900
+    pdf.setTextColor(6, 182, 212)
     pdf.text('HERCULES - SMART FACTORY MANAGEMENT SYSTEM', 20, pageHeight - 15)
     
     pdf.setFontSize(8)
     pdf.setFont('helvetica', 'normal')
+    pdf.setTextColor(71, 85, 105)
     pdf.text(`Page ${i} of ${pageCount}`, pageWidth - 30, pageHeight - 15)
-    pdf.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - 30, pageHeight - 8)
-    
-    // Add confidentiality notice
-    pdf.setFontSize(7)
-    pdf.setTextColor(30, 41, 59) // slate-800
     pdf.text('CONFIDENTIAL - Factory Production Data', 20, pageHeight - 8)
   }
 
