@@ -191,24 +191,8 @@ export class DrizzleStorage implements IStorage {
   }
 
   // Bin Materials Assignment
-  async getAllBinMaterials(): Promise<(BinMaterial & { binCode: string; materialName: string; materialCode: string })[]> {
-    const results = await db.select({
-      id: schema.binMaterials.id,
-      binId: schema.binMaterials.binId,
-      materialId: schema.binMaterials.materialId,
-      hrActive: schema.binMaterials.hrActive,
-      lockActive: schema.binMaterials.lockActive,
-      createdAt: schema.binMaterials.createdAt,
-      updatedAt: schema.binMaterials.updatedAt,
-      binCode: schema.storageBins.binCode,
-      materialName: schema.materials.name,
-      materialCode: schema.materials.code,
-    })
-    .from(schema.binMaterials)
-    .leftJoin(schema.storageBins, eq(schema.binMaterials.binId, schema.storageBins.id))
-    .leftJoin(schema.materials, eq(schema.binMaterials.materialId, schema.materials.id));
-    
-    return results as (BinMaterial & { binCode: string; materialName: string; materialCode: string })[];
+  async getAllBinMaterials(): Promise<BinMaterial[]> {
+    return await db.select().from(schema.binMaterials);
   }
 
   async getBinMaterial(id: number): Promise<BinMaterial | undefined> {

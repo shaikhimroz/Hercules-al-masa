@@ -375,6 +375,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Storage Bins endpoints
+  app.get("/api/storage-bins", async (req, res) => {
+    try {
+      const bins = await storage.getAllStorageBins();
+      res.json(bins);
+    } catch (error) {
+      console.error('Storage bins API error:', error);
+      res.status(500).json({ message: "Failed to fetch storage bins", error: error.message });
+    }
+  });
+
+  app.get("/api/storage-bins/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const bin = await storage.getStorageBin(id);
+      
+      if (!bin) {
+        return res.status(404).json({ message: "Storage bin not found" });
+      }
+      
+      res.json(bin);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch storage bin" });
+    }
+  });
+
+  app.post("/api/storage-bins", async (req, res) => {
+    try {
+      const binData = insertStorageBinSchema.parse(req.body);
+      const bin = await storage.createStorageBin(binData);
+      res.status(201).json(bin);
+    } catch (error) {
+      console.error('Storage bin creation error:', error);
+      res.status(400).json({ message: "Invalid storage bin data" });
+    }
+  });
+
+  app.patch("/api/storage-bins/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = updateStorageBinSchema.parse(req.body);
+      
+      const bin = await storage.updateStorageBin(id, updateData);
+      
+      if (!bin) {
+        return res.status(404).json({ message: "Storage bin not found" });
+      }
+      
+      res.json(bin);
+    } catch (error) {
+      console.error('Storage bin update error:', error);
+      res.status(400).json({ message: "Invalid storage bin update data" });
+    }
+  });
+
+  app.delete("/api/storage-bins/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteStorageBin(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Storage bin not found" });
+      }
+      
+      res.json({ message: "Storage bin deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete storage bin" });
+    }
+  });
+
+  // Bin Materials endpoints
+  app.get("/api/bin-materials", async (req, res) => {
+    try {
+      const binMaterials = await storage.getAllBinMaterials();
+      res.json(binMaterials);
+    } catch (error) {
+      console.error('Bin materials API error:', error);
+      res.status(500).json({ message: "Failed to fetch bin materials", error: error.message });
+    }
+  });
+
+  app.get("/api/bin-materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const binMaterial = await storage.getBinMaterial(id);
+      
+      if (!binMaterial) {
+        return res.status(404).json({ message: "Bin material not found" });
+      }
+      
+      res.json(binMaterial);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bin material" });
+    }
+  });
+
+  app.post("/api/bin-materials", async (req, res) => {
+    try {
+      const binMaterialData = insertBinMaterialSchema.parse(req.body);
+      const binMaterial = await storage.createBinMaterial(binMaterialData);
+      res.status(201).json(binMaterial);
+    } catch (error) {
+      console.error('Bin material creation error:', error);
+      res.status(400).json({ message: "Invalid bin material data" });
+    }
+  });
+
+  app.patch("/api/bin-materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = updateBinMaterialSchema.parse(req.body);
+      
+      const binMaterial = await storage.updateBinMaterial(id, updateData);
+      
+      if (!binMaterial) {
+        return res.status(404).json({ message: "Bin material not found" });
+      }
+      
+      res.json(binMaterial);
+    } catch (error) {
+      console.error('Bin material update error:', error);
+      res.status(400).json({ message: "Invalid bin material update data" });
+    }
+  });
+
+  app.delete("/api/bin-materials/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteBinMaterial(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: "Bin material not found" });
+      }
+      
+      res.json({ message: "Bin material deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete bin material" });
+    }
+  });
+
   // Production Orders endpoints
   app.get("/api/production-orders", async (req, res) => {
     try {
@@ -521,7 +661,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const readers = await storage.getAllRfidReaders();
       res.json(readers);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch RFID readers" });
+      console.error('RFID readers API error:', error);
+      res.status(500).json({ message: "Failed to fetch RFID readers", error: error.message });
     }
   });
 

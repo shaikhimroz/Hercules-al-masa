@@ -335,9 +335,10 @@ export const storageBins = pgTable("storage_bins", {
 // Bin Material Assignments
 export const binMaterials = pgTable("bin_materials", {
   id: serial("id").primaryKey(),
-  binId: integer("bin_id").references(() => storageBins.id),
-  materialId: integer("material_id").references(() => materials.id),
-  hrActive: boolean("hr_active").default(true),
+  binName: text("bin_name").notNull(),
+  materialName: text("material_name").notNull(),
+  materialCode: text("material_code").notNull(),
+  hlActive: boolean("hl_active").default(true),
   lockActive: boolean("lock_active").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -450,16 +451,15 @@ export const rfidReaders = pgTable("rfid_readers", {
   id: serial("id").primaryKey(),
   readerId: text("reader_id").notNull().unique(),
   readerName: text("reader_name").notNull(),
+  readerType: text("reader_type").notNull(), // 'fixed', 'handheld', 'portal'
   location: text("location").notNull(),
   zone: text("zone").notNull(),
-  readerType: text("reader_type").notNull(), // 'fixed', 'handheld', 'portal'
-  frequency: text("frequency"), // '125kHz', '13.56MHz', '433MHz', '860-960MHz'
-  range: real("range"), // Detection range in meters
   status: text("status").notNull().default('online'), // 'online', 'offline', 'maintenance'
-  lastPing: timestamp("last_ping").defaultNow(),
-  ipAddress: text("ip_address"),
-  firmware: text("firmware"),
   isActive: boolean("is_active").default(true),
+  lastPing: timestamp("last_ping").defaultNow(),
+  batteryLevel: real("battery_level"),
+  signalRange: real("signal_range"),
+  firmware: text("firmware"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
