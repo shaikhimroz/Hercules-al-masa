@@ -330,7 +330,7 @@ function MaterialConsumptionTable({ data }: { data: any[] }) {
   )
 }
 
-// Detailed Report Table with batch grouping
+// Detailed Report Table with batch grouping - Modern Professional Design
 function DetailedReportTable({ data }: ReportTableProps) {
   // Group data by batch ID
   const groupedData = useMemo(() => {
@@ -349,17 +349,24 @@ function DetailedReportTable({ data }: ReportTableProps) {
   }, [data])
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-700 light:border-gray-300">
-      <table className="w-full border-collapse">
+    <div className="overflow-x-auto rounded-xl border-2 border-gradient-to-r from-emerald-500/20 to-cyan-500/20 shadow-2xl backdrop-blur-sm">
+      <table className="w-full border-collapse bg-gradient-to-br from-slate-900/95 via-slate-800/90 to-slate-900/95 light:from-white light:via-gray-50 light:to-white">
         <thead>
-          <tr className="bg-gradient-to-r from-cyan-600 to-blue-600 light:from-blue-600 light:to-indigo-600 border-b-2 border-cyan-400 light:border-blue-400">
-            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide w-1/3">Batch</th>
-            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Material Name</th>
-            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Code</th>
-            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Set Point</th>
-            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Actual</th>
-            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Err Kg</th>
-            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Err %</th>
+          <tr className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 light:from-emerald-600 light:via-teal-600 light:to-cyan-600 border-b-4 border-emerald-400/50 relative overflow-hidden">
+            {/* Animated background effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer"></div>
+            <th className="relative text-left py-4 px-6 text-white font-bold text-sm uppercase tracking-widest w-1/3 shadow-lg">
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                <span>Batch</span>
+              </div>
+            </th>
+            <th className="relative text-left py-4 px-6 text-white font-bold text-sm uppercase tracking-widest shadow-lg">Material Name</th>
+            <th className="relative text-left py-4 px-6 text-white font-bold text-sm uppercase tracking-widest shadow-lg">Code</th>
+            <th className="relative text-left py-4 px-6 text-white font-bold text-sm uppercase tracking-widest shadow-lg">Set Point</th>
+            <th className="relative text-left py-4 px-6 text-white font-bold text-sm uppercase tracking-widest shadow-lg">Actual</th>
+            <th className="relative text-left py-4 px-6 text-white font-bold text-sm uppercase tracking-widest shadow-lg">Err Kg</th>
+            <th className="relative text-left py-4 px-6 text-white font-bold text-sm uppercase tracking-widest shadow-lg">Err %</th>
           </tr>
         </thead>
         <tbody>
@@ -371,44 +378,81 @@ function DetailedReportTable({ data }: ReportTableProps) {
               const errKg = material.qtyOut - material.qtySpSetpoint
               const errPercent = ((errKg / material.qtySpSetpoint) * 100).toFixed(2)
               const isFirstMaterial = materialIndex === 0
+              const isEvenGroup = groupIndex % 2 === 0
               
               return (
-                <tr key={`${batch.batchId}-${materialIndex}`} className={`border-b border-slate-700/30 light:border-gray-200 hover:bg-slate-600/20 light:hover:bg-blue-50 transition-colors ${
-                  (groupIndex * materials.length + materialIndex) % 2 === 0 
-                    ? 'bg-slate-800/30 light:bg-gray-50' 
-                    : 'bg-slate-800/10 light:bg-white'
-                }`}>
+                <tr key={`${batch.batchId}-${materialIndex}`} className={`
+                  border-b border-slate-600/30 light:border-gray-300/50 
+                  hover:bg-gradient-to-r hover:from-emerald-500/10 hover:to-cyan-500/10 
+                  light:hover:from-emerald-50 light:hover:to-cyan-50 
+                  transition-all duration-300 hover:shadow-lg hover:scale-[1.01] transform
+                  ${isEvenGroup 
+                    ? 'bg-gradient-to-r from-slate-800/60 via-slate-800/40 to-slate-800/60 light:from-gray-50 light:via-white light:to-gray-50' 
+                    : 'bg-gradient-to-r from-slate-800/40 via-slate-800/20 to-slate-800/40 light:from-white light:via-gray-50 light:to-white'
+                  }
+                `}>
                   {isFirstMaterial ? (
                     <td 
                       rowSpan={materials.length} 
-                      className="py-3 px-4 bg-gradient-to-b from-slate-700/40 to-slate-800/60 light:from-blue-50 light:to-blue-100 border-r border-slate-600 light:border-gray-300 align-top"
+                      className="py-4 px-6 bg-gradient-to-br from-emerald-600/20 via-teal-600/15 to-cyan-600/20 
+                                light:from-emerald-100 light:via-teal-50 light:to-cyan-100 
+                                border-r-2 border-emerald-400/30 light:border-emerald-300 align-top
+                                shadow-inner rounded-l-lg backdrop-blur-sm"
                     >
-                      <div className="space-y-1">
-                        <div className="text-white light:text-gray-900 font-semibold text-sm">
-                          {batch.batchId}
+                      <div className="space-y-2 p-2 rounded-lg bg-gradient-to-br from-slate-700/50 to-slate-800/70 light:from-white/80 light:to-gray-100/80 shadow-lg">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-3 h-3 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-400/50"></div>
+                          <div className="text-white light:text-gray-900 font-bold text-base tracking-wide">
+                            {batch.batchId}
+                          </div>
                         </div>
-                        <div className="text-slate-400 light:text-gray-600 text-xs">
+                        <div className="text-emerald-300 light:text-emerald-700 text-sm font-semibold">
                           {batch.productName}
                         </div>
-                        <div className="text-slate-500 light:text-gray-500 text-xs">
-                          {new Date(batch.timestamp).toLocaleDateString()}
+                        <div className="text-slate-400 light:text-gray-600 text-xs font-medium">
+                          📅 {new Date(batch.timestamp).toLocaleDateString()}
                         </div>
-                        <div className="text-slate-500 light:text-gray-500 text-xs">
-                          {batch.lineNumber}
+                        <div className="text-cyan-400 light:text-cyan-700 text-xs font-medium">
+                          🏭 {batch.lineNumber}
                         </div>
-                        <div className="text-slate-500 light:text-gray-500 text-xs">
-                          {materials.reduce((sum: number, m: PLCReportData) => sum + m.qtyOut, 0).toFixed(0)} kg
+                        <div className="text-teal-400 light:text-teal-700 text-xs font-bold bg-slate-600/30 light:bg-gray-200 px-2 py-1 rounded-full">
+                          ⚖️ {materials.reduce((sum: number, m: PLCReportData) => sum + m.qtyOut, 0).toFixed(0)} kg
                         </div>
                       </div>
                     </td>
                   ) : null}
-                  <td className="py-3 px-4 text-white light:text-gray-900 text-sm font-medium">{material.matName}</td>
-                  <td className="py-3 px-4 text-orange-400 light:text-orange-600 font-mono text-sm font-medium">{material.matCode}</td>
-                  <td className="py-3 px-4 text-green-400 light:text-green-600 text-sm font-medium">{material.qtySpSetpoint.toFixed(2)}</td>
-                  <td className="py-3 px-4 text-blue-400 light:text-blue-700 text-sm font-medium">{material.qtyOut.toFixed(2)}</td>
-                  <td className="py-3 px-4 text-orange-400 light:text-orange-600 text-sm font-medium">{errKg.toFixed(2)}</td>
-                  <td className={`py-3 px-4 text-sm font-medium ${Math.abs(parseFloat(errPercent)) > 5 ? 'text-red-400 light:text-red-600' : 'text-green-400 light:text-green-600'}`}>
-                    {errPercent}%
+                  <td className="py-4 px-6 text-white light:text-gray-900 text-sm font-semibold tracking-wide">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                      <span>{material.matName}</span>
+                    </div>
+                  </td>
+                  <td className="py-4 px-6 text-orange-300 light:text-orange-700 font-mono text-sm font-bold bg-slate-700/20 light:bg-orange-50 rounded-md px-3 py-1">
+                    {material.matCode}
+                  </td>
+                  <td className="py-4 px-6 text-emerald-300 light:text-emerald-700 text-sm font-bold">
+                    <div className="bg-emerald-500/10 light:bg-emerald-100 px-3 py-1 rounded-full border border-emerald-400/30">
+                      {material.qtySpSetpoint.toFixed(2)}
+                    </div>
+                  </td>
+                  <td className="py-4 px-6 text-cyan-300 light:text-cyan-700 text-sm font-bold">
+                    <div className="bg-cyan-500/10 light:bg-cyan-100 px-3 py-1 rounded-full border border-cyan-400/30">
+                      {material.qtyOut.toFixed(2)}
+                    </div>
+                  </td>
+                  <td className="py-4 px-6 text-amber-300 light:text-amber-700 text-sm font-bold">
+                    <div className="bg-amber-500/10 light:bg-amber-100 px-3 py-1 rounded-full border border-amber-400/30">
+                      {errKg.toFixed(2)}
+                    </div>
+                  </td>
+                  <td className="py-4 px-6 text-sm font-bold">
+                    <div className={`px-3 py-1 rounded-full border-2 font-bold ${
+                      Math.abs(parseFloat(errPercent)) > 5 
+                        ? 'text-red-300 light:text-red-700 bg-red-500/10 light:bg-red-100 border-red-400/30 animate-pulse' 
+                        : 'text-green-300 light:text-green-700 bg-green-500/10 light:bg-green-100 border-green-400/30'
+                    }`}>
+                      {errPercent}%
+                    </div>
                   </td>
                 </tr>
               )
