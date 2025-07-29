@@ -443,23 +443,36 @@ const generatePDF = async (
   pdf.setFillColor(45, 55, 72) // dark blue-gray header
   pdf.rect(0, 0, pageWidth, 40, 'F')
   
-  // HERCULES title in white text like screenshot
+  // Add Hercules Logo with dark background
+  try {
+    pdf.addImage(herculesLogo, 'PNG', 15, 8, 35, 24)
+  } catch (error) {
+    // Fallback with hexagon shape
+    pdf.setFillColor(255, 255, 255)
+    pdf.ellipse(32, 20, 12, 8, 'F')
+    pdf.setFontSize(14)
+    pdf.setFont('helvetica', 'bold')
+    pdf.setTextColor(45, 55, 72)
+    pdf.text('H', 32, 23, { align: 'center' })
+  }
+  
+  // HERCULES title next to logo
   pdf.setFontSize(20)
   pdf.setFont('helvetica', 'bold')
   pdf.setTextColor(255, 255, 255)
-  pdf.text('HERCULES', 20, 18)
+  pdf.text('HERCULES', 60, 18)
   
   // v2.0 subtitle
   pdf.setFontSize(10)
   pdf.setFont('helvetica', 'normal')
   pdf.setTextColor(200, 200, 200)
-  pdf.text('v2.0', 20, 28)
+  pdf.text('v2.0', 60, 28)
   
   // Smart Factory Management System
   pdf.setFontSize(14)
   pdf.setFont('helvetica', 'normal')  
   pdf.setTextColor(255, 255, 255)
-  pdf.text('Smart Factory Management System', 90, 18)
+  pdf.text('Smart Factory Management System', 140, 18)
   
   // Report type and timestamp
   pdf.setFontSize(8)
