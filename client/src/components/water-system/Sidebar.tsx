@@ -13,7 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Settings,
-  Beaker,
+  Scan,
   Brain
 } from 'lucide-react'
 import herculesLogo from "../../assets/hercules-logo-final.png"
@@ -57,7 +57,7 @@ const menuItems = [
   },
   { 
     path: '/microdosing', 
-    icon: Beaker, 
+    icon: Scan, 
     label: 'Microdosing',
     description: 'Precision Dosing System'
   },
