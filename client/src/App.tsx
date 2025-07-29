@@ -27,6 +27,7 @@ import { Alarms } from "./pages/water-system/Alarms";
 import { Admin } from "./pages/water-system/Admin";
 import { Engineering } from "./pages/water-system/Engineering";
 import { PLCReports } from "./pages/water-system/PLCReports";
+import PredictiveMaintenance from "./pages/water-system/PredictiveMaintenance";
 
 function Router() {
   return (
@@ -46,6 +47,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/engineering" component={Engineering} />
       <Route path="/plc-reports" component={PLCReports} />
+      <Route path="/predictive-maintenance" component={PredictiveMaintenance} />
       
       {/* Legacy water-system routes redirect to clean URLs */}
       <Route path="/water-system" component={() => { window.location.href = '/dashboard'; return null; }} />

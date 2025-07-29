@@ -13,7 +13,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Settings,
-  Beaker
+  Beaker,
+  Brain
 } from 'lucide-react'
 import herculesLogo from "../../assets/hercules-logo-final.png"
 
@@ -89,6 +90,12 @@ const menuItems = [
     icon: Database, 
     label: 'Historical Reports',
     description: 'Production Line Reports & Analytics'
+  },
+  { 
+    path: '/predictive-maintenance', 
+    icon: Brain, 
+    label: 'AI Predictive Maintenance',
+    description: 'AI-Powered Equipment Failure Prediction'
   },
   // { 
   //   path: '/engineering', 

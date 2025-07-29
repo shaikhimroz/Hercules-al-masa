@@ -15,7 +15,13 @@ import type {
   Truck, InsertTruck, UpdateTruck,
   Driver, InsertDriver, UpdateDriver,
   TruckAssignment, InsertTruckAssignment,
-  TruckMaintenance, InsertTruckMaintenance, UpdateTruckMaintenance
+  TruckMaintenance, InsertTruckMaintenance, UpdateTruckMaintenance,
+  Equipment, InsertEquipment, UpdateEquipment,
+  SensorData, InsertSensorData,
+  FailurePrediction, InsertFailurePrediction, UpdateFailurePrediction,
+  MaintenanceWorkOrder, InsertMaintenanceWorkOrder, UpdateMaintenanceWorkOrder,
+  MaintenanceHistory, InsertMaintenanceHistory,
+  AiModelPerformance, InsertAiModelPerformance, UpdateAiModelPerformance
 } from "@shared/schema";
 import type { IStorage } from "./storage";
 
@@ -537,5 +543,179 @@ export class DrizzleStorage implements IStorage {
   async deleteTruckMaintenance(id: number): Promise<boolean> {
     const results = await db.delete(schema.truckMaintenance).where(eq(schema.truckMaintenance.id, id)).returning();
     return results.length > 0;
+  }
+
+  // ==================== PREDICTIVE MAINTENANCE AI METHODS ====================
+
+  // Equipment Management
+  async getAllEquipment(): Promise<Equipment[]> {
+    return await db.select().from(schema.equipment);
+  }
+
+  async getEquipment(id: number): Promise<Equipment | undefined> {
+    const results = await db.select().from(schema.equipment).where(eq(schema.equipment.id, id));
+    return results[0];
+  }
+
+  async getEquipmentByEquipmentId(equipmentId: string): Promise<Equipment | undefined> {
+    const results = await db.select().from(schema.equipment).where(eq(schema.equipment.equipmentId, equipmentId));
+    return results[0];
+  }
+
+  async createEquipment(equipment: InsertEquipment): Promise<Equipment> {
+    const results = await db.insert(schema.equipment).values(equipment).returning();
+    return results[0];
+  }
+
+  async updateEquipment(id: number, updates: UpdateEquipment): Promise<Equipment | undefined> {
+    const results = await db.update(schema.equipment)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.equipment.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deleteEquipment(id: number): Promise<boolean> {
+    const results = await db.delete(schema.equipment).where(eq(schema.equipment.id, id)).returning();
+    return results.length > 0;
+  }
+
+  // Sensor Data Management
+  async getSensorData(equipmentId: number, limit: number = 100): Promise<SensorData[]> {
+    return await db.select().from(schema.sensorData)
+      .where(eq(schema.sensorData.equipmentId, equipmentId))
+      .orderBy(desc(schema.sensorData.timestamp))
+      .limit(limit);
+  }
+
+  async getLatestSensorData(equipmentId: number): Promise<SensorData[]> {
+    return await db.select().from(schema.sensorData)
+      .where(eq(schema.sensorData.equipmentId, equipmentId))
+      .orderBy(desc(schema.sensorData.timestamp))
+      .limit(20);
+  }
+
+  async createSensorData(sensorData: InsertSensorData): Promise<SensorData> {
+    const results = await db.insert(schema.sensorData).values(sensorData).returning();
+    return results[0];
+  }
+
+  async createBatchSensorData(sensorDataBatch: InsertSensorData[]): Promise<SensorData[]> {
+    const results = await db.insert(schema.sensorData).values(sensorDataBatch).returning();
+    return results;
+  }
+
+  // Failure Predictions Management
+  async getAllFailurePredictions(): Promise<FailurePrediction[]> {
+    return await db.select().from(schema.failurePredictions)
+      .orderBy(desc(schema.failurePredictions.createdAt));
+  }
+
+  async getActiveFailurePredictions(): Promise<FailurePrediction[]> {
+    return await db.select().from(schema.failurePredictions)
+      .where(eq(schema.failurePredictions.isActive, true))
+      .orderBy(desc(schema.failurePredictions.failureProbability));
+  }
+
+  async getEquipmentFailurePredictions(equipmentId: number): Promise<FailurePrediction[]> {
+    return await db.select().from(schema.failurePredictions)
+      .where(eq(schema.failurePredictions.equipmentId, equipmentId))
+      .orderBy(desc(schema.failurePredictions.createdAt));
+  }
+
+  async createFailurePrediction(prediction: InsertFailurePrediction): Promise<FailurePrediction> {
+    const results = await db.insert(schema.failurePredictions).values(prediction).returning();
+    return results[0];
+  }
+
+  async updateFailurePrediction(id: number, updates: UpdateFailurePrediction): Promise<FailurePrediction | undefined> {
+    const results = await db.update(schema.failurePredictions)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.failurePredictions.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deleteFailurePrediction(id: number): Promise<boolean> {
+    const results = await db.delete(schema.failurePredictions).where(eq(schema.failurePredictions.id, id)).returning();
+    return results.length > 0;
+  }
+
+  // Maintenance Work Orders Management
+  async getAllMaintenanceWorkOrders(): Promise<MaintenanceWorkOrder[]> {
+    return await db.select().from(schema.maintenanceWorkOrders)
+      .orderBy(desc(schema.maintenanceWorkOrders.createdAt));
+  }
+
+  async getMaintenanceWorkOrder(id: number): Promise<MaintenanceWorkOrder | undefined> {
+    const results = await db.select().from(schema.maintenanceWorkOrders)
+      .where(eq(schema.maintenanceWorkOrders.id, id));
+    return results[0];
+  }
+
+  async getEquipmentWorkOrders(equipmentId: number): Promise<MaintenanceWorkOrder[]> {
+    return await db.select().from(schema.maintenanceWorkOrders)
+      .where(eq(schema.maintenanceWorkOrders.equipmentId, equipmentId))
+      .orderBy(desc(schema.maintenanceWorkOrders.createdAt));
+  }
+
+  async createMaintenanceWorkOrder(workOrder: InsertMaintenanceWorkOrder): Promise<MaintenanceWorkOrder> {
+    const results = await db.insert(schema.maintenanceWorkOrders).values(workOrder).returning();
+    return results[0];
+  }
+
+  async updateMaintenanceWorkOrder(id: number, updates: UpdateMaintenanceWorkOrder): Promise<MaintenanceWorkOrder | undefined> {
+    const results = await db.update(schema.maintenanceWorkOrders)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.maintenanceWorkOrders.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deleteMaintenanceWorkOrder(id: number): Promise<boolean> {
+    const results = await db.delete(schema.maintenanceWorkOrders).where(eq(schema.maintenanceWorkOrders.id, id)).returning();
+    return results.length > 0;
+  }
+
+  // Maintenance History Management
+  async getAllMaintenanceHistory(): Promise<MaintenanceHistory[]> {
+    return await db.select().from(schema.maintenanceHistory)
+      .orderBy(desc(schema.maintenanceHistory.completedAt));
+  }
+
+  async getEquipmentMaintenanceHistory(equipmentId: number): Promise<MaintenanceHistory[]> {
+    return await db.select().from(schema.maintenanceHistory)
+      .where(eq(schema.maintenanceHistory.equipmentId, equipmentId))
+      .orderBy(desc(schema.maintenanceHistory.completedAt));
+  }
+
+  async createMaintenanceHistory(history: InsertMaintenanceHistory): Promise<MaintenanceHistory> {
+    const results = await db.insert(schema.maintenanceHistory).values(history).returning();
+    return results[0];
+  }
+
+  // AI Model Performance Management
+  async getAllAiModelPerformance(): Promise<AiModelPerformance[]> {
+    return await db.select().from(schema.aiModelPerformance)
+      .orderBy(desc(schema.aiModelPerformance.updatedAt));
+  }
+
+  async getActiveAiModels(): Promise<AiModelPerformance[]> {
+    return await db.select().from(schema.aiModelPerformance)
+      .where(eq(schema.aiModelPerformance.isActive, true))
+      .orderBy(desc(schema.aiModelPerformance.accuracy));
+  }
+
+  async createAiModelPerformance(model: InsertAiModelPerformance): Promise<AiModelPerformance> {
+    const results = await db.insert(schema.aiModelPerformance).values(model).returning();
+    return results[0];
+  }
+
+  async updateAiModelPerformance(id: number, updates: UpdateAiModelPerformance): Promise<AiModelPerformance | undefined> {
+    const results = await db.update(schema.aiModelPerformance)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(schema.aiModelPerformance.id, id))
+      .returning();
+    return results[0];
   }
 }

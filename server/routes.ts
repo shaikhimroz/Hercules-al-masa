@@ -14,7 +14,13 @@ import {
   insertWeighbridgeTransactionSchema, insertWeighbridgeQueueSchema, insertWeighbridgeScaleSchema,
   insertTruckSchema, updateTruckSchema,
   insertDriverSchema, updateDriverSchema,
-  insertTruckAssignmentSchema, insertTruckMaintenanceSchema, updateTruckMaintenanceSchema
+  insertTruckAssignmentSchema, insertTruckMaintenanceSchema, updateTruckMaintenanceSchema,
+  insertEquipmentSchema, updateEquipmentSchema,
+  insertSensorDataSchema,
+  insertFailurePredictionSchema, updateFailurePredictionSchema,
+  insertMaintenanceWorkOrderSchema, updateMaintenanceWorkOrderSchema,
+  insertMaintenanceHistorySchema,
+  insertAiModelPerformanceSchema, updateAiModelPerformanceSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -961,6 +967,151 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error creating truck maintenance:', error);
       res.status(400).json({ error: 'Failed to create truck maintenance' });
+    }
+  });
+
+  // ==================== PREDICTIVE MAINTENANCE AI ENDPOINTS ====================
+
+  // Equipment endpoints
+  app.get("/api/equipment", async (req, res) => {
+    try {
+      const equipment = await storage.getAllEquipment();
+      res.json(equipment);
+    } catch (error) {
+      console.error('Equipment API error:', error);
+      res.status(500).json({ message: "Failed to fetch equipment", error: error.message });
+    }
+  });
+
+  app.get("/api/equipment/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const equipment = await storage.getEquipment(id);
+      
+      if (!equipment) {
+        return res.status(404).json({ message: "Equipment not found" });
+      }
+      
+      res.json(equipment);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch equipment" });
+    }
+  });
+
+  app.post("/api/equipment", async (req, res) => {
+    try {
+      const equipmentData = insertEquipmentSchema.parse(req.body);
+      const equipment = await storage.createEquipment(equipmentData);
+      res.status(201).json(equipment);
+    } catch (error) {
+      console.error('Equipment creation error:', error);
+      res.status(400).json({ message: "Invalid equipment data" });
+    }
+  });
+
+  // Failure Predictions endpoints
+  app.get("/api/failure-predictions", async (req, res) => {
+    try {
+      const predictions = await storage.getAllFailurePredictions();
+      res.json(predictions);
+    } catch (error) {
+      console.error('Failure predictions API error:', error);
+      res.status(500).json({ message: "Failed to fetch failure predictions", error: error.message });
+    }
+  });
+
+  app.get("/api/failure-predictions/active", async (req, res) => {
+    try {
+      const predictions = await storage.getActiveFailurePredictions();
+      res.json(predictions);
+    } catch (error) {
+      console.error('Active failure predictions API error:', error);
+      res.status(500).json({ message: "Failed to fetch active failure predictions", error: error.message });
+    }
+  });
+
+  app.post("/api/failure-predictions", async (req, res) => {
+    try {
+      const predictionData = insertFailurePredictionSchema.parse(req.body);
+      const prediction = await storage.createFailurePrediction(predictionData);
+      res.status(201).json(prediction);
+    } catch (error) {
+      console.error('Failure prediction creation error:', error);
+      res.status(400).json({ message: "Invalid failure prediction data" });
+    }
+  });
+
+  // Maintenance Work Orders endpoints
+  app.get("/api/maintenance-work-orders", async (req, res) => {
+    try {
+      const workOrders = await storage.getAllMaintenanceWorkOrders();
+      res.json(workOrders);
+    } catch (error) {
+      console.error('Maintenance work orders API error:', error);
+      res.status(500).json({ message: "Failed to fetch maintenance work orders", error: error.message });
+    }
+  });
+
+  app.post("/api/maintenance-work-orders", async (req, res) => {
+    try {
+      const workOrderData = insertMaintenanceWorkOrderSchema.parse(req.body);
+      const workOrder = await storage.createMaintenanceWorkOrder(workOrderData);
+      res.status(201).json(workOrder);
+    } catch (error) {
+      console.error('Maintenance work order creation error:', error);
+      res.status(400).json({ message: "Invalid maintenance work order data" });
+    }
+  });
+
+  // AI Analysis endpoint - Core predictive maintenance functionality
+  app.post("/api/equipment/:id/analyze", async (req, res) => {
+    try {
+      const equipmentId = parseInt(req.params.id);
+      const equipment = await storage.getEquipment(equipmentId);
+      
+      if (!equipment) {
+        return res.status(404).json({ message: "Equipment not found" });
+      }
+
+      // Generate realistic sensor data for demo
+      const { generateRealisticSensorData, predictiveMaintenanceAI } = await import('./ai-service');
+      const sensorReadings = generateRealisticSensorData(equipment.type, equipment.healthScore || 85);
+
+      const equipmentData = {
+        equipmentId: equipment.equipmentId,
+        name: equipment.name,
+        type: equipment.type as any,
+        manufacturer: equipment.manufacturer,
+        model: equipment.model,
+        operatingHours: equipment.operatingHours || 0,
+        lastMaintenanceDate: equipment.lastMaintenanceDate || new Date(),
+        criticality: equipment.criticality as any,
+        specifications: equipment.specifications ? JSON.parse(equipment.specifications) : {}
+      };
+
+      // Perform AI analysis
+      const prediction = await predictiveMaintenanceAI.analyzeSensorData(sensorReadings, equipmentData);
+      
+      // Save prediction to database
+      await storage.createFailurePrediction({
+        equipmentId: equipmentId,
+        predictionType: prediction.predictionType,
+        failureProbability: prediction.failureProbability,
+        confidenceLevel: prediction.confidenceLevel,
+        timeToFailure: prediction.timeToFailure,
+        riskLevel: prediction.riskLevel,
+        rootCause: prediction.rootCause,
+        recommendations: JSON.stringify(prediction.recommendations),
+        contributingFactors: JSON.stringify(prediction.contributingFactors),
+        sensorAnalysis: prediction.sensorAnalysis,
+        predictionModel: prediction.predictionModel,
+        modelAccuracy: prediction.modelAccuracy
+      });
+
+      res.json(prediction);
+    } catch (error) {
+      console.error('AI analysis error:', error);
+      res.status(500).json({ message: "AI analysis failed", error: error.message });
     }
   });
 

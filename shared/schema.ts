@@ -492,3 +492,202 @@ export type InsertRfidLocationHistory = z.infer<typeof insertRfidLocationHistory
 export type RfidReader = typeof rfidReaders.$inferSelect;
 export type InsertRfidReader = z.infer<typeof insertRfidReaderSchema>;
 export type UpdateRfidReader = z.infer<typeof updateRfidReaderSchema>;
+
+// ==================== PREDICTIVE MAINTENANCE AI SYSTEM ====================
+
+// Equipment Registry for Predictive Maintenance
+export const equipment = pgTable("equipment", {
+  id: serial("id").primaryKey(),
+  equipmentId: text("equipment_id").notNull().unique(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'pump', 'motor', 'valve', 'sensor', 'compressor', 'heat_exchanger'
+  manufacturer: text("manufacturer").notNull(),
+  model: text("model").notNull(),
+  serialNumber: text("serial_number").notNull(),
+  installationDate: timestamp("installation_date").notNull(),
+  location: text("location").notNull(),
+  zone: text("zone").notNull(),
+  criticality: text("criticality").notNull().default('medium'), // 'critical', 'high', 'medium', 'low'
+  operatingHours: real("operating_hours").default(0),
+  mtbf: real("mtbf"), // Mean Time Between Failures (hours)
+  mttr: real("mttr"), // Mean Time To Repair (hours)
+  lastMaintenanceDate: timestamp("last_maintenance_date"),
+  nextScheduledMaintenance: timestamp("next_scheduled_maintenance"),
+  status: text("status").notNull().default('operational'), // 'operational', 'warning', 'critical', 'maintenance', 'offline'
+  healthScore: real("health_score").default(100), // AI-calculated health score (0-100)
+  specifications: text("specifications"), // JSON string of technical specs
+  maintenanceNotes: text("maintenance_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Real-time Sensor Data for Equipment Monitoring
+export const sensorData = pgTable("sensor_data", {
+  id: serial("id").primaryKey(),
+  equipmentId: integer("equipment_id").references(() => equipment.id),
+  sensorType: text("sensor_type").notNull(), // 'temperature', 'vibration', 'pressure', 'flow', 'current', 'voltage'
+  value: real("value").notNull(),
+  unit: text("unit").notNull(), // 'C', 'Hz', 'bar', 'm3/h', 'A', 'V'
+  normalMin: real("normal_min").notNull(),
+  normalMax: real("normal_max").notNull(),
+  warningMin: real("warning_min").notNull(),
+  warningMax: real("warning_max").notNull(),
+  criticalMin: real("critical_min").notNull(),
+  criticalMax: real("critical_max").notNull(),
+  status: text("status").notNull().default('normal'), // 'normal', 'warning', 'critical'
+  timestamp: timestamp("timestamp").defaultNow(),
+  qualityFlag: boolean("quality_flag").default(true), // Data quality indicator
+});
+
+// AI Failure Predictions
+export const failurePredictions = pgTable("failure_predictions", {
+  id: serial("id").primaryKey(),
+  equipmentId: integer("equipment_id").references(() => equipment.id),
+  predictionType: text("prediction_type").notNull(), // 'bearing_failure', 'overheating', 'cavitation', 'electrical_fault'
+  failureProbability: real("failure_probability").notNull(), // 0-1 probability
+  confidenceLevel: real("confidence_level").notNull(), // 0-1 confidence
+  timeToFailure: integer("time_to_failure"), // Hours until predicted failure
+  riskLevel: text("risk_level").notNull(), // 'low', 'medium', 'high', 'critical'
+  rootCause: text("root_cause").notNull(),
+  recommendations: text("recommendations").notNull(), // AI-generated maintenance recommendations
+  contributingFactors: text("contributing_factors"), // JSON array of factors
+  sensorAnalysis: text("sensor_analysis"), // AI analysis of sensor patterns
+  predictionModel: text("prediction_model").notNull(), // 'lstm', 'random_forest', 'svm', 'neural_network'
+  modelAccuracy: real("model_accuracy"), // Historical accuracy of this model
+  isActive: boolean("is_active").default(true),
+  reviewedBy: text("reviewed_by"), // Maintenance engineer who reviewed
+  reviewedAt: timestamp("reviewed_at"),
+  resolvedAt: timestamp("resolved_at"),
+  actualOutcome: text("actual_outcome"), // 'failure_occurred', 'maintenance_prevented', 'false_positive'
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Maintenance Work Orders
+export const maintenanceWorkOrders = pgTable("maintenance_work_orders", {
+  id: serial("id").primaryKey(),
+  workOrderNumber: text("work_order_number").notNull().unique(),
+  equipmentId: integer("equipment_id").references(() => equipment.id),
+  failurePredictionId: integer("failure_prediction_id").references(() => failurePredictions.id),
+  priority: text("priority").notNull(), // 'urgent', 'high', 'medium', 'low'
+  type: text("type").notNull(), // 'predictive', 'preventive', 'corrective', 'emergency'
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  estimatedDuration: integer("estimated_duration"), // hours
+  estimatedCost: real("estimated_cost"),
+  requiredParts: text("required_parts"), // JSON array of parts
+  requiredSkills: text("required_skills"), // JSON array of skills
+  assignedTo: text("assigned_to"),
+  scheduledStart: timestamp("scheduled_start"),
+  scheduledEnd: timestamp("scheduled_end"),
+  actualStart: timestamp("actual_start"),
+  actualEnd: timestamp("actual_end"),
+  status: text("status").notNull().default('pending'), // 'pending', 'scheduled', 'in_progress', 'completed', 'cancelled'
+  completionNotes: text("completion_notes"),
+  actualCost: real("actual_cost"),
+  partsUsed: text("parts_used"), // JSON array of actual parts used
+  downtime: integer("downtime"), // Minutes of equipment downtime
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Maintenance History
+export const maintenanceHistory = pgTable("maintenance_history", {
+  id: serial("id").primaryKey(),
+  equipmentId: integer("equipment_id").references(() => equipment.id),
+  workOrderId: integer("work_order_id").references(() => maintenanceWorkOrders.id),
+  maintenanceType: text("maintenance_type").notNull(), // 'predictive', 'preventive', 'corrective'
+  description: text("description").notNull(),
+  technician: text("technician").notNull(),
+  duration: integer("duration").notNull(), // minutes
+  cost: real("cost").notNull(),
+  partsReplaced: text("parts_replaced"), // JSON array
+  findings: text("findings"),
+  recommendations: text("recommendations"),
+  beforeCondition: text("before_condition"),
+  afterCondition: text("after_condition"),
+  effectiveness: real("effectiveness"), // 1-10 rating
+  completedAt: timestamp("completed_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// AI Model Performance Tracking
+export const aiModelPerformance = pgTable("ai_model_performance", {
+  id: serial("id").primaryKey(),
+  modelName: text("model_name").notNull(),
+  modelVersion: text("model_version").notNull(),
+  equipmentType: text("equipment_type").notNull(),
+  trainingDate: timestamp("training_date").notNull(),
+  accuracy: real("accuracy").notNull(),
+  precision: real("precision").notNull(),
+  recall: real("recall").notNull(),
+  f1Score: real("f1_score").notNull(),
+  falsePositiveRate: real("false_positive_rate").notNull(),
+  falseNegativeRate: real("false_negative_rate").notNull(),
+  predictionCount: integer("prediction_count").default(0),
+  correctPredictions: integer("correct_predictions").default(0),
+  isActive: boolean("is_active").default(true),
+  hyperparameters: text("hyperparameters"), // JSON string
+  featureImportance: text("feature_importance"), // JSON string
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Create insert schemas
+export const insertEquipmentSchema = createInsertSchema(equipment).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSensorDataSchema = createInsertSchema(sensorData).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertFailurePredictionSchema = createInsertSchema(failurePredictions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMaintenanceWorkOrderSchema = createInsertSchema(maintenanceWorkOrders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMaintenanceHistorySchema = createInsertSchema(maintenanceHistory).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAiModelPerformanceSchema = createInsertSchema(aiModelPerformance).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Update schemas
+export const updateEquipmentSchema = insertEquipmentSchema.partial();
+export const updateFailurePredictionSchema = insertFailurePredictionSchema.partial();
+export const updateMaintenanceWorkOrderSchema = insertMaintenanceWorkOrderSchema.partial();
+export const updateAiModelPerformanceSchema = insertAiModelPerformanceSchema.partial();
+
+// Type exports
+export type Equipment = typeof equipment.$inferSelect;
+export type InsertEquipment = z.infer<typeof insertEquipmentSchema>;
+export type UpdateEquipment = z.infer<typeof updateEquipmentSchema>;
+export type SensorData = typeof sensorData.$inferSelect;
+export type InsertSensorData = z.infer<typeof insertSensorDataSchema>;
+export type FailurePrediction = typeof failurePredictions.$inferSelect;
+export type InsertFailurePrediction = z.infer<typeof insertFailurePredictionSchema>;
+export type UpdateFailurePrediction = z.infer<typeof updateFailurePredictionSchema>;
+export type MaintenanceWorkOrder = typeof maintenanceWorkOrders.$inferSelect;
+export type InsertMaintenanceWorkOrder = z.infer<typeof insertMaintenanceWorkOrderSchema>;
+export type UpdateMaintenanceWorkOrder = z.infer<typeof updateMaintenanceWorkOrderSchema>;
+export type MaintenanceHistory = typeof maintenanceHistory.$inferSelect;
+export type InsertMaintenanceHistory = z.infer<typeof insertMaintenanceHistorySchema>;
+export type AiModelPerformance = typeof aiModelPerformance.$inferSelect;
+export type InsertAiModelPerformance = z.infer<typeof insertAiModelPerformanceSchema>;
+export type UpdateAiModelPerformance = z.infer<typeof updateAiModelPerformanceSchema>;
