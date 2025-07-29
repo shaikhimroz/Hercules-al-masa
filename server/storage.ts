@@ -1,4 +1,5 @@
 import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder, type RfidAsset, type InsertRfidAsset, type UpdateRfidAsset, type RfidLocationHistory, type InsertRfidLocationHistory, type RfidReader, type InsertRfidReader, type UpdateRfidReader, type WeighbridgeTransaction, type InsertWeighbridgeTransaction, type WeighbridgeQueue, type InsertWeighbridgeQueue, type WeighbridgeScale, type InsertWeighbridgeScale, type Truck, type InsertTruck, type UpdateTruck, type Driver, type InsertDriver, type UpdateDriver, type TruckAssignment, type InsertTruckAssignment, type TruckMaintenance, type InsertTruckMaintenance, type UpdateTruckMaintenance } from "@shared/schema";
+import { DrizzleStorage } from "./storage-drizzle";
 
 export interface IStorage {
   // Facilities
@@ -133,7 +134,7 @@ export interface IStorage {
   deleteTruckMaintenance(id: number): Promise<boolean>;
 }
 
-export class MemStorage implements IStorage {
+class MemStorage implements IStorage {
   private facilities: Map<number, Facility>;
   private metrics: Map<number, Metric>;
   private alerts: Map<number, Alert>;
@@ -1739,4 +1740,5 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Use DrizzleStorage for PostgreSQL database integration
+export const storage = new DrizzleStorage();

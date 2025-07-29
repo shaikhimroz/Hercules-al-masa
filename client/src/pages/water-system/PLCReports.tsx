@@ -397,7 +397,7 @@ function DetailedReportTable({ data }: ReportTableProps) {
                           {batch.lineNumber}
                         </div>
                         <div className="text-slate-500 light:text-gray-500 text-xs">
-                          {materials.reduce((sum, m) => sum + m.qtyOut, 0).toFixed(0)} kg
+                          {materials.reduce((sum: number, m: PLCReportData) => sum + m.qtyOut, 0).toFixed(0)} kg
                         </div>
                       </div>
                     </td>
@@ -643,9 +643,9 @@ function PLCReportsContent() {
   const rawData = useMemo(() => generatePLCReportData('all', 300), [])
   
   // Get unique values for filters
-  const availableBins = useMemo(() => [...new Set(rawData.map(item => item.binNumber))], [rawData])
-  const availableBatches = useMemo(() => [...new Set(rawData.map(item => item.batchId))], [rawData])
-  const availableLines = useMemo(() => [...new Set(rawData.map(item => item.lineNumber))], [rawData])
+  const availableBins = useMemo(() => Array.from(new Set(rawData.map(item => item.binNumber))), [rawData])
+  const availableBatches = useMemo(() => Array.from(new Set(rawData.map(item => item.batchId))), [rawData])
+  const availableLines = useMemo(() => Array.from(new Set(rawData.map(item => item.lineNumber))), [rawData])
 
   // Filter data based on current filters
   const filteredData = useMemo(() => filterReportData(rawData, filters, activeTab), [rawData, filters, activeTab])

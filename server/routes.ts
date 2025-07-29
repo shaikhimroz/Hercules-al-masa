@@ -1,7 +1,21 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFacilitySchema, insertMetricSchema, insertAlertSchema, insertDashboardWidgetSchema, insertAdminConfigSchema, insertMaterialSchema, updateMaterialSchema, insertProductionOrderSchema, updateProductionOrderSchema, insertRfidAssetSchema, updateRfidAssetSchema, insertRfidReaderSchema, updateRfidReaderSchema, insertRfidLocationHistorySchema } from "@shared/schema";
+import { 
+  insertFacilitySchema, insertMetricSchema, insertAlertSchema, 
+  insertDashboardWidgetSchema, insertAdminConfigSchema, 
+  insertMaterialSchema, updateMaterialSchema, 
+  insertStorageBinSchema, updateStorageBinSchema,
+  insertBinMaterialSchema, updateBinMaterialSchema,
+  insertProductionOrderSchema, updateProductionOrderSchema, 
+  insertRfidAssetSchema, updateRfidAssetSchema, 
+  insertRfidReaderSchema, updateRfidReaderSchema, 
+  insertRfidLocationHistorySchema,
+  insertWeighbridgeTransactionSchema, insertWeighbridgeQueueSchema, insertWeighbridgeScaleSchema,
+  insertTruckSchema, updateTruckSchema,
+  insertDriverSchema, updateDriverSchema,
+  insertTruckAssignmentSchema, insertTruckMaintenanceSchema, updateTruckMaintenanceSchema
+} from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Facilities endpoints
@@ -297,7 +311,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const materials = await storage.getAllMaterials();
       res.json(materials);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch materials" });
+      console.error('Materials API error:', error);
+      res.status(500).json({ message: "Failed to fetch materials", error: error.message });
     }
   });
 
@@ -366,7 +381,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const orders = await storage.getAllProductionOrders();
       res.json(orders);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch production orders" });
+      console.error('Production orders API error:', error);
+      res.status(500).json({ message: "Failed to fetch production orders", error: error.message });
     }
   });
 
@@ -435,7 +451,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const assets = await storage.getAllRfidAssets();
       res.json(assets);
     } catch (error) {
-      res.status(500).json({ message: "Failed to fetch RFID assets" });
+      console.error('RFID assets API error:', error);
+      res.status(500).json({ message: "Failed to fetch RFID assets", error: error.message });
     }
   });
 

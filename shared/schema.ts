@@ -309,10 +309,6 @@ export const materials = pgTable("materials", {
   status: text("status").notNull().default('In Stock'), // 'In Stock', 'Low Stock', 'Critical', 'Out of Stock'
   supplier: text("supplier"),
   description: text("description"),
-  binLocation: text("bin_location"),
-  binCapacity: real("bin_capacity"),
-  binType: text("bin_type"), // 'standard', 'hazmat', 'refrigerated', 'bulk'
-  warehouseZone: text("warehouse_zone"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -386,16 +382,16 @@ export const productionOrders = pgTable("production_orders", {
   productionLine: text("production_line").notNull(), // 'Production Line 1', 'Production Line 2', etc.
   productName: text("product_name").notNull(),
   targetQuantity: real("target_quantity").notNull(),
-  unit: text("unit").notNull().default('kg'),
   currentQuantity: real("current_quantity").notNull().default(0),
   progress: real("progress").notNull().default(0), // Percentage 0-100
-  status: text("status").notNull().default('queued'), // 'queued', 'running', 'paused', 'completed', 'stopped'
-  priority: text("priority").notNull().default('normal'), // 'low', 'normal', 'high', 'urgent'
-  recipeId: text("recipe_id"), // Reference to recipe if using recipes
-  estimatedDuration: integer("estimated_duration"), // Minutes
-  actualDuration: integer("actual_duration"), // Minutes
+  status: text("status").notNull().default('pending'), // 'pending', 'in_progress', 'completed', 'stopped'
+  unit: text("unit").notNull().default('KG'),
+  recipeId: integer("recipe_id"), // Reference to recipe if using recipes
+  priority: text("priority"),
   startTime: timestamp("start_time"),
   endTime: timestamp("end_time"),
+  estimatedCompletion: timestamp("estimated_completion"),
+  actualCompletion: timestamp("actual_completion"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -420,23 +416,21 @@ export type UpdateProductionOrder = z.infer<typeof updateProductionOrderSchema>;
 export const rfidAssets = pgTable("rfid_assets", {
   id: serial("id").primaryKey(),
   rfidTag: text("rfid_tag").notNull().unique(),
-  assetType: text("asset_type").notNull(), // 'material_batch', 'container', 'equipment', 'pallet', 'tool'
+  assetType: text("asset_type").notNull(), // 'Material Batch', 'Container', 'Equipment', 'Pallet'
   assetName: text("asset_name").notNull(),
   assetCode: text("asset_code").notNull(),
   currentLocation: text("current_location").notNull(),
-  zone: text("zone"), // 'receiving', 'storage', 'production', 'shipping', 'maintenance'
+  zone: text("zone").notNull(), // 'production', 'storage', 'shipping', 'receiving', 'maintenance'
   status: text("status").notNull().default('active'), // 'active', 'inactive', 'maintenance', 'lost'
-  materialId: integer("material_id").references(() => materials.id),
-  productionOrderId: integer("production_order_id").references(() => productionOrders.id),
-  weight: real("weight"),
-  quantity: real("quantity"),
-  unit: text("unit"),
+  batteryLevel: real("battery_level"),
+  signalStrength: real("signal_strength"),
   temperature: real("temperature"),
   humidity: real("humidity"),
-  batteryLevel: real("battery_level"), // For active RFID tags
-  lastSeen: timestamp("last_seen").defaultNow(),
+  unit: text("unit"),
+  weight: real("weight"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  lastSeen: timestamp("last_seen"),
 });
 
 // RFID Location History
