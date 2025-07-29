@@ -400,17 +400,17 @@ function DetailedReportTable({ data }: ReportTableProps) {
                             {batch.batchId}
                           </div>
                         </div>
-                        <div className="text-slate-300 dark:text-slate-300 light:text-gray-700 text-xs font-medium">
+                        <div className="text-slate-300 dark:text-slate-300 light:text-gray-800 text-xs font-medium">
                           {batch.productName}
                         </div>
-                        <div className="text-slate-400 dark:text-slate-400 light:text-gray-600 text-xs">
+                        <div className="text-slate-400 dark:text-slate-400 light:text-gray-700 text-xs">
                           📅 {new Date(batch.timestamp).toLocaleDateString()}
                         </div>
-                        <div className="text-slate-400 dark:text-slate-400 light:text-gray-600 text-xs">
+                        <div className="text-slate-400 dark:text-slate-400 light:text-gray-700 text-xs">
                           🏭 {batch.lineNumber}
                         </div>
                         <div className="inline-flex items-center space-x-1 bg-slate-600/40 dark:bg-slate-500/40 light:bg-slate-200 px-2 py-1 rounded-md">
-                          <span className="text-slate-300 dark:text-slate-300 light:text-gray-700 text-xs font-bold">
+                          <span className="text-slate-300 dark:text-slate-300 light:text-gray-800 text-xs font-bold">
                             ⚖️ {materials.reduce((sum: number, m: PLCReportData) => sum + m.qtyOut, 0).toFixed(0)} kg
                           </span>
                         </div>
@@ -418,35 +418,35 @@ function DetailedReportTable({ data }: ReportTableProps) {
                     </td>
                   ) : null}
                   <td className="py-3 px-4 border-r border-slate-700/20 dark:border-slate-600/20 light:border-gray-200">
-                    <div className="text-white dark:text-slate-100 light:text-gray-900 text-sm font-medium">
+                    <div className="text-white dark:text-slate-100 light:text-gray-800 text-sm font-medium">
                       {material.matName}
                     </div>
                   </td>
                   <td className="py-3 px-4 border-r border-slate-700/20 dark:border-slate-600/20 light:border-gray-200">
-                    <div className="text-orange-400 dark:text-orange-300 light:text-orange-600 font-mono text-sm font-semibold bg-orange-500/10 dark:bg-orange-500/10 light:bg-orange-100 px-2 py-1 rounded">
+                    <div className="text-orange-400 dark:text-orange-300 light:text-orange-700 font-mono text-sm font-semibold bg-orange-500/10 dark:bg-orange-500/10 light:bg-orange-100 px-2 py-1 rounded">
                       {material.matCode}
                     </div>
                   </td>
                   <td className="py-3 px-4 border-r border-slate-700/20 dark:border-slate-600/20 light:border-gray-200">
-                    <div className="text-blue-400 dark:text-blue-300 light:text-blue-600 text-sm font-semibold bg-blue-500/10 dark:bg-blue-500/10 light:bg-blue-100 px-2 py-1 rounded text-center">
+                    <div className="text-blue-400 dark:text-blue-300 light:text-blue-700 text-sm font-semibold bg-blue-500/10 dark:bg-blue-500/10 light:bg-blue-100 px-2 py-1 rounded text-center">
                       {material.qtySpSetpoint.toFixed(2)}
                     </div>
                   </td>
                   <td className="py-3 px-4 border-r border-slate-700/20 dark:border-slate-600/20 light:border-gray-200">
-                    <div className="text-cyan-400 dark:text-cyan-300 light:text-cyan-600 text-sm font-semibold bg-cyan-500/10 dark:bg-cyan-500/10 light:bg-cyan-100 px-2 py-1 rounded text-center">
+                    <div className="text-cyan-400 dark:text-cyan-300 light:text-cyan-700 text-sm font-semibold bg-cyan-500/10 dark:bg-cyan-500/10 light:bg-cyan-100 px-2 py-1 rounded text-center">
                       {material.qtyOut.toFixed(2)}
                     </div>
                   </td>
                   <td className="py-3 px-4 border-r border-slate-700/20 dark:border-slate-600/20 light:border-gray-200">
-                    <div className="text-yellow-400 dark:text-yellow-300 light:text-yellow-600 text-sm font-semibold bg-yellow-500/10 dark:bg-yellow-500/10 light:bg-yellow-100 px-2 py-1 rounded text-center">
+                    <div className="text-yellow-400 dark:text-yellow-300 light:text-yellow-700 text-sm font-semibold bg-yellow-500/10 dark:bg-yellow-500/10 light:bg-yellow-100 px-2 py-1 rounded text-center">
                       {errKg.toFixed(2)}
                     </div>
                   </td>
                   <td className="py-3 px-4">
                     <div className={`text-sm font-bold px-2 py-1 rounded text-center ${
                       Math.abs(parseFloat(errPercent)) > 5 
-                        ? 'text-red-400 dark:text-red-300 light:text-red-600 bg-red-500/10 dark:bg-red-500/10 light:bg-red-100 border border-red-500/30' 
-                        : 'text-slate-400 dark:text-slate-300 light:text-slate-600 bg-slate-500/10 dark:bg-slate-500/10 light:bg-slate-100 border border-slate-500/30'
+                        ? 'text-red-400 dark:text-red-300 light:text-red-700 bg-red-500/10 dark:bg-red-500/10 light:bg-red-100 border border-red-500/30' 
+                        : 'text-slate-400 dark:text-slate-300 light:text-slate-700 bg-slate-500/10 dark:bg-slate-500/10 light:bg-slate-100 border border-slate-500/30'
                     }`}>
                       {errPercent}%
                     </div>
