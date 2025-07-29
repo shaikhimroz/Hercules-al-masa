@@ -126,6 +126,121 @@ export type InsertWeighbridgeQueue = z.infer<typeof insertWeighbridgeQueueSchema
 export type WeighbridgeScale = typeof weighbridgeScales.$inferSelect;
 export type InsertWeighbridgeScale = z.infer<typeof insertWeighbridgeScaleSchema>;
 
+// Truck Management Schema
+export const trucks = pgTable("trucks", {
+  id: serial("id").primaryKey(),
+  licensePlate: text("license_plate").notNull().unique(),
+  make: text("make").notNull(),
+  model: text("model").notNull(),
+  year: integer("year").notNull(),
+  tareWeight: real("tare_weight").notNull(), // Empty weight in tons
+  maxCapacity: real("max_capacity").notNull(), // Maximum load capacity in tons
+  ownerCompany: text("owner_company").notNull(),
+  contactNumber: text("contact_number"),
+  status: text("status").notNull().default('active'), // 'active', 'inactive', 'maintenance', 'suspended'
+  registrationDate: timestamp("registration_date").notNull().defaultNow(),
+  lastInspection: timestamp("last_inspection"),
+  nextInspection: timestamp("next_inspection"),
+  insuranceExpiry: timestamp("insurance_expiry"),
+  remarks: text("remarks"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const drivers = pgTable("drivers", {
+  id: serial("id").primaryKey(),
+  driverName: text("driver_name").notNull(),
+  licenseNumber: text("license_number").notNull().unique(),
+  nationalId: text("national_id").notNull().unique(),
+  phoneNumber: text("phone_number").notNull(),
+  email: text("email"),
+  company: text("company").notNull(),
+  licenseType: text("license_type").notNull(), // e.g., "Heavy Vehicle", "Light Vehicle"
+  licenseExpiry: timestamp("license_expiry").notNull(),
+  status: text("status").notNull().default('active'), // 'active', 'inactive', 'suspended', 'pending_approval'
+  emergencyContact: text("emergency_contact"),
+  emergencyContactName: text("emergency_contact_name"),
+  address: text("address"),
+  dateOfBirth: timestamp("date_of_birth"),
+  registrationDate: timestamp("registration_date").notNull().defaultNow(),
+  lastMedicalCheckup: timestamp("last_medical_checkup"),
+  nextMedicalCheckup: timestamp("next_medical_checkup"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const truckAssignments = pgTable("truck_assignments", {
+  id: serial("id").primaryKey(),
+  truckId: integer("truck_id").notNull().references(() => trucks.id),
+  driverId: integer("driver_id").notNull().references(() => drivers.id),
+  assignedDate: timestamp("assigned_date").notNull().defaultNow(),
+  unassignedDate: timestamp("unassigned_date"),
+  isActive: boolean("is_active").notNull().default(true),
+  remarks: text("remarks"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const truckMaintenance = pgTable("truck_maintenance", {
+  id: serial("id").primaryKey(),
+  truckId: integer("truck_id").notNull().references(() => trucks.id),
+  maintenanceType: text("maintenance_type").notNull(), // 'scheduled', 'unscheduled', 'inspection', 'repair', 'service'
+  description: text("description").notNull(),
+  scheduledDate: timestamp("scheduled_date").notNull(),
+  completedDate: timestamp("completed_date"),
+  status: text("status").notNull().default('scheduled'), // 'scheduled', 'in_progress', 'completed', 'cancelled'
+  cost: real("cost"),
+  serviceProvider: text("service_provider"),
+  mechanicName: text("mechanic_name"),
+  partsReplaced: text("parts_replaced"),
+  nextServiceDue: timestamp("next_service_due"),
+  mileage: integer("mileage"),
+  remarks: text("remarks"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Truck Management Schemas and Types
+export const insertTruckSchema = createInsertSchema(trucks).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateTruckSchema = insertTruckSchema.partial();
+
+export const insertDriverSchema = createInsertSchema(drivers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateDriverSchema = insertDriverSchema.partial();
+
+export const insertTruckAssignmentSchema = createInsertSchema(truckAssignments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTruckMaintenanceSchema = createInsertSchema(truckMaintenance).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateTruckMaintenanceSchema = insertTruckMaintenanceSchema.partial();
+
+export type Truck = typeof trucks.$inferSelect;
+export type InsertTruck = z.infer<typeof insertTruckSchema>;
+export type UpdateTruck = z.infer<typeof updateTruckSchema>;
+export type Driver = typeof drivers.$inferSelect;
+export type InsertDriver = z.infer<typeof insertDriverSchema>;
+export type UpdateDriver = z.infer<typeof updateDriverSchema>;
+export type TruckAssignment = typeof truckAssignments.$inferSelect;
+export type InsertTruckAssignment = z.infer<typeof insertTruckAssignmentSchema>;
+export type TruckMaintenance = typeof truckMaintenance.$inferSelect;
+export type InsertTruckMaintenance = z.infer<typeof insertTruckMaintenanceSchema>;
+export type UpdateTruckMaintenance = z.infer<typeof updateTruckMaintenanceSchema>;
+
 // Chart data types
 export type ChartDataPoint = {
   timestamp: string;

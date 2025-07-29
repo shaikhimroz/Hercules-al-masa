@@ -1,4 +1,4 @@
-import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder, type RfidAsset, type InsertRfidAsset, type UpdateRfidAsset, type RfidLocationHistory, type InsertRfidLocationHistory, type RfidReader, type InsertRfidReader, type UpdateRfidReader, type WeighbridgeTransaction, type InsertWeighbridgeTransaction, type WeighbridgeQueue, type InsertWeighbridgeQueue, type WeighbridgeScale, type InsertWeighbridgeScale } from "@shared/schema";
+import { type Facility, type InsertFacility, type Metric, type InsertMetric, type Alert, type InsertAlert, type DashboardWidget, type InsertDashboardWidget, type AdminConfig, type InsertAdminConfig, type Material, type InsertMaterial, type UpdateMaterial, type StorageBin, type InsertStorageBin, type UpdateStorageBin, type BinMaterial, type InsertBinMaterial, type UpdateBinMaterial, type ProductionOrder, type InsertProductionOrder, type UpdateProductionOrder, type RfidAsset, type InsertRfidAsset, type UpdateRfidAsset, type RfidLocationHistory, type InsertRfidLocationHistory, type RfidReader, type InsertRfidReader, type UpdateRfidReader, type WeighbridgeTransaction, type InsertWeighbridgeTransaction, type WeighbridgeQueue, type InsertWeighbridgeQueue, type WeighbridgeScale, type InsertWeighbridgeScale, type Truck, type InsertTruck, type UpdateTruck, type Driver, type InsertDriver, type UpdateDriver, type TruckAssignment, type InsertTruckAssignment, type TruckMaintenance, type InsertTruckMaintenance, type UpdateTruckMaintenance } from "@shared/schema";
 
 export interface IStorage {
   // Facilities
@@ -99,6 +99,38 @@ export interface IStorage {
   createWeighbridgeScale(scale: InsertWeighbridgeScale): Promise<WeighbridgeScale>;
   updateWeighbridgeScale(id: number, updates: Partial<WeighbridgeScale>): Promise<WeighbridgeScale | undefined>;
   deleteWeighbridgeScale(id: number): Promise<boolean>;
+
+  // Truck Management
+  getAllTrucks(): Promise<Truck[]>;
+  getTruck(id: number): Promise<Truck | undefined>;
+  getTruckByLicense(licensePlate: string): Promise<Truck | undefined>;
+  createTruck(truck: InsertTruck): Promise<Truck>;
+  updateTruck(id: number, updates: UpdateTruck): Promise<Truck | undefined>;
+  deleteTruck(id: number): Promise<boolean>;
+
+  // Driver Management
+  getAllDrivers(): Promise<Driver[]>;
+  getDriver(id: number): Promise<Driver | undefined>;
+  getDriverByLicense(licenseNumber: string): Promise<Driver | undefined>;
+  createDriver(driver: InsertDriver): Promise<Driver>;
+  updateDriver(id: number, updates: UpdateDriver): Promise<Driver | undefined>;
+  deleteDriver(id: number): Promise<boolean>;
+
+  // Truck Assignment Management
+  getAllTruckAssignments(): Promise<TruckAssignment[]>;
+  getActiveTruckAssignments(): Promise<TruckAssignment[]>;
+  getTruckAssignment(id: number): Promise<TruckAssignment | undefined>;
+  createTruckAssignment(assignment: InsertTruckAssignment): Promise<TruckAssignment>;
+  updateTruckAssignment(id: number, updates: Partial<TruckAssignment>): Promise<TruckAssignment | undefined>;
+  deleteTruckAssignment(id: number): Promise<boolean>;
+
+  // Truck Maintenance Management
+  getAllTruckMaintenance(): Promise<TruckMaintenance[]>;
+  getTruckMaintenance(id: number): Promise<TruckMaintenance | undefined>;
+  getTruckMaintenanceByTruck(truckId: number): Promise<TruckMaintenance[]>;
+  createTruckMaintenance(maintenance: InsertTruckMaintenance): Promise<TruckMaintenance>;
+  updateTruckMaintenance(id: number, updates: UpdateTruckMaintenance): Promise<TruckMaintenance | undefined>;
+  deleteTruckMaintenance(id: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -132,6 +164,14 @@ export class MemStorage implements IStorage {
   private currentWeighbridgeTransactionId: number;
   private currentWeighbridgeQueueId: number;
   private currentWeighbridgeScaleId: number;
+  private trucks: Map<number, Truck>;
+  private drivers: Map<number, Driver>;
+  private truckAssignments: Map<number, TruckAssignment>;
+  private truckMaintenance: Map<number, TruckMaintenance>;
+  private currentTruckId: number;
+  private currentDriverId: number;
+  private currentTruckAssignmentId: number;
+  private currentTruckMaintenanceId: number;
 
   constructor() {
     this.facilities = new Map();
@@ -164,12 +204,21 @@ export class MemStorage implements IStorage {
     this.currentWeighbridgeTransactionId = 1;
     this.currentWeighbridgeQueueId = 1;
     this.currentWeighbridgeScaleId = 1;
+    this.trucks = new Map();
+    this.drivers = new Map();
+    this.truckAssignments = new Map();
+    this.truckMaintenance = new Map();
+    this.currentTruckId = 1;
+    this.currentDriverId = 1;
+    this.currentTruckAssignmentId = 1;
+    this.currentTruckMaintenanceId = 1;
     
     // Initialize with mock data
     this.initializeMockData();
     this.initializeProductionOrderData();
     this.initializeRfidData();
     this.initializeWeighbridgeData();
+    this.initializeTruckData();
   }
 
   private initializeMockData() {
@@ -1312,6 +1361,380 @@ export class MemStorage implements IStorage {
     queues.forEach(queue => {
       const id = this.currentWeighbridgeQueueId++;
       this.weighbridgeQueues.set(id, { id, ...queue, waitStartTime: new Date() });
+    });
+  }
+
+  // Truck Management Implementation
+  async getAllTrucks(): Promise<Truck[]> {
+    return Array.from(this.trucks.values());
+  }
+
+  async getTruck(id: number): Promise<Truck | undefined> {
+    return this.trucks.get(id);
+  }
+
+  async getTruckByLicense(licensePlate: string): Promise<Truck | undefined> {
+    return Array.from(this.trucks.values()).find(t => t.licensePlate === licensePlate);
+  }
+
+  async createTruck(truck: InsertTruck): Promise<Truck> {
+    const id = this.currentTruckId++;
+    const newTruck: Truck = {
+      id,
+      ...truck,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.trucks.set(id, newTruck);
+    return newTruck;
+  }
+
+  async updateTruck(id: number, updates: UpdateTruck): Promise<Truck | undefined> {
+    const truck = this.trucks.get(id);
+    if (!truck) return undefined;
+    
+    const updatedTruck = { ...truck, ...updates, updatedAt: new Date() };
+    this.trucks.set(id, updatedTruck);
+    return updatedTruck;
+  }
+
+  async deleteTruck(id: number): Promise<boolean> {
+    return this.trucks.delete(id);
+  }
+
+  // Driver Management Implementation
+  async getAllDrivers(): Promise<Driver[]> {
+    return Array.from(this.drivers.values());
+  }
+
+  async getDriver(id: number): Promise<Driver | undefined> {
+    return this.drivers.get(id);
+  }
+
+  async getDriverByLicense(licenseNumber: string): Promise<Driver | undefined> {
+    return Array.from(this.drivers.values()).find(d => d.licenseNumber === licenseNumber);
+  }
+
+  async createDriver(driver: InsertDriver): Promise<Driver> {
+    const id = this.currentDriverId++;
+    const newDriver: Driver = {
+      id,
+      ...driver,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.drivers.set(id, newDriver);
+    return newDriver;
+  }
+
+  async updateDriver(id: number, updates: UpdateDriver): Promise<Driver | undefined> {
+    const driver = this.drivers.get(id);
+    if (!driver) return undefined;
+    
+    const updatedDriver = { ...driver, ...updates, updatedAt: new Date() };
+    this.drivers.set(id, updatedDriver);
+    return updatedDriver;
+  }
+
+  async deleteDriver(id: number): Promise<boolean> {
+    return this.drivers.delete(id);
+  }
+
+  // Truck Assignment Management Implementation
+  async getAllTruckAssignments(): Promise<TruckAssignment[]> {
+    return Array.from(this.truckAssignments.values());
+  }
+
+  async getActiveTruckAssignments(): Promise<TruckAssignment[]> {
+    return Array.from(this.truckAssignments.values()).filter(a => a.isActive);
+  }
+
+  async getTruckAssignment(id: number): Promise<TruckAssignment | undefined> {
+    return this.truckAssignments.get(id);
+  }
+
+  async createTruckAssignment(assignment: InsertTruckAssignment): Promise<TruckAssignment> {
+    const id = this.currentTruckAssignmentId++;
+    const newAssignment: TruckAssignment = {
+      id,
+      ...assignment,
+      createdAt: new Date(),
+    };
+    this.truckAssignments.set(id, newAssignment);
+    return newAssignment;
+  }
+
+  async updateTruckAssignment(id: number, updates: Partial<TruckAssignment>): Promise<TruckAssignment | undefined> {
+    const assignment = this.truckAssignments.get(id);
+    if (!assignment) return undefined;
+    
+    const updatedAssignment = { ...assignment, ...updates };
+    this.truckAssignments.set(id, updatedAssignment);
+    return updatedAssignment;
+  }
+
+  async deleteTruckAssignment(id: number): Promise<boolean> {
+    return this.truckAssignments.delete(id);
+  }
+
+  // Truck Maintenance Management Implementation
+  async getAllTruckMaintenance(): Promise<TruckMaintenance[]> {
+    return Array.from(this.truckMaintenance.values());
+  }
+
+  async getTruckMaintenance(id: number): Promise<TruckMaintenance | undefined> {
+    return this.truckMaintenance.get(id);
+  }
+
+  async getTruckMaintenanceByTruck(truckId: number): Promise<TruckMaintenance[]> {
+    return Array.from(this.truckMaintenance.values()).filter(m => m.truckId === truckId);
+  }
+
+  async createTruckMaintenance(maintenance: InsertTruckMaintenance): Promise<TruckMaintenance> {
+    const id = this.currentTruckMaintenanceId++;
+    const newMaintenance: TruckMaintenance = {
+      id,
+      ...maintenance,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.truckMaintenance.set(id, newMaintenance);
+    return newMaintenance;
+  }
+
+  async updateTruckMaintenance(id: number, updates: UpdateTruckMaintenance): Promise<TruckMaintenance | undefined> {
+    const maintenance = this.truckMaintenance.get(id);
+    if (!maintenance) return undefined;
+    
+    const updatedMaintenance = { ...maintenance, ...updates, updatedAt: new Date() };
+    this.truckMaintenance.set(id, updatedMaintenance);
+    return updatedMaintenance;
+  }
+
+  async deleteTruckMaintenance(id: number): Promise<boolean> {
+    return this.truckMaintenance.delete(id);
+  }
+
+  private initializeTruckData() {
+    // Initialize Trucks
+    const trucksData: InsertTruck[] = [
+      {
+        licensePlate: "ABC-1234",
+        make: "Mercedes",
+        model: "Actros 3336",
+        year: 2020,
+        tareWeight: 12.8,
+        maxCapacity: 25,
+        ownerCompany: "Al-Jawhara Quarries",
+        contactNumber: "+966501234567",
+        status: "active",
+        lastInspection: new Date('2025-06-15'),
+        nextInspection: new Date('2025-12-15'),
+        insuranceExpiry: new Date('2025-11-30'),
+        remarks: "Heavy duty cement truck, excellent condition"
+      },
+      {
+        licensePlate: "XYZ-5678",
+        make: "Volvo",
+        model: "FH16 540",
+        year: 2019,
+        tareWeight: 14.2,
+        maxCapacity: 30,
+        ownerCompany: "Hercules Factory",
+        contactNumber: "+966507654321",
+        status: "active",
+        lastInspection: new Date('2025-05-20'),
+        nextInspection: new Date('2025-11-20'),
+        insuranceExpiry: new Date('2025-10-15'),
+        remarks: "Company owned transport vehicle"
+      },
+      {
+        licensePlate: "DEF-9012",
+        make: "Scania",
+        model: "R 450",
+        year: 2021,
+        tareWeight: 13.5,
+        maxCapacity: 28,
+        ownerCompany: "Desert Transport LLC",
+        contactNumber: "+966509876543",
+        status: "active",
+        lastInspection: new Date('2025-07-01'),
+        nextInspection: new Date('2026-01-01'),
+        insuranceExpiry: new Date('2026-03-15'),
+        remarks: "Specialized sand transport"
+      },
+      {
+        licensePlate: "GHI-3456",
+        make: "MAN",
+        model: "TGX 35.480",
+        year: 2018,
+        tareWeight: 15.1,
+        maxCapacity: 26,
+        ownerCompany: "Al-Birr Construction",
+        contactNumber: "+966502468135",
+        status: "maintenance",
+        lastInspection: new Date('2025-04-10'),
+        nextInspection: new Date('2025-10-10'),
+        insuranceExpiry: new Date('2025-12-31'),
+        remarks: "Currently undergoing scheduled maintenance"
+      }
+    ];
+
+    trucksData.forEach(truck => {
+      const id = this.currentTruckId++;
+      this.trucks.set(id, { 
+        id, 
+        ...truck, 
+        registrationDate: new Date('2024-01-15'),
+        createdAt: new Date(), 
+        updatedAt: new Date() 
+      });
+    });
+
+    // Initialize Drivers
+    const driversData: InsertDriver[] = [
+      {
+        driverName: "Ahmed Al-Rashid",
+        licenseNumber: "DL123456789",
+        nationalId: "1234567890",
+        phoneNumber: "+966551234567",
+        email: "ahmed.alrashid@email.com",
+        company: "Al-Jawhara Quarries",
+        licenseType: "Heavy Vehicle",
+        licenseExpiry: new Date('2026-08-15'),
+        status: "active",
+        emergencyContact: "+966554321098",
+        emergencyContactName: "Fatima Al-Rashid",
+        address: "Riyadh, King Fahd District",
+        dateOfBirth: new Date('1985-03-20'),
+        lastMedicalCheckup: new Date('2025-01-15'),
+        nextMedicalCheckup: new Date('2026-01-15')
+      },
+      {
+        driverName: "Khalid Al-Mansouri",
+        licenseNumber: "DL987654321",
+        nationalId: "0987654321",
+        phoneNumber: "+966557654321",
+        email: "khalid.mansouri@hercules.sa",
+        company: "Hercules Factory",
+        licenseType: "Heavy Vehicle",
+        licenseExpiry: new Date('2025-12-30'),
+        status: "active",
+        emergencyContact: "+966556789012",
+        emergencyContactName: "Mohammed Al-Mansouri",
+        address: "Jeddah, Al-Hamra District",
+        dateOfBirth: new Date('1982-07-10'),
+        lastMedicalCheckup: new Date('2024-12-01'),
+        nextMedicalCheckup: new Date('2025-12-01')
+      },
+      {
+        driverName: "Saeed Al-Harbi",
+        licenseNumber: "DL456789123",
+        nationalId: "4567891234",
+        phoneNumber: "+966559876543",
+        company: "Desert Transport LLC",
+        licenseType: "Heavy Vehicle",
+        licenseExpiry: new Date('2026-05-20'),
+        status: "active",
+        emergencyContact: "+966551234567",
+        emergencyContactName: "Nora Al-Harbi",
+        address: "Dammam, Al-Faisaliyah District",
+        dateOfBirth: new Date('1988-11-25'),
+        lastMedicalCheckup: new Date('2025-06-01'),
+        nextMedicalCheckup: new Date('2026-06-01')
+      },
+      {
+        driverName: "Omar Al-Dosari",
+        licenseNumber: "DL789123456",
+        nationalId: "7891234567",
+        phoneNumber: "+966552468135",
+        company: "Al-Birr Construction",
+        licenseType: "Heavy Vehicle",
+        licenseExpiry: new Date('2025-09-15'),
+        status: "active",
+        emergencyContact: "+966559876543",
+        emergencyContactName: "Aisha Al-Dosari",
+        address: "Mecca, Ajyad District",
+        dateOfBirth: new Date('1984-01-08'),
+        lastMedicalCheckup: new Date('2025-03-15'),
+        nextMedicalCheckup: new Date('2026-03-15')
+      }
+    ];
+
+    driversData.forEach(driver => {
+      const id = this.currentDriverId++;
+      this.drivers.set(id, { 
+        id, 
+        ...driver, 
+        registrationDate: new Date('2024-01-01'),
+        createdAt: new Date(), 
+        updatedAt: new Date() 
+      });
+    });
+
+    // Initialize Truck Assignments (linking trucks to drivers)
+    const assignments: InsertTruckAssignment[] = [
+      { truckId: 1, driverId: 1, isActive: true, remarks: "Primary driver assignment" },
+      { truckId: 2, driverId: 2, isActive: true, remarks: "Company truck assignment" },
+      { truckId: 3, driverId: 3, isActive: true, remarks: "Regular route assignment" },
+      { truckId: 4, driverId: 4, isActive: false, remarks: "Temporary assignment - truck in maintenance" }
+    ];
+
+    assignments.forEach(assignment => {
+      const id = this.currentTruckAssignmentId++;
+      this.truckAssignments.set(id, { 
+        id, 
+        ...assignment, 
+        assignedDate: new Date('2024-01-15'),
+        createdAt: new Date() 
+      });
+    });
+
+    // Initialize Truck Maintenance Records
+    const maintenanceRecords: InsertTruckMaintenance[] = [
+      {
+        truckId: 1,
+        maintenanceType: "scheduled",
+        description: "Regular 6-month service and inspection",
+        scheduledDate: new Date('2025-08-15'),
+        status: "scheduled",
+        cost: 2500,
+        serviceProvider: "Mercedes Service Center",
+        remarks: "Routine maintenance including oil change, filter replacement"
+      },
+      {
+        truckId: 4,
+        maintenanceType: "repair",
+        description: "Engine cooling system repair",
+        scheduledDate: new Date('2025-07-28'),
+        completedDate: new Date('2025-07-29'),
+        status: "in_progress",
+        cost: 4800,
+        serviceProvider: "Al-Riyadh Heavy Vehicle Service",
+        mechanicName: "Hassan Al-Ahmed",
+        partsReplaced: "Radiator, Water pump, Coolant hoses",
+        mileage: 145000,
+        remarks: "Cooling system overhaul due to overheating issues"
+      },
+      {
+        truckId: 2,
+        maintenanceType: "inspection",
+        description: "Annual safety inspection",
+        scheduledDate: new Date('2025-11-20'),
+        status: "scheduled",
+        serviceProvider: "SASO Inspection Center",
+        remarks: "Mandatory annual vehicle inspection"
+      }
+    ];
+
+    maintenanceRecords.forEach(maintenance => {
+      const id = this.currentTruckMaintenanceId++;
+      this.truckMaintenance.set(id, { 
+        id, 
+        ...maintenance, 
+        createdAt: new Date(), 
+        updatedAt: new Date() 
+      });
     });
   }
 }

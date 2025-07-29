@@ -666,6 +666,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Truck Management Routes
+  app.get("/api/trucks", async (req, res) => {
+    try {
+      const trucks = await storage.getAllTrucks();
+      res.json(trucks);
+    } catch (error) {
+      console.error('Error fetching trucks:', error);
+      res.status(500).json({ error: 'Failed to fetch trucks' });
+    }
+  });
+
+  app.get("/api/trucks/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const truck = await storage.getTruck(id);
+      if (!truck) {
+        return res.status(404).json({ error: 'Truck not found' });
+      }
+      res.json(truck);
+    } catch (error) {
+      console.error('Error fetching truck:', error);
+      res.status(500).json({ error: 'Failed to fetch truck' });
+    }
+  });
+
+  app.post("/api/trucks", async (req, res) => {
+    try {
+      const truck = await storage.createTruck(req.body);
+      res.status(201).json(truck);
+    } catch (error) {
+      console.error('Error creating truck:', error);
+      res.status(400).json({ error: 'Failed to create truck' });
+    }
+  });
+
+  app.patch("/api/trucks/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const truck = await storage.updateTruck(id, req.body);
+      if (!truck) {
+        return res.status(404).json({ error: 'Truck not found' });
+      }
+      res.json(truck);
+    } catch (error) {
+      console.error('Error updating truck:', error);
+      res.status(400).json({ error: 'Failed to update truck' });
+    }
+  });
+
+  app.delete("/api/trucks/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteTruck(id);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Truck not found' });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting truck:', error);
+      res.status(500).json({ error: 'Failed to delete truck' });
+    }
+  });
+
+  // Driver Management Routes
+  app.get("/api/drivers", async (req, res) => {
+    try {
+      const drivers = await storage.getAllDrivers();
+      res.json(drivers);
+    } catch (error) {
+      console.error('Error fetching drivers:', error);
+      res.status(500).json({ error: 'Failed to fetch drivers' });
+    }
+  });
+
+  app.post("/api/drivers", async (req, res) => {
+    try {
+      const driver = await storage.createDriver(req.body);
+      res.status(201).json(driver);
+    } catch (error) {
+      console.error('Error creating driver:', error);
+      res.status(400).json({ error: 'Failed to create driver' });
+    }
+  });
+
+  app.patch("/api/drivers/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const driver = await storage.updateDriver(id, req.body);
+      if (!driver) {
+        return res.status(404).json({ error: 'Driver not found' });
+      }
+      res.json(driver);
+    } catch (error) {
+      console.error('Error updating driver:', error);
+      res.status(400).json({ error: 'Failed to update driver' });
+    }
+  });
+
+  // Truck Assignment Routes
+  app.get("/api/truck-assignments", async (req, res) => {
+    try {
+      const assignments = await storage.getAllTruckAssignments();
+      res.json(assignments);
+    } catch (error) {
+      console.error('Error fetching truck assignments:', error);
+      res.status(500).json({ error: 'Failed to fetch truck assignments' });
+    }
+  });
+
+  app.post("/api/truck-assignments", async (req, res) => {
+    try {
+      const assignment = await storage.createTruckAssignment(req.body);
+      res.status(201).json(assignment);
+    } catch (error) {
+      console.error('Error creating truck assignment:', error);
+      res.status(400).json({ error: 'Failed to create truck assignment' });
+    }
+  });
+
+  // Truck Maintenance Routes
+  app.get("/api/truck-maintenance", async (req, res) => {
+    try {
+      const maintenance = await storage.getAllTruckMaintenance();
+      res.json(maintenance);
+    } catch (error) {
+      console.error('Error fetching truck maintenance:', error);
+      res.status(500).json({ error: 'Failed to fetch truck maintenance' });
+    }
+  });
+
+  app.post("/api/truck-maintenance", async (req, res) => {
+    try {
+      const maintenance = await storage.createTruckMaintenance(req.body);
+      res.status(201).json(maintenance);
+    } catch (error) {
+      console.error('Error creating truck maintenance:', error);
+      res.status(400).json({ error: 'Failed to create truck maintenance' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

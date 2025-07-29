@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { 
   Scale, 
   Truck, 
@@ -31,64 +33,51 @@ import {
   Weight,
   User,
   Package,
-  Settings
+  Settings,
+  UserCheck,
+  Wrench,
+  Phone,
+  DollarSign,
+  Activity
 } from 'lucide-react'
+import type { WeighbridgeTransaction, WeighbridgeQueue, WeighbridgeScale, Truck as TruckType, Driver, TruckAssignment, TruckMaintenance } from '@shared/schema'
 
-interface WeighbridgeTransaction {
-  id: number
-  ticketNumber: string
-  truckLicensePlate: string
-  driverName: string
-  driverLicense?: string
-  materialType: string
-  supplier?: string
-  customer?: string
-  grossWeight?: number
-  tareWeight?: number
-  netWeight?: number
-  firstWeighTime?: Date
-  secondWeighTime?: Date
-  status: 'in_progress' | 'completed' | 'cancelled'
-  transactionType: 'inbound' | 'outbound'
-  weighbridgeOperator: string
-  remarks?: string
-  createdAt: Date
-  completedAt?: Date
+// Hook to fetch trucks
+const useTrucks = () => {
+  return useQuery<TruckType[]>({
+    queryKey: ['/api/trucks'],
+  })
 }
 
-interface WeighbridgeQueue {
-  id: number
-  truckLicensePlate: string
-  driverName: string
-  materialType: string
-  transactionType: 'inbound' | 'outbound'
-  priority: 'urgent' | 'high' | 'normal' | 'low'
-  estimatedWeight?: number
-  queuePosition: number
-  waitStartTime: Date
-  status: 'waiting' | 'called' | 'weighing' | 'completed'
+// Hook to fetch drivers
+const useDrivers = () => {
+  return useQuery<Driver[]>({
+    queryKey: ['/api/drivers'],
+  })
 }
 
-interface WeighbridgeScale {
-  id: number
-  scaleName: string
-  scaleId: string
-  location: string
-  capacity: number
-  accuracy: number
-  status: 'operational' | 'maintenance' | 'offline'
-  currentWeight: number
-  isOccupied: boolean
-  lastCalibration?: Date
-  nextCalibration?: Date
-  operatorId?: string
+// Hook to fetch truck assignments
+const useTruckAssignments = () => {
+  return useQuery<TruckAssignment[]>({
+    queryKey: ['/api/truck-assignments'],
+  })
 }
+
+// Hook to fetch truck maintenance
+const useTruckMaintenance = () => {
+  return useQuery<TruckMaintenance[]>({
+    queryKey: ['/api/truck-maintenance'],
+  })
+}
+
+
 
 export function Weighbridge() {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [typeFilter, setTypeFilter] = useState('All')
   const [selectedTransaction, setSelectedTransaction] = useState<WeighbridgeTransaction | null>(null)
+  const [activeTab, setActiveTab] = useState('weighbridge')
   const queryClient = useQueryClient()
 
   // Data fetching
@@ -103,6 +92,12 @@ export function Weighbridge() {
   const { data: scales = [] } = useQuery<WeighbridgeScale[]>({
     queryKey: ['/api/weighbridge-scales'],
   })
+
+  // Truck management data
+  const { data: trucks = [] } = useTrucks()
+  const { data: drivers = [] } = useDrivers()
+  const { data: assignments = [] } = useTruckAssignments()
+  const { data: maintenance = [] } = useTruckMaintenance()
 
   // Filter transactions
   const filteredTransactions = transactions.filter(transaction => {
@@ -125,7 +120,12 @@ export function Weighbridge() {
   const queueLength = queues.filter(q => q.status === 'waiting').length
   const operationalScales = scales.filter(s => s.status === 'operational').length
   const avgWaitTime = queues.length > 0 ? 
-    queues.reduce((sum, q) => sum + (Date.now() - new Date(q.waitStartTime).getTime()) / (1000 * 60), 0) / queues.length : 0
+    queues.reduce((sum, q) => {
+      if (q.waitStartTime) {
+        return sum + (Date.now() - new Date(q.waitStartTime).getTime()) / (1000 * 60)
+      }
+      return sum
+    }, 0) / queues.length : 0
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -227,10 +227,29 @@ export function Weighbridge() {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          
-          {/* Main Transaction Management */}
-          <div className="lg:col-span-3 space-y-6">
+        {/* Tabbed Interface for Weighbridge & Fleet Management */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4 bg-slate-800/50 border-slate-600">
+            <TabsTrigger value="weighbridge" className="text-white data-[state=active]:bg-cyan-600">
+              Weighbridge Operations
+            </TabsTrigger>
+            <TabsTrigger value="fleet" className="text-white data-[state=active]:bg-cyan-600">
+              Fleet Management
+            </TabsTrigger>
+            <TabsTrigger value="drivers" className="text-white data-[state=active]:bg-cyan-600">
+              Driver Management
+            </TabsTrigger>
+            <TabsTrigger value="maintenance" className="text-white data-[state=active]:bg-cyan-600">
+              Maintenance
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Weighbridge Operations Tab */}
+          <TabsContent value="weighbridge" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              
+              {/* Main Transaction Management */}
+              <div className="lg:col-span-3 space-y-6">
             
             {/* Transaction Management */}
             <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
@@ -385,8 +404,8 @@ export function Weighbridge() {
                         </div>
                         <div className="flex justify-between">
                           <span>Current Weight:</span>
-                          <span className={scale.currentWeight > 0 ? 'text-orange-400' : 'text-slate-400'}>
-                            {scale.currentWeight.toFixed(1)}t
+                          <span className={(scale.currentWeight || 0) > 0 ? 'text-orange-400' : 'text-slate-400'}>
+                            {(scale.currentWeight || 0).toFixed(1)}t
                           </span>
                         </div>
                         <div className="flex justify-between">
@@ -469,7 +488,7 @@ export function Weighbridge() {
                       </div>
                       
                       <div className="mt-2 text-xs text-slate-400">
-                        Wait: {Math.round((Date.now() - new Date(queue.waitStartTime).getTime()) / (1000 * 60))}min
+                        Wait: {queue.waitStartTime ? Math.round((Date.now() - new Date(queue.waitStartTime).getTime()) / (1000 * 60)) : 0}min
                       </div>
                     </div>
                   ))}
@@ -524,6 +543,197 @@ export function Weighbridge() {
             
           </div>
         </div>
+          </TabsContent>
+
+          {/* Fleet Management Tab */}
+          <TabsContent value="fleet" className="space-y-6">
+            <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-xl font-semibold text-white flex items-center gap-2">
+                  <Truck className="h-6 w-6 text-cyan-400" />
+                  Fleet Management
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-slate-700">
+                      <TableHead className="text-slate-300">License Plate</TableHead>
+                      <TableHead className="text-slate-300">Make/Model</TableHead>
+                      <TableHead className="text-slate-300">Year</TableHead>
+                      <TableHead className="text-slate-300">Capacity</TableHead>
+                      <TableHead className="text-slate-300">Owner Company</TableHead>
+                      <TableHead className="text-slate-300">Status</TableHead>
+                      <TableHead className="text-slate-300">Contact</TableHead>
+                      <TableHead className="text-slate-300">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {trucks.map((truck) => (
+                      <TableRow key={truck.id} className="border-slate-700 hover:bg-slate-800/30">
+                        <TableCell className="text-cyan-400 font-medium">{truck.licensePlate}</TableCell>
+                        <TableCell className="text-white">{truck.make} {truck.model}</TableCell>
+                        <TableCell className="text-slate-300">{truck.year}</TableCell>
+                        <TableCell className="text-slate-300">{truck.maxCapacity}t</TableCell>
+                        <TableCell className="text-slate-300">{truck.ownerCompany}</TableCell>
+                        <TableCell>
+                          <Badge 
+                            variant={truck.status === 'active' ? 'default' : 
+                                    truck.status === 'maintenance' ? 'destructive' : 'secondary'}
+                            className={truck.status === 'active' ? 'bg-green-600' : 
+                                      truck.status === 'maintenance' ? 'bg-red-600' : 'bg-slate-600'}
+                          >
+                            {truck.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-slate-300">{truck.contactNumber}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="ghost" className="text-cyan-400 hover:text-cyan-300">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button size="sm" variant="ghost" className="text-yellow-400 hover:text-yellow-300">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Driver Management Tab */}
+          <TabsContent value="drivers" className="space-y-6">
+            <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-xl font-semibold text-white flex items-center gap-2">
+                  <UserCheck className="h-6 w-6 text-cyan-400" />
+                  Driver Management
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-slate-700">
+                      <TableHead className="text-slate-300">Driver Name</TableHead>
+                      <TableHead className="text-slate-300">License Number</TableHead>
+                      <TableHead className="text-slate-300">License Type</TableHead>
+                      <TableHead className="text-slate-300">Company</TableHead>
+                      <TableHead className="text-slate-300">Phone</TableHead>
+                      <TableHead className="text-slate-300">License Expiry</TableHead>
+                      <TableHead className="text-slate-300">Status</TableHead>
+                      <TableHead className="text-slate-300">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {drivers.map((driver) => (
+                      <TableRow key={driver.id} className="border-slate-700 hover:bg-slate-800/30">
+                        <TableCell className="text-cyan-400 font-medium">{driver.driverName}</TableCell>
+                        <TableCell className="text-white">{driver.licenseNumber}</TableCell>
+                        <TableCell className="text-slate-300">{driver.licenseType}</TableCell>
+                        <TableCell className="text-slate-300">{driver.company}</TableCell>
+                        <TableCell className="text-slate-300">{driver.phoneNumber}</TableCell>
+                        <TableCell className="text-slate-300">
+                          {new Date(driver.licenseExpiry).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell>
+                          <Badge 
+                            variant={driver.status === 'active' ? 'default' : 'secondary'}
+                            className={driver.status === 'active' ? 'bg-green-600' : 'bg-slate-600'}
+                          >
+                            {driver.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="ghost" className="text-cyan-400 hover:text-cyan-300">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button size="sm" variant="ghost" className="text-yellow-400 hover:text-yellow-300">
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Maintenance Tab */}
+          <TabsContent value="maintenance" className="space-y-6">
+            <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-xl font-semibold text-white flex items-center gap-2">
+                  <Wrench className="h-6 w-6 text-cyan-400" />
+                  Truck Maintenance
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-slate-700">
+                      <TableHead className="text-slate-300">Truck</TableHead>
+                      <TableHead className="text-slate-300">Maintenance Type</TableHead>
+                      <TableHead className="text-slate-300">Description</TableHead>
+                      <TableHead className="text-slate-300">Scheduled Date</TableHead>
+                      <TableHead className="text-slate-300">Status</TableHead>
+                      <TableHead className="text-slate-300">Cost</TableHead>
+                      <TableHead className="text-slate-300">Service Provider</TableHead>
+                      <TableHead className="text-slate-300">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {maintenance.map((maint) => {
+                      const truck = trucks.find(t => t.id === maint.truckId);
+                      return (
+                        <TableRow key={maint.id} className="border-slate-700 hover:bg-slate-800/30">
+                          <TableCell className="text-cyan-400 font-medium">
+                            {truck?.licensePlate || 'Unknown'}
+                          </TableCell>
+                          <TableCell className="text-white">{maint.maintenanceType}</TableCell>
+                          <TableCell className="text-slate-300">{maint.description}</TableCell>
+                          <TableCell className="text-slate-300">
+                            {new Date(maint.scheduledDate).toLocaleDateString()}
+                          </TableCell>
+                          <TableCell>
+                            <Badge 
+                              variant={maint.status === 'completed' ? 'default' : 
+                                      maint.status === 'in_progress' ? 'destructive' : 'secondary'}
+                              className={maint.status === 'completed' ? 'bg-green-600' : 
+                                        maint.status === 'in_progress' ? 'bg-orange-600' : 'bg-slate-600'}
+                            >
+                              {maint.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-slate-300">
+                            {maint.cost ? `$${maint.cost}` : 'TBD'}
+                          </TableCell>
+                          <TableCell className="text-slate-300">{maint.serviceProvider}</TableCell>
+                          <TableCell>
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="ghost" className="text-cyan-400 hover:text-cyan-300">
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button size="sm" variant="ghost" className="text-yellow-400 hover:text-yellow-300">
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </WaterSystemLayout>
   )
