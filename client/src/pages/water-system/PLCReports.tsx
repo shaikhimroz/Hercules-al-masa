@@ -349,10 +349,10 @@ function DetailedReportTable({ data }: ReportTableProps) {
   }, [data])
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-600/30 light:border-gray-300 shadow-xl">
-      <table className="w-full border-collapse bg-slate-800/50 light:bg-white">
+    <div className="overflow-x-auto rounded-lg border border-gray-300 dark:border-gray-600 shadow-sm">
+      <table className="w-full border-collapse bg-white dark:bg-gray-800">
         <thead>
-          <tr className="bg-gradient-to-r from-slate-700 via-slate-600 to-slate-700 light:from-blue-600 light:via-blue-700 light:to-blue-600 border-b-2 border-slate-500/50 light:border-blue-400">
+          <tr className="bg-gray-700 dark:bg-gray-700 border-b border-gray-300 dark:border-gray-600">
             <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide w-1/3">Batch</th>
             <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Material Name</th>
             <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Code</th>
@@ -373,41 +373,41 @@ function DetailedReportTable({ data }: ReportTableProps) {
               const isFirstMaterial = materialIndex === 0
               
               return (
-                <tr key={`${batch.batchId}-${materialIndex}`} className={`border-b border-slate-700/30 light:border-gray-200 hover:bg-slate-700/20 light:hover:bg-blue-50 transition-colors ${
+                <tr key={`${batch.batchId}-${materialIndex}`} className={`border-b border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
                   (groupIndex * materials.length + materialIndex) % 2 === 0 
-                    ? 'bg-slate-800/30 light:bg-gray-50' 
-                    : 'bg-slate-800/10 light:bg-white'
+                    ? 'bg-gray-50 dark:bg-gray-750' 
+                    : 'bg-white dark:bg-gray-800'
                 }`}>
                   {isFirstMaterial ? (
                     <td 
                       rowSpan={materials.length} 
-                      className="py-3 px-4 bg-slate-700/40 light:bg-blue-50 border-r border-slate-600 light:border-gray-300 align-top"
+                      className="py-3 px-4 bg-gray-100 dark:bg-gray-600 border-r border-gray-200 dark:border-gray-500 align-top"
                     >
                       <div className="space-y-1">
-                        <div className="text-white light:text-gray-900 font-semibold text-sm">
+                        <div className="text-gray-900 dark:text-white font-semibold text-sm">
                           {batch.batchId}
                         </div>
-                        <div className="text-slate-400 light:text-gray-600 text-xs">
+                        <div className="text-gray-600 dark:text-gray-300 text-xs">
                           {batch.productName}
                         </div>
-                        <div className="text-slate-500 light:text-gray-500 text-xs">
+                        <div className="text-gray-500 dark:text-gray-400 text-xs">
                           {new Date(batch.timestamp).toLocaleDateString()}
                         </div>
-                        <div className="text-slate-500 light:text-gray-500 text-xs">
+                        <div className="text-gray-500 dark:text-gray-400 text-xs">
                           {batch.lineNumber}
                         </div>
-                        <div className="text-slate-500 light:text-gray-500 text-xs">
+                        <div className="text-gray-500 dark:text-gray-400 text-xs font-medium">
                           {materials.reduce((sum: number, m: PLCReportData) => sum + m.qtyOut, 0).toFixed(0)} kg
                         </div>
                       </div>
                     </td>
                   ) : null}
-                  <td className="py-3 px-4 text-white light:text-gray-900 text-sm font-medium">{material.matName}</td>
-                  <td className="py-3 px-4 text-orange-400 light:text-orange-600 font-mono text-sm font-medium">{material.matCode}</td>
-                  <td className="py-3 px-4 text-blue-400 light:text-blue-600 text-sm font-medium">{material.qtySpSetpoint.toFixed(2)}</td>
-                  <td className="py-3 px-4 text-cyan-400 light:text-cyan-600 text-sm font-medium">{material.qtyOut.toFixed(2)}</td>
-                  <td className="py-3 px-4 text-yellow-400 light:text-yellow-600 text-sm font-medium">{errKg.toFixed(2)}</td>
-                  <td className={`py-3 px-4 text-sm font-medium ${Math.abs(parseFloat(errPercent)) > 5 ? 'text-red-400 light:text-red-600' : 'text-blue-400 light:text-blue-600'}`}>
+                  <td className="py-3 px-4 text-gray-900 dark:text-white text-sm font-medium">{material.matName}</td>
+                  <td className="py-3 px-4 text-orange-600 dark:text-orange-400 font-mono text-sm font-semibold">{material.matCode}</td>
+                  <td className="py-3 px-4 text-blue-700 dark:text-blue-400 text-sm font-semibold">{material.qtySpSetpoint.toFixed(2)}</td>
+                  <td className="py-3 px-4 text-blue-700 dark:text-blue-400 text-sm font-semibold">{material.qtyOut.toFixed(2)}</td>
+                  <td className="py-3 px-4 text-amber-700 dark:text-amber-400 text-sm font-semibold">{errKg.toFixed(2)}</td>
+                  <td className={`py-3 px-4 text-sm font-semibold ${Math.abs(parseFloat(errPercent)) > 5 ? 'text-red-700 dark:text-red-400' : 'text-blue-700 dark:text-blue-400'}`}>
                     {errPercent}%
                   </td>
                 </tr>
