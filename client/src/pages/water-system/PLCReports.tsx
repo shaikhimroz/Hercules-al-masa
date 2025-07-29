@@ -8,8 +8,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Calendar, Filter, Download, Printer, Database, Activity, BarChart3, Layers, Package, FileText } from 'lucide-react'
 import jsPDF from 'jspdf'
-import 'jspdf-autotable'
+import autoTable from 'jspdf-autotable'
 import html2canvas from 'html2canvas'
+
+// Extend jsPDF type to include autoTable
+declare module 'jspdf' {
+  interface jsPDF {
+    autoTable: typeof autoTable
+  }
+}
 
 // Types for PLC reporting data
 interface PLCReportData {
@@ -469,7 +476,7 @@ const generatePDF = async (
       item.lineNumber
     ])
 
-    ;(pdf as any).autoTable({
+    autoTable(pdf, {
       head: [['Order ID', 'Batch ID', 'Product', 'Bin', 'Material', 'SP Qty', 'Act Qty', 'Dosed', 'Timestamp', 'Line']],
       body: tableData,
       startY: yPos,
@@ -493,7 +500,7 @@ const generatePDF = async (
       ? ['Period', 'Material', 'Batches', 'Planned', 'Actual', 'Diff (kg)', 'Diff (%)']
       : ['Period', 'Product', 'Batches', 'SP Total', 'Act Total', 'Error (kg)', 'Error (%)']
 
-    ;(pdf as any).autoTable({
+    autoTable(pdf, {
       head: [headers],
       body: tableData,
       startY: yPos,
@@ -504,7 +511,7 @@ const generatePDF = async (
   }
 
   // Footer
-  const pageCount = (pdf as any).internal.getNumberOfPages()
+  const pageCount = pdf.getNumberOfPages()
   for (let i = 1; i <= pageCount; i++) {
     pdf.setPage(i)
     pdf.setFontSize(8)
