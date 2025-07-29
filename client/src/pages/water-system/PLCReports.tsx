@@ -6,7 +6,10 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
-import { Calendar, Filter, Download, Printer, Database, Activity, BarChart3, Layers, Package } from 'lucide-react'
+import { Calendar, Filter, Download, Printer, Database, Activity, BarChart3, Layers, Package, FileText } from 'lucide-react'
+import jsPDF from 'jspdf'
+import 'jspdf-autotable'
+import html2canvas from 'html2canvas'
 
 // Types for PLC reporting data
 interface PLCReportData {
@@ -413,6 +416,127 @@ function DetailedReportTable({ data }: ReportTableProps) {
 
 
 
+// PDF Export Functions
+const generatePDF = async (
+  data: PLCReportData[], 
+  reportType: string, 
+  filters: ReportFilters,
+  aggregatedData?: any[]
+) => {
+  const pdf = new jsPDF()
+  const pageWidth = pdf.internal.pageSize.width
+  
+  // Header
+  pdf.setFontSize(20)
+  pdf.setFont('helvetica', 'bold')
+  pdf.text('Hercules - SFMS Production Report', pageWidth / 2, 20, { align: 'center' })
+  
+  pdf.setFontSize(12)
+  pdf.setFont('helvetica', 'normal')
+  pdf.text(`Report Type: ${reportType.charAt(0).toUpperCase() + reportType.slice(1)}`, 20, 35)
+  pdf.text(`Generated: ${new Date().toLocaleString()}`, 20, 45)
+  
+  if (filters.startDate || filters.endDate) {
+    const dateRange = `Date Range: ${filters.startDate || 'All'} to ${filters.endDate || 'All'}`
+    pdf.text(dateRange, 20, 55)
+  }
+
+  // Add filters summary
+  let yPos = 65
+  if (filters.selectedLines.length > 0) {
+    pdf.text(`Lines: ${filters.selectedLines.join(', ')}`, 20, yPos)
+    yPos += 10
+  }
+  if (filters.selectedBins.length > 0) {
+    pdf.text(`Bins: ${filters.selectedBins.join(', ')}`, 20, yPos)
+    yPos += 10
+  }
+
+  yPos += 10
+
+  if (reportType === 'detailed') {
+    // Detailed report table
+    const tableData = data.map(item => [
+      item.orderId,
+      item.batchId,
+      item.productName,
+      item.binName,
+      item.matName,
+      item.qtySpSetpoint.toFixed(2),
+      item.qtyOut.toFixed(2),
+      item.dosed ? 'Yes' : 'No',
+      new Date(item.timestamp).toLocaleString(),
+      item.lineNumber
+    ])
+
+    ;(pdf as any).autoTable({
+      head: [['Order ID', 'Batch ID', 'Product', 'Bin', 'Material', 'SP Qty', 'Act Qty', 'Dosed', 'Timestamp', 'Line']],
+      body: tableData,
+      startY: yPos,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [41, 128, 185] },
+      alternateRowStyles: { fillColor: [240, 248, 255] }
+    })
+  } else if (aggregatedData) {
+    // Summary report table
+    const tableData = aggregatedData.map(item => [
+      item.period,
+      item.productName || item.materialName,
+      item.noOfBatches?.toString() || '',
+      item.sumSP?.toFixed(2) || item.plannedKG?.toFixed(2) || '',
+      item.sumAct?.toFixed(2) || item.actualKG?.toFixed(2) || '',
+      item.errKg?.toFixed(2) || '',
+      item.errPercent ? `${item.errPercent.toFixed(2)}%` : `${item.differencePercent?.toFixed(2)}%` || ''
+    ])
+
+    const headers = reportType === 'material' 
+      ? ['Period', 'Material', 'Batches', 'Planned', 'Actual', 'Diff (kg)', 'Diff (%)']
+      : ['Period', 'Product', 'Batches', 'SP Total', 'Act Total', 'Error (kg)', 'Error (%)']
+
+    ;(pdf as any).autoTable({
+      head: [headers],
+      body: tableData,
+      startY: yPos,
+      styles: { fontSize: 10 },
+      headStyles: { fillColor: [41, 128, 185] },
+      alternateRowStyles: { fillColor: [240, 248, 255] }
+    })
+  }
+
+  // Footer
+  const pageCount = (pdf as any).internal.getNumberOfPages()
+  for (let i = 1; i <= pageCount; i++) {
+    pdf.setPage(i)
+    pdf.setFontSize(8)
+    pdf.text(`Page ${i} of ${pageCount}`, pageWidth - 30, pdf.internal.pageSize.height - 10)
+    pdf.text('Hercules - Smart Factory Management System', 20, pdf.internal.pageSize.height - 10)
+  }
+
+  // Save the PDF
+  const fileName = `Hercules_Production_Report_${reportType}_${new Date().toISOString().split('T')[0]}.pdf`
+  pdf.save(fileName)
+}
+
+const exportToCSV = (data: any[], filename: string) => {
+  if (data.length === 0) return
+
+  const headers = Object.keys(data[0])
+  const csvContent = [
+    headers.join(','),
+    ...data.map(row => headers.map(header => `"${row[header] || ''}"`).join(','))
+  ].join('\n')
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const link = document.createElement('a')
+  const url = URL.createObjectURL(blob)
+  link.setAttribute('href', url)
+  link.setAttribute('download', filename)
+  link.style.visibility = 'hidden'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
 // Main PLC Reports component
 function PLCReportsContent() {
   const [activeTab, setActiveTab] = useState('daily')
@@ -441,18 +565,7 @@ function PLCReportsContent() {
   const monthlyData = useMemo(() => aggregateByProduct(filteredData, 'month'), [filteredData])
   const materialData = useMemo(() => aggregateByMaterial(filteredData), [filteredData])
 
-  const exportData = () => {
-    const csvContent = filteredData.map(row => 
-      `${row.batchId},${row.binNumber},${row.binName},${row.matCode},${row.matName},${row.qtySpSetpoint},${row.qtyOut},${row.dosed},${row.lineNumber},${row.status},${row.timestamp}`
-    ).join('\n')
-    
-    const blob = new Blob([csvContent], { type: 'text/csv' })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `plc-report-${activeTab}-${new Date().toISOString().split('T')[0]}.csv`
-    a.click()
-  }
+
 
   return (
     <div className="space-y-4">
@@ -465,9 +578,35 @@ function PLCReportsContent() {
               Report Filters
             </CardTitle>
             <div className="flex gap-2">
-              <Button onClick={exportData} variant="outline" size="sm" className="border-green-600 light:border-green-600 text-green-400 light:text-green-700 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-800 bg-transparent light:bg-white">
+              <Button 
+                onClick={() => {
+                  const currentData = activeTab === 'daily' ? dailyData : 
+                                    activeTab === 'weekly' ? weeklyData : 
+                                    activeTab === 'monthly' ? monthlyData : 
+                                    activeTab === 'material' ? materialData : filteredData
+                  exportToCSV(currentData, `Hercules_${activeTab}_report_${new Date().toISOString().split('T')[0]}.csv`)
+                }} 
+                variant="outline" 
+                size="sm" 
+                className="border-green-600 light:border-green-600 text-green-400 light:text-green-700 hover:bg-green-900/30 light:hover:bg-green-50 light:hover:text-green-800 bg-transparent light:bg-white"
+              >
                 <Download className="h-4 w-4 mr-2" />
                 Export CSV
+              </Button>
+              <Button 
+                onClick={() => {
+                  const currentData = activeTab === 'daily' ? dailyData : 
+                                    activeTab === 'weekly' ? weeklyData : 
+                                    activeTab === 'monthly' ? monthlyData : 
+                                    activeTab === 'material' ? materialData : filteredData
+                  generatePDF(filteredData, activeTab, filters, currentData !== filteredData ? currentData : undefined)
+                }} 
+                variant="outline" 
+                size="sm" 
+                className="border-red-600 light:border-red-600 text-red-400 light:text-red-700 hover:bg-red-900/30 light:hover:bg-red-50 light:hover:text-red-800 bg-transparent light:bg-white"
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Export PDF
               </Button>
               <Button onClick={() => window.print()} variant="outline" size="sm" className="border-blue-600 light:border-blue-600 text-blue-400 light:text-blue-700 hover:bg-blue-900/30 light:hover:bg-blue-50 light:hover:text-blue-800 bg-transparent light:bg-white">
                 <Printer className="h-4 w-4 mr-2" />
