@@ -22,6 +22,7 @@ import Production from "./pages/water-system/Production";
 import { Recipes } from "./pages/water-system/Recipes";
 import RFID from "./pages/water-system/RFID";
 import { Weighbridge } from "./pages/water-system/Weighbridge";
+import { TruckManagement } from "./pages/water-system/TruckManagement";
 import { Alarms } from "./pages/water-system/Alarms";
 import { Admin } from "./pages/water-system/Admin";
 import { Engineering } from "./pages/water-system/Engineering";
@@ -40,6 +41,7 @@ function Router() {
       <Route path="/recipes" component={Recipes} />
       <Route path="/rfid" component={RFID} />
       <Route path="/weighbridge" component={Weighbridge} />
+      <Route path="/truck-management" component={TruckManagement} />
       <Route path="/alarms" component={Alarms} />
       <Route path="/admin" component={Admin} />
       <Route path="/engineering" component={Engineering} />

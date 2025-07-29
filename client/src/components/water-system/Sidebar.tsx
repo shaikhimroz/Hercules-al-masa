@@ -8,6 +8,7 @@ import {
   BookOpen, 
   Radio, 
   Scale, 
+  Truck,
   Bell,
   ChevronLeft,
   ChevronRight,
@@ -70,6 +71,12 @@ const menuItems = [
     icon: Scale, 
     label: 'Weighbridge',
     description: 'Weighbridge Management'
+  },
+  { 
+    path: '/truck-management', 
+    icon: Truck, 
+    label: 'Truck Management',
+    description: 'Fleet & Vehicle Management'
   },
   { 
     path: '/alarms', 
