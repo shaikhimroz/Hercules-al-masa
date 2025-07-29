@@ -131,7 +131,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         </main>
         
         {/* Attribution Footer */}
-        <footer className="bg-slate-900/95 light:bg-white border-t border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
+        <footer className="hidden bg-slate-900/95 light:bg-white border-t border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
                           px-6 py-1.5 flex items-center justify-center shadow-lg light:shadow-xl relative z-20">
           <div className="flex items-center space-x-4">
             {/* Created by text */}
