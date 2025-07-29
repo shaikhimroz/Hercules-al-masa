@@ -1,13 +1,13 @@
 import React, { useRef, useEffect } from 'react'
-import { TrendingUp, TrendingDown, Activity, Droplets, Zap, Gauge } from 'lucide-react'
+import { TrendingUp, TrendingDown, Activity, Droplets, Zap, Gauge, Package, Radio, Battery, Signal } from 'lucide-react'
 
 interface KPICardProps {
   title: string
   value: string
   unit?: string
   trend?: number
-  icon: 'water' | 'pump' | 'energy' | 'flow' | 'gauge' | 'activity'
-  color?: 'blue' | 'green' | 'orange' | 'purple' | 'cyan' | 'yellow'
+  icon: 'water' | 'pump' | 'energy' | 'flow' | 'gauge' | 'activity' | 'package' | 'radio' | 'battery' | 'signal'
+  color?: 'blue' | 'green' | 'orange' | 'purple' | 'cyan' | 'yellow' | 'red'
   subtitle?: string
   chartType?: 'line' | 'circle' | 'bar' | 'gauge'
 }
@@ -18,7 +18,11 @@ const iconMap = {
   energy: Zap,
   flow: TrendingUp,
   gauge: Gauge,
-  activity: Activity
+  activity: Activity,
+  package: Package,
+  radio: Radio,
+  battery: Battery,
+  signal: Signal
 }
 
 const colorMap = {
@@ -57,6 +61,12 @@ const colorMap = {
     border: 'border-yellow-500/30',
     text: 'text-yellow-400',
     glow: 'shadow-yellow-500/20'
+  },
+  red: {
+    bg: 'from-red-500/10 to-red-900/20',
+    border: 'border-red-500/30',
+    text: 'text-red-400',
+    glow: 'shadow-red-500/20'
   }
 }
 
