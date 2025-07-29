@@ -190,57 +190,19 @@ export default function PredictiveMaintenance() {
   return (
     <WaterSystemLayout title="AI Predictive Maintenance" subtitle="Advanced machine learning for proactive equipment maintenance">
       {/* System Overview */}
-      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg p-6 mb-6">
-        <div className="flex items-start gap-4">
-          <div className="p-3 bg-cyan-500/20 rounded-lg border border-cyan-500/30 flex-shrink-0">
-            <Brain className="h-6 w-6 text-cyan-400" />
+      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-lg p-4 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-cyan-500/20 rounded-lg border border-cyan-500/30">
+            <Brain className="h-5 w-5 text-cyan-400" />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
-              How AI Predictive Maintenance Works
-              <div className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs font-medium border border-green-500/30">
-                Claude 4.0 Powered
-              </div>
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 bg-blue-500/20 rounded-full flex items-center justify-center text-blue-400 text-xs font-bold">1</div>
-                  <span className="text-white font-medium">Data Collection</span>
-                </div>
-                <p className="text-slate-400">Real-time sensor data from vibration, temperature, pressure, and current sensors across all industrial equipment.</p>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 bg-purple-500/20 rounded-full flex items-center justify-center text-purple-400 text-xs font-bold">2</div>
-                  <span className="text-white font-medium">AI Analysis</span>
-                </div>
-                <p className="text-slate-400">Claude 4.0's advanced neural networks analyze patterns, detect anomalies, and predict failure modes with 89% accuracy.</p>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 bg-orange-500/20 rounded-full flex items-center justify-center text-orange-400 text-xs font-bold">3</div>
-                  <span className="text-white font-medium">Risk Assessment</span>
-                </div>
-                <p className="text-slate-400">Calculates failure probability, confidence levels, and time-to-failure estimates for each equipment piece.</p>
-              </div>
-              <div className="bg-slate-900/50 p-3 rounded border border-slate-600/50">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-6 h-6 bg-green-500/20 rounded-full flex items-center justify-center text-green-400 text-xs font-bold">4</div>
-                  <span className="text-white font-medium">Action Plan</span>
-                </div>
-                <p className="text-slate-400">Generates detailed maintenance recommendations, work orders, and optimizes scheduling for maximum uptime.</p>
-              </div>
-            </div>
-            <div className="mt-4 p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-lg">
-              <div className="flex items-center gap-2 mb-1">
-                <Zap className="h-4 w-4 text-cyan-400" />
-                <span className="text-cyan-400 font-medium text-sm">Live Production Integration</span>
-              </div>
-              <p className="text-slate-300 text-sm">
-                Connected to Fakieh water treatment facilities across Saudi Arabia: Riyadh (Central Hub), Jeddah, Dammam, Medina, Mecca, Tabuk, Al-Khobar, Abha, Jubail, and Ha'il production sites.
-              </p>
-            </div>
+            <h3 className="text-base font-semibold text-white mb-1">AI Predictive Maintenance</h3>
+            <p className="text-sm text-slate-300">
+              We predict equipment failures, optimize maintenance schedules, and prevent unplanned downtime by analyzing sensor data, operating patterns, and historical performance with AI.
+            </p>
+          </div>
+          <div className="px-3 py-1 bg-green-500/20 text-green-400 rounded text-xs font-medium border border-green-500/30">
+            AI Powered
           </div>
         </div>
       </div>
@@ -305,7 +267,7 @@ export default function PredictiveMaintenance() {
         <div className="flex items-center gap-2">
           <div className="px-3 py-1 bg-cyan-500/20 text-cyan-400 rounded-lg text-sm font-medium flex items-center gap-2 border border-cyan-500/30">
             <Brain className="h-4 w-4" />
-            Claude 4.0 Powered
+            AI Powered
           </div>
         </div>
       </div>
