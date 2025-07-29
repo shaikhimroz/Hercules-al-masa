@@ -552,8 +552,476 @@ export function TruckManagement() {
         </Card>
       )}
 
-      {/* Similar structure for Drivers and Maintenance tabs would go here */}
-      {/* For brevity, I'm showing just the trucks tab - the pattern is the same */}
+      {/* Drivers Tab */}
+      {activeTab === 'drivers' && (
+        <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xl font-semibold text-white flex items-center gap-2">
+                <User className="h-6 w-6 text-cyan-400" />
+                Driver Management
+              </CardTitle>
+              <Dialog open={isAddDriverOpen} onOpenChange={setIsAddDriverOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-green-600 hover:bg-green-700 text-white">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Driver
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-slate-900 border-slate-700">
+                  <DialogHeader>
+                    <DialogTitle className="text-white">Add New Driver</DialogTitle>
+                  </DialogHeader>
+                  <Form {...driverForm}>
+                    <form onSubmit={driverForm.handleSubmit(onSubmitDriver)} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={driverForm.control}
+                          name="driverName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Driver Name</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-slate-800 border-slate-600 text-white" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={driverForm.control}
+                          name="licenseNumber"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">License Number</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-slate-800 border-slate-600 text-white" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={driverForm.control}
+                          name="licenseType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">License Type</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-slate-800 border-slate-600 text-white" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={driverForm.control}
+                          name="company"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Company</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-slate-800 border-slate-600 text-white" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={driverForm.control}
+                          name="phoneNumber"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Phone Number</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-slate-800 border-slate-600 text-white" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={driverForm.control}
+                          name="licenseExpiry"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">License Expiry</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="date" 
+                                  {...field} 
+                                  className="bg-slate-800 border-slate-600 text-white" 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={driverForm.control}
+                          name="status"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Status</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="active">Active</SelectItem>
+                                  <SelectItem value="inactive">Inactive</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <div className="flex justify-end space-x-2">
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={() => setIsAddDriverOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          type="submit" 
+                          className="bg-green-600 hover:bg-green-700"
+                          disabled={addDriverMutation.isPending}
+                        >
+                          {addDriverMutation.isPending ? 'Adding...' : 'Add Driver'}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </div>
+            
+            {/* Filters */}
+            <div className="grid grid-cols-2 gap-4 mt-6">
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Search Drivers</label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <Input
+                    placeholder="Search name, license, company..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder-slate-400"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">Status Filter</label>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="bg-slate-800/50 border-slate-600 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="All">All Status</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow className="border-slate-700">
+                  <TableHead className="text-slate-300">Driver Name</TableHead>
+                  <TableHead className="text-slate-300">License Number</TableHead>
+                  <TableHead className="text-slate-300">License Type</TableHead>
+                  <TableHead className="text-slate-300">Company</TableHead>
+                  <TableHead className="text-slate-300">Phone</TableHead>
+                  <TableHead className="text-slate-300">License Expiry</TableHead>
+                  <TableHead className="text-slate-300">Status</TableHead>
+                  <TableHead className="text-slate-300">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredDrivers.map((driver) => (
+                  <TableRow key={driver.id} className="border-slate-700 hover:bg-slate-800/30">
+                    <TableCell className="text-cyan-400 font-medium">{driver.driverName}</TableCell>
+                    <TableCell className="text-white">{driver.licenseNumber}</TableCell>
+                    <TableCell className="text-slate-300">{driver.licenseType}</TableCell>
+                    <TableCell className="text-slate-300">{driver.company}</TableCell>
+                    <TableCell className="text-slate-300">{driver.phoneNumber}</TableCell>
+                    <TableCell className="text-slate-300">
+                      {new Date(driver.licenseExpiry).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <Badge 
+                        variant={driver.status === 'active' ? 'default' : 'secondary'}
+                        className={driver.status === 'active' ? 'bg-green-600' : 'bg-slate-600'}
+                      >
+                        {driver.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="ghost" className="text-cyan-400 hover:text-cyan-300">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button size="sm" variant="ghost" className="text-yellow-400 hover:text-yellow-300">
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button size="sm" variant="ghost" className="text-red-400 hover:text-red-300">
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Maintenance Tab */}
+      {activeTab === 'maintenance' && (
+        <Card className="bg-slate-950/50 border-slate-700/30 backdrop-blur-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-xl font-semibold text-white flex items-center gap-2">
+                <Wrench className="h-6 w-6 text-cyan-400" />
+                Truck Maintenance
+              </CardTitle>
+              <Dialog open={isAddMaintenanceOpen} onOpenChange={setIsAddMaintenanceOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-green-600 hover:bg-green-700 text-white">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Schedule Maintenance
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-slate-900 border-slate-700">
+                  <DialogHeader>
+                    <DialogTitle className="text-white">Schedule Maintenance</DialogTitle>
+                  </DialogHeader>
+                  <Form {...maintenanceForm}>
+                    <form onSubmit={maintenanceForm.handleSubmit(onSubmitMaintenance)} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={maintenanceForm.control}
+                          name="truckId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Truck</FormLabel>
+                              <Select onValueChange={(value) => field.onChange(parseInt(value))} defaultValue={field.value?.toString()}>
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {trucks.map((truck) => (
+                                    <SelectItem key={truck.id} value={truck.id.toString()}>
+                                      {truck.licensePlate} - {truck.make} {truck.model}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={maintenanceForm.control}
+                          name="maintenanceType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Maintenance Type</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="scheduled">Scheduled</SelectItem>
+                                  <SelectItem value="unscheduled">Unscheduled</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={maintenanceForm.control}
+                          name="description"
+                          render={({ field }) => (
+                            <FormItem className="col-span-2">
+                              <FormLabel className="text-slate-300">Description</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-slate-800 border-slate-600 text-white" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={maintenanceForm.control}
+                          name="scheduledDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Scheduled Date</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="date" 
+                                  {...field} 
+                                  className="bg-slate-800 border-slate-600 text-white" 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={maintenanceForm.control}
+                          name="serviceProvider"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Service Provider</FormLabel>
+                              <FormControl>
+                                <Input {...field} className="bg-slate-800 border-slate-600 text-white" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={maintenanceForm.control}
+                          name="cost"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Estimated Cost</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="number" 
+                                  step="0.01"
+                                  {...field} 
+                                  onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : undefined)}
+                                  className="bg-slate-800 border-slate-600 text-white" 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={maintenanceForm.control}
+                          name="status"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-slate-300">Status</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="bg-slate-800 border-slate-600 text-white">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="scheduled">Scheduled</SelectItem>
+                                  <SelectItem value="in_progress">In Progress</SelectItem>
+                                  <SelectItem value="completed">Completed</SelectItem>
+                                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <div className="flex justify-end space-x-2">
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={() => setIsAddMaintenanceOpen(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button 
+                          type="submit" 
+                          className="bg-green-600 hover:bg-green-700"
+                          disabled={addMaintenanceMutation.isPending}
+                        >
+                          {addMaintenanceMutation.isPending ? 'Scheduling...' : 'Schedule Maintenance'}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow className="border-slate-700">
+                  <TableHead className="text-slate-300">Truck</TableHead>
+                  <TableHead className="text-slate-300">Maintenance Type</TableHead>
+                  <TableHead className="text-slate-300">Description</TableHead>
+                  <TableHead className="text-slate-300">Scheduled Date</TableHead>
+                  <TableHead className="text-slate-300">Status</TableHead>
+                  <TableHead className="text-slate-300">Cost</TableHead>
+                  <TableHead className="text-slate-300">Service Provider</TableHead>
+                  <TableHead className="text-slate-300">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {maintenance.map((maint) => {
+                  const truck = trucks.find(t => t.id === maint.truckId);
+                  return (
+                    <TableRow key={maint.id} className="border-slate-700 hover:bg-slate-800/30">
+                      <TableCell className="text-cyan-400 font-medium">
+                        {truck?.licensePlate || 'Unknown'}
+                      </TableCell>
+                      <TableCell className="text-white">{maint.maintenanceType}</TableCell>
+                      <TableCell className="text-slate-300">{maint.description}</TableCell>
+                      <TableCell className="text-slate-300">
+                        {new Date(maint.scheduledDate).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant={maint.status === 'completed' ? 'default' : 
+                                  maint.status === 'in_progress' ? 'destructive' : 'secondary'}
+                          className={maint.status === 'completed' ? 'bg-green-600' : 
+                                    maint.status === 'in_progress' ? 'bg-orange-600' : 'bg-slate-600'}
+                        >
+                          {maint.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-slate-300">
+                        {maint.cost ? `$${maint.cost}` : 'TBD'}
+                      </TableCell>
+                      <TableCell className="text-slate-300">{maint.serviceProvider}</TableCell>
+                      <TableCell>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="ghost" className="text-cyan-400 hover:text-cyan-300">
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-yellow-400 hover:text-yellow-300">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button size="sm" variant="ghost" className="text-red-400 hover:text-red-300">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
       
     </WaterSystemLayout>
   )
