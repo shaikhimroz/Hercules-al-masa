@@ -33,8 +33,8 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           playsInline
           className="w-full h-full object-cover"
           style={{ 
-            opacity: theme === 'dark' ? 0.7 : 0.15,
-            filter: theme === 'light' ? 'brightness(1.2) contrast(0.9) saturate(0.7)' : 'none'
+            opacity: theme === 'dark' ? 0.7 : 0.5,
+            filter: theme === 'light' ? 'brightness(1.1) contrast(0.95) saturate(0.9)' : 'none'
           }}
         >
           <source src={theme === 'light' ? lightThemeVideo : futuristicNeonVideo} type="video/mp4" />
@@ -43,7 +43,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40"></div>
         )}
         {theme === 'light' && (
-          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/75 to-white/80"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/55 to-white/60"></div>
         )}
       </div>
       {/* Sidebar */}
