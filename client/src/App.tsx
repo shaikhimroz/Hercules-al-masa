@@ -14,9 +14,9 @@ import Maintenance from "@/pages/Maintenance";
 import ChemicalDosing from "@/pages/ChemicalDosing";
 
 // Al Masa Core System Pages
-import { Dashboard as WaterDashboard } from "./pages/water-system/Dashboard";
-import { Admin } from "./pages/water-system/Admin";
-import { PLCReports } from "./pages/water-system/PLCReports";
+import { Dashboard as WaterDashboard } from "./pages/al-masa/Dashboard";
+import { Admin } from "./pages/al-masa/Admin";
+import { PLCReports } from "./pages/al-masa/PLCReports";
 
 function Router() {
   return (
