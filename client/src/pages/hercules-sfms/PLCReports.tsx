@@ -1026,7 +1026,7 @@ function PLCReportsContent() {
 
       {/* Reports Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-6 bg-slate-800/50 light:bg-gray-100 border border-slate-700 light:border-gray-200">
+        <TabsList className="grid w-full grid-cols-5 bg-slate-800/50 light:bg-gray-100 border border-slate-700 light:border-gray-200">
           <TabsTrigger value="daily" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Activity className="h-4 w-4 mr-2" />
             Daily Report
@@ -1046,10 +1046,6 @@ function PLCReportsContent() {
           <TabsTrigger value="material" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Package className="h-4 w-4 mr-2" />
             Material Consumption
-          </TabsTrigger>
-          <TabsTrigger value="plc-config" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
-            <Database className="h-4 w-4 mr-2" />
-            PLC Configuration
           </TabsTrigger>
         </TabsList>
 
@@ -1163,32 +1159,6 @@ function PLCReportsContent() {
                 <div className="text-center py-8 text-red-400">Failed to load report data</div>
               ) : (
                 <MaterialConsumptionTable data={materialData} />
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="plc-config" className="mt-3">
-          <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-white light:text-gray-900 text-lg flex items-center gap-2">
-                <Database className="h-5 w-5 text-cyan-400" />
-                Al Masa PLC Data Configuration
-              </CardTitle>
-              <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
-                Direct PLC integration with DB numbers and offsets mapping for real-time data collection
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0">
-              {isLoading ? (
-                <div className="text-center py-8">
-                  <div className="animate-spin h-8 w-8 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto"></div>
-                  <p className="text-slate-400 mt-2">Loading report data...</p>
-                </div>
-              ) : error ? (
-                <div className="text-center py-8 text-red-400">Failed to load report data</div>
-              ) : (
-                <PLCConfigurationTable data={filteredData} />
               )}
             </CardContent>
           </Card>
