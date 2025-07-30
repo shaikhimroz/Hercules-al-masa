@@ -392,55 +392,55 @@ export function PLCConfiguration({}: PlcConfigurationProps) {
 
   const KPICards = () => (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-      <Card className="bg-slate-800/50 border-slate-700/50">
+      <Card className="bg-slate-800/50 light:bg-white border-slate-700/50 light:border-gray-200 light:shadow-sm">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
-            <Database className="h-4 w-4 text-cyan-400" />
+          <CardTitle className="text-sm font-medium text-slate-300 light:text-gray-700 flex items-center gap-2">
+            <Database className="h-4 w-4 text-cyan-400 light:text-blue-600" />
             Data Blocks
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-white">{dataBlocks.length}</div>
-          <p className="text-xs text-slate-400">Active: {dataBlocks.filter(db => db.isActive).length}</p>
+          <div className="text-2xl font-bold text-white light:text-gray-900">{dataBlocks.length}</div>
+          <p className="text-xs text-slate-400 light:text-gray-600">Active: {dataBlocks.filter(db => db.isActive).length}</p>
         </CardContent>
       </Card>
 
-      <Card className="bg-slate-800/50 border-slate-700/50">
+      <Card className="bg-slate-800/50 light:bg-white border-slate-700/50 light:border-gray-200 light:shadow-sm">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
-            <Settings className="h-4 w-4 text-green-400" />
+          <CardTitle className="text-sm font-medium text-slate-300 light:text-gray-700 flex items-center gap-2">
+            <Settings className="h-4 w-4 text-green-400 light:text-green-600" />
             PLC Addresses
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-white">{plcAddresses.length}</div>
-          <p className="text-xs text-slate-400">Active: {plcAddresses.filter(addr => addr.isActive).length}</p>
+          <div className="text-2xl font-bold text-white light:text-gray-900">{plcAddresses.length}</div>
+          <p className="text-xs text-slate-400 light:text-gray-600">Active: {plcAddresses.filter(addr => addr.isActive).length}</p>
         </CardContent>
       </Card>
 
-      <Card className="bg-slate-800/50 border-slate-700/50">
+      <Card className="bg-slate-800/50 light:bg-white border-slate-700/50 light:border-gray-200 light:shadow-sm">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
-            <Activity className="h-4 w-4 text-blue-400" />
+          <CardTitle className="text-sm font-medium text-slate-300 light:text-gray-700 flex items-center gap-2">
+            <Activity className="h-4 w-4 text-blue-400 light:text-blue-600" />
             Read Interval
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-white">5s</div>
-          <p className="text-xs text-slate-400">Average interval</p>
+          <div className="text-2xl font-bold text-white light:text-gray-900">5s</div>
+          <p className="text-xs text-slate-400 light:text-gray-600">Average interval</p>
         </CardContent>
       </Card>
 
-      <Card className="bg-slate-800/50 border-slate-700/50">
+      <Card className="bg-slate-800/50 light:bg-white border-slate-700/50 light:border-gray-200 light:shadow-sm">
         <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-medium text-slate-300 flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-green-400" />
+          <CardTitle className="text-sm font-medium text-slate-300 light:text-gray-700 flex items-center gap-2">
+            <CheckCircle className="h-4 w-4 text-green-400 light:text-green-600" />
             Connection Status
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold text-green-400">Online</div>
-          <p className="text-xs text-slate-400">PLC connected</p>
+          <div className="text-2xl font-bold text-green-400 light:text-green-600">Online</div>
+          <p className="text-xs text-slate-400 light:text-gray-600">PLC connected</p>
         </CardContent>
       </Card>
     </div>
