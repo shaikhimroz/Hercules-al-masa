@@ -22,28 +22,27 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
     <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
                     light:bg-transparent
                     text-white light:text-gray-900 flex relative overflow-hidden">
-      {/* Futuristic Video Background - Dark Mode Only */}
+      {/* Futuristic Video Background */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        {theme === 'dark' ? (
-          <>
-            <video
-              key={theme} 
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-              style={{ 
-                opacity: 0.7,
-                filter: 'none'
-              }}
-            >
-              <source src={futuristicNeonVideo} type="video/mp4" />
-            </video>
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40"></div>
-          </>
-        ) : (
-          <div className="absolute inset-0 bg-white"></div>
+        <video
+          key={theme} 
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover"
+          style={{ 
+            opacity: theme === 'dark' ? 0.7 : 0.3,
+            filter: theme === 'light' ? 'brightness(1.5) contrast(0.8) saturate(0.8)' : 'none'
+          }}
+        >
+          <source src={futuristicNeonVideo} type="video/mp4" />
+        </video>
+        {theme === 'dark' && (
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40"></div>
+        )}
+        {theme === 'light' && (
+          <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/50 to-white/60"></div>
         )}
       </div>
       {/* Sidebar */}
