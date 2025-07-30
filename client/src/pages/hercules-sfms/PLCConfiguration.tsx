@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useQuery } from '@tanstack/react-query'
 import { 
   Plus, 
   Settings, 
@@ -169,11 +170,44 @@ const mockPlcAddresses = [
   }
 ]
 
+interface PlcDataBlock {
+  id: number
+  dbNumber: number
+  description: string
+  isActive: boolean
+  createdAt: string | Date
+}
+
+interface PlcAddress {
+  id: number
+  dbId: number
+  offset: number
+  dataType: string
+  length: number
+  tagName: string
+  description: string
+  unit?: string
+  orderId?: string
+  batchId?: string
+  materialCode?: string
+  readInterval: number
+  isActive: boolean
+  createdAt?: string | Date
+}
+
 interface PlcConfigurationProps {}
 
 export function PLCConfiguration({}: PlcConfigurationProps) {
-  const [dataBlocks, setDataBlocks] = useState(mockDataBlocks)
-  const [plcAddresses, setPlcAddresses] = useState(mockPlcAddresses)
+  // Fetch data blocks from API
+  const { data: dataBlocks = [], refetch: refetchDataBlocks } = useQuery<PlcDataBlock[]>({
+    queryKey: ['/api/plc/datablocks'],
+  })
+
+  // Fetch PLC addresses from API
+  const { data: plcAddresses = [], refetch: refetchAddresses } = useQuery<PlcAddress[]>({
+    queryKey: ['/api/plc/addresses'],
+  })
+
   const [selectedDataBlock, setSelectedDataBlock] = useState<number>(1999)
   const [isAddingDataBlock, setIsAddingDataBlock] = useState(false)
   const [isAddingAddress, setIsAddingAddress] = useState(false)
@@ -468,7 +502,7 @@ export function PLCConfiguration({}: PlcConfigurationProps) {
                           </Badge>
                         </TableCell>
                         <TableCell className="text-slate-300">
-                          {dataBlock.createdAt.toLocaleDateString()}
+                          {new Date(dataBlock.createdAt).toLocaleDateString()}
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-2">
