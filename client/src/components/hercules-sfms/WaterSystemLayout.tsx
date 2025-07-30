@@ -5,7 +5,6 @@ import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
 import { useTheme } from '@/contexts/ThemeContext'
 import futuristicNeonVideo from '@assets/20250725_1923_Futuristic Neon Serenity_simple_compose_01k112wfdvfd5v7jndrbpsca92_1753707277024.mp4'
-import lightThemeVideo from '@assets/20250730_1207_Futuristic Neon Harmony_simple_compose_01k1d5ymfcegh88djp5crnv0ts_1753862947190.mp4'
 
 
 
@@ -21,7 +20,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
 
   return (
     <div className="h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 
-                    light:bg-transparent
+                    light:bg-white
                     text-white light:text-gray-900 flex relative overflow-hidden">
       {/* Futuristic Video Background */}
       <div className="fixed inset-0 pointer-events-none z-0">
@@ -33,17 +32,17 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           playsInline
           className="w-full h-full object-cover"
           style={{ 
-            opacity: theme === 'dark' ? 0.7 : 1.0,
-            filter: theme === 'light' ? 'none' : 'none'
+            opacity: theme === 'dark' ? 0.7 : 0.8,
+            filter: theme === 'light' ? 'brightness(0.8) contrast(1.2)' : 'none'
           }}
         >
-          <source src={theme === 'light' ? lightThemeVideo : futuristicNeonVideo} type="video/mp4" />
+          <source src={futuristicNeonVideo} type="video/mp4" />
         </video>
         {theme === 'dark' && (
           <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/20 to-slate-950/40"></div>
         )}
         {theme === 'light' && (
-          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/15 to-white/20"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-gray-50/20"></div>
         )}
       </div>
       {/* Sidebar */}
@@ -95,7 +94,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
         
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-6 relative smooth-scroll
-                         bg-transparent light:bg-transparent">
+                         bg-transparent light:bg-gray-50">
           
           {/* Background Grid Pattern - Hidden in light mode */}
           <div className="absolute inset-0 pointer-events-none opacity-5 light:opacity-0">
