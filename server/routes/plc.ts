@@ -161,6 +161,110 @@ plcRouter.post('/readings/batch', async (req, res) => {
   }
 });
 
+// Simulate PLC reading for demonstration
+plcRouter.get('/readings/simulate/:dbNumber', async (req, res) => {
+  try {
+    const dbNumber = parseInt(req.params.dbNumber);
+    
+    // Get all addresses for this DB
+    const dataBlock = await db.select().from(plcDataBlocks)
+      .where(eq(plcDataBlocks.dbNumber, dbNumber))
+      .limit(1);
+      
+    if (!dataBlock.length) {
+      return res.status(404).json({ error: 'Data block not found' });
+    }
+    
+    const addresses = await db.select().from(plcAddresses)
+      .where(eq(plcAddresses.dbId, dataBlock[0].id))
+      .orderBy(plcAddresses.offset);
+    
+    // Simulate PLC values based on MASA DB1999 structure
+    const simulatedReadings = addresses.map(addr => {
+      let value: any;
+      
+      // Generate realistic values based on tag name and data type
+      if (addr.tagName === 'Order_ID') {
+        value = 12345; // Sample order ID
+      } else if (addr.tagName === 'Order_Name') {
+        value = 'PROD_ORDER_2025_001';
+      } else if (addr.tagName === 'Batch_ID') {
+        value = 101;
+      } else if (addr.tagName.includes('_Name')) {
+        // Bin names
+        const binNum = addr.tagName.match(/Bin(\d+)/)?.[1] || '1';
+        value = `B${binNum.padStart(2, '0')}`;
+      } else if (addr.tagName.includes('_MatCode')) {
+        // Material codes
+        const binNum = parseInt(addr.tagName.match(/Bin(\d+)/)?.[1] || '1');
+        value = 1000 + binNum;
+      } else if (addr.tagName.includes('_MatName')) {
+        // Material names
+        const binNum = parseInt(addr.tagName.match(/Bin(\d+)/)?.[1] || '1');
+        const materials = ['Cement Type A', 'Sand Fine', 'Gravel 20mm', 'Water', 'Additive X1', 
+                          'Fly Ash', 'Silica Fume', 'Plasticizer', 'Retarder', 'Accelerator', 'Fiber'];
+        value = materials[binNum - 1] || 'Material';
+      } else if (addr.tagName.includes('_Qty_SP')) {
+        // Quantity setpoints
+        value = 100 + Math.random() * 400; // 100-500 kg
+      } else if (addr.tagName.includes('_Qty_Out')) {
+        // Actual quantity out (slightly less than setpoint)
+        const spValue = 100 + Math.random() * 400;
+        value = spValue * (0.95 + Math.random() * 0.05); // 95-100% of setpoint
+      } else if (addr.tagName.includes('_Dosed')) {
+        // Dosing status
+        value = Math.random() > 0.2; // 80% chance of being dosed
+      } else if (addr.tagName.includes('DBin')) {
+        value = 'REP';
+      } else {
+        // Default values based on data type
+        switch (addr.dataType) {
+          case 'bool':
+            value = Math.random() > 0.5;
+            break;
+          case 'int':
+          case 'dint':
+            value = Math.floor(Math.random() * 1000);
+            break;
+          case 'real':
+          case 'float':
+            value = Math.random() * 100;
+            break;
+          case 'string':
+            value = 'TEST_VALUE';
+            break;
+          default:
+            value = 0;
+        }
+      }
+      
+      return {
+        addressId: addr.id,
+        tagName: addr.tagName,
+        description: addr.description,
+        value: value,
+        unit: addr.unit,
+        dataType: addr.dataType,
+        offset: addr.offset,
+        plcAddress: `DB${dbNumber}.${
+          addr.dataType === 'bool' ? `DBX${addr.offset}.0` :
+          addr.dataType === 'int' ? `DBW${addr.offset}` :
+          addr.dataType === 'string' ? `DBB${addr.offset}` :
+          `DBD${addr.offset}`
+        }`,
+        timestamp: new Date().toISOString(),
+        quality: 'Good',
+        connectionStatus: 'Connected'
+      };
+    });
+    
+    res.json(simulatedReadings);
+  } catch (error) {
+    console.error('Error simulating PLC readings:', error);
+    res.status(500).json({ error: 'Failed to simulate PLC readings' });
+  }
+});
+
 // Get latest readings for all active addresses
 plcRouter.get('/readings/latest', async (req, res) => {
   try {

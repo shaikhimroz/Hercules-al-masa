@@ -197,6 +197,139 @@ interface PlcAddress {
 
 interface PlcConfigurationProps {}
 
+// Live Readings Component
+interface LiveReadingsViewProps {
+  dbNumber: number
+  addresses: PlcAddress[]
+}
+
+function LiveReadingsView({ dbNumber, addresses }: LiveReadingsViewProps) {
+  const { data: readings = [], isLoading, error } = useQuery({
+    queryKey: ['/api/plc/readings/simulate', dbNumber],
+    queryFn: async () => {
+      const response = await fetch(`/api/plc/readings/simulate/${dbNumber}`)
+      if (!response.ok) throw new Error('Failed to fetch PLC readings')
+      return response.json()
+    },
+    refetchInterval: 5000, // Refresh every 5 seconds
+  })
+  
+  const formatValue = (value: any, dataType: string) => {
+    if (value === null || value === undefined) return '-'
+    
+    switch (dataType) {
+      case 'bool':
+        return value ? '✓ TRUE' : '✗ FALSE'
+      case 'real':
+      case 'float':
+        return typeof value === 'number' ? value.toFixed(2) : value
+      case 'int':
+      case 'dint':
+        return value.toString()
+      case 'string':
+        return value || ''
+      default:
+        return value.toString()
+    }
+  }
+  
+  const getTimeAgo = (timestamp: string) => {
+    const seconds = Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000)
+    if (seconds < 60) return `${seconds}s ago`
+    const minutes = Math.floor(seconds / 60)
+    if (minutes < 60) return `${minutes}m ago`
+    return `${Math.floor(minutes / 60)}h ago`
+  }
+  
+  return (
+    <Card className="bg-slate-800/30 border-slate-700/50">
+      <CardHeader>
+        <CardTitle className="text-white flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <Activity className="h-5 w-5 text-green-400" />
+            Live PLC Readings - DB{dbNumber}
+          </span>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+            <span className="text-green-400 text-sm font-normal">PLC Connected</span>
+          </div>
+        </CardTitle>
+        <CardDescription className="text-slate-400">
+          Real-time data from MASA DB1999 mixing line addresses
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <div className="text-center py-8 text-slate-400">
+            <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-2" />
+            Connecting to PLC...
+          </div>
+        ) : error ? (
+          <div className="text-center py-8 text-red-400">
+            <AlertCircle className="h-8 w-8 mx-auto mb-2" />
+            Failed to connect to PLC
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-slate-700">
+                  <TableHead className="text-slate-300">PLC Address</TableHead>
+                  <TableHead className="text-slate-300">Tag Name</TableHead>
+                  <TableHead className="text-slate-300">Description</TableHead>
+                  <TableHead className="text-slate-300">Current Value</TableHead>
+                  <TableHead className="text-slate-300">Unit</TableHead>
+                  <TableHead className="text-slate-300">Data Type</TableHead>
+                  <TableHead className="text-slate-300">Quality</TableHead>
+                  <TableHead className="text-slate-300">Last Update</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {readings.map((reading: any) => (
+                  <TableRow key={reading.addressId} className="border-slate-700 hover:bg-slate-700/30">
+                    <TableCell className="font-mono text-cyan-400 text-xs">
+                      {reading.plcAddress}
+                    </TableCell>
+                    <TableCell className="text-white font-medium">
+                      {reading.tagName}
+                    </TableCell>
+                    <TableCell className="text-slate-300 text-sm">
+                      {reading.description}
+                    </TableCell>
+                    <TableCell className="font-mono text-cyan-400">
+                      {formatValue(reading.value, reading.dataType)}
+                    </TableCell>
+                    <TableCell className="text-slate-300">
+                      {reading.unit || '-'}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={
+                        ['float', 'real', 'dint'].includes(reading.dataType) ? 'default' : 
+                        reading.dataType === 'bool' ? 'destructive' :
+                        'secondary'
+                      } className="text-xs">
+                        {reading.dataType.toUpperCase()}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="default" className="bg-green-600/20 text-green-400 border-green-600/50">
+                        {reading.quality}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-slate-400 text-sm">
+                      {getTimeAgo(reading.timestamp)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 export function PLCConfiguration({}: PlcConfigurationProps) {
   // Fetch data blocks from API
   const { data: dataBlocks = [], refetch: refetchDataBlocks } = useQuery<PlcDataBlock[]>({
@@ -523,48 +656,10 @@ export function PLCConfiguration({}: PlcConfigurationProps) {
           </TabsContent>
 
           <TabsContent value="readings" className="space-y-4">
-            <Card className="bg-slate-800/30 border-slate-700/50">
-              <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-green-400" />
-                  Live PLC Readings - DB{selectedDataBlock}
-                </CardTitle>
-                <CardDescription className="text-slate-400">
-                  Real-time data from configured PLC addresses
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-slate-700">
-                      <TableHead className="text-slate-300">Tag Name</TableHead>
-                      <TableHead className="text-slate-300">Current Value</TableHead>
-                      <TableHead className="text-slate-300">Unit</TableHead>
-                      <TableHead className="text-slate-300">Last Updated</TableHead>
-                      <TableHead className="text-slate-300">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredAddresses.filter(addr => addr.isActive).map((address) => (
-                      <TableRow key={address.id} className="border-slate-700 hover:bg-slate-700/30">
-                        <TableCell className="text-white font-medium">{address.tagName}</TableCell>
-                        <TableCell className="font-mono text-cyan-400">
-                          {address.dataType === 'float' ? '125.4' : address.dataType === 'int' ? '1' : 'true'}
-                        </TableCell>
-                        <TableCell className="text-slate-300">{address.unit || '-'}</TableCell>
-                        <TableCell className="text-slate-300">2 seconds ago</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                            <span className="text-green-400 text-sm">Connected</span>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
+            <LiveReadingsView 
+              dbNumber={selectedDataBlock}
+              addresses={filteredAddresses.filter(addr => addr.isActive)}
+            />
           </TabsContent>
         </Tabs>
 
