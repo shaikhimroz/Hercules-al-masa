@@ -25,58 +25,130 @@ import {
 
 // Mock data for PLC Configuration (will be replaced with API calls)
 const mockDataBlocks = [
-  { id: 1, dbNumber: 1999, description: "MASA Production Data Block", isActive: true, createdAt: new Date() },
-  { id: 2, dbNumber: 2000, description: "Material Consumption Block", isActive: true, createdAt: new Date() },
+  { id: 4, dbNumber: 1999, description: "MASA Production Data Block", isActive: true, createdAt: new Date() },
+  { id: 5, dbNumber: 2000, description: "Material Consumption Block", isActive: true, createdAt: new Date() },
 ]
 
 const mockPlcAddresses = [
   {
     id: 1,
-    dbId: 1,
+    dbId: 4,
     offset: 0,
     dataType: 'float',
-    length: 1,
-    tagName: 'Production_Rate_Line1',
-    description: 'Production rate for line 1',
+    length: 4,
+    tagName: 'ProductionRate',
+    description: 'Production rate',
     unit: 'kg/hr',
-    orderId: 'ORD001',
-    batchId: 'BATCH001',
-    materialCode: 'MAT001',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_001',
     readInterval: 5000,
     isActive: true,
-    plcAddress: 'DB1999.DBD0'
   },
   {
     id: 2,
-    dbId: 1,
+    dbId: 4,
     offset: 4,
-    dataType: 'int',
-    length: 1,
-    tagName: 'Line1_Status',
-    description: 'Production line 1 status',
-    unit: '',
-    orderId: 'ORD001',
-    batchId: 'BATCH001',
-    materialCode: 'MAT001',
-    readInterval: 3000,
+    dataType: 'float',
+    length: 4,
+    tagName: 'MaterialConsumption',
+    description: 'Material consumption rate',
+    unit: 'kg/hr',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_002',
+    readInterval: 5000,
     isActive: true,
-    plcAddress: 'DB1999.DBW4'
   },
   {
     id: 3,
-    dbId: 1,
+    dbId: 4,
     offset: 8,
+    dataType: 'int',
+    length: 2,
+    tagName: 'LineStatus',
+    description: 'Production line status (0=Stop, 1=Run, 2=Fault)',
+    unit: '',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_001',
+    readInterval: 3000,
+    isActive: true,
+  },
+  {
+    id: 4,
+    dbId: 4,
+    offset: 10,
     dataType: 'float',
+    length: 4,
+    tagName: 'Temperature',
+    description: 'Process temperature',
+    unit: '°C',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_001',
+    readInterval: 2000,
+    isActive: true,
+  },
+  {
+    id: 5,
+    dbId: 4,
+    offset: 16,
+    dataType: 'bool',
     length: 1,
-    tagName: 'Material_Consumption_Rate',
-    description: 'Raw material consumption rate',
-    unit: 'kg/hr',
-    orderId: 'ORD001',
-    batchId: 'BATCH001',
-    materialCode: 'MAT002',
+    tagName: 'AlarmActive',
+    description: 'General alarm status',
+    unit: '',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_001',
+    readInterval: 1000,
+    isActive: true,
+  },
+  {
+    id: 6,
+    dbId: 4,
+    offset: 17,
+    dataType: 'bool',
+    length: 1,
+    tagName: 'MotorRunning',
+    description: 'Main motor status',
+    unit: '',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_001',
+    readInterval: 1000,
+    isActive: true,
+  },
+  {
+    id: 7,
+    dbId: 4,
+    offset: 18,
+    dataType: 'int',
+    length: 2,
+    tagName: 'BatchCounter',
+    description: 'Current batch counter',
+    unit: 'units',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_001',
     readInterval: 10000,
     isActive: true,
-    plcAddress: 'DB1999.DBD8'
+  },
+  {
+    id: 8,
+    dbId: 4,
+    offset: 20,
+    dataType: 'float',
+    length: 4,
+    tagName: 'EnergyConsumption',
+    description: 'Energy consumption',
+    unit: 'kWh',
+    orderId: 'ORDER_001',
+    batchId: 'BATCH_001',
+    materialCode: 'MAT_001',
+    readInterval: 30000,
+    isActive: true,
   }
 ]
 
@@ -113,16 +185,20 @@ export function PLCConfiguration({}: PlcConfigurationProps) {
     return filtered
   }, [plcAddresses, selectedDataBlock, searchTerm, statusFilter, dataBlocks])
 
-  // Generate PLC Address based on data type and offset
+  // Generate correct Siemens S7 PLC Address based on data type and offset
   const generatePlcAddress = (dbNumber: number, offset: number, dataType: string): string => {
-    const prefix = {
-      'int': 'DBW',     // Word (16-bit)
-      'float': 'DBD',   // Double Word (32-bit)
-      'string': 'DBB',  // Byte
-      'bool': 'DBX'     // Bit
-    }[dataType] || 'DBW'
-
-    return `DB${dbNumber}.${prefix}${offset}`
+    switch (dataType) {
+      case 'bool':
+        return `DB${dbNumber}.DBX${offset}.0`  // Bit addressing with bit position
+      case 'int':
+        return `DB${dbNumber}.DBW${offset}`    // Word (16-bit) addressing
+      case 'float':
+        return `DB${dbNumber}.DBD${offset}`    // Double Word (32-bit) addressing
+      case 'string':
+        return `DB${dbNumber}.DBB${offset}`    // Byte addressing for strings
+      default:
+        return `DB${dbNumber}.DBW${offset}`    // Default to word addressing
+    }
   }
 
   const KPICards = () => (
@@ -287,7 +363,9 @@ export function PLCConfiguration({}: PlcConfigurationProps) {
                   <TableBody>
                     {filteredAddresses.map((address) => (
                       <TableRow key={address.id} className="border-slate-700 hover:bg-slate-700/30">
-                        <TableCell className="font-mono text-cyan-400">{address.plcAddress}</TableCell>
+                        <TableCell className="font-mono text-cyan-400">
+                          {generatePlcAddress(selectedDataBlock, address.offset, address.dataType)}
+                        </TableCell>
                         <TableCell className="text-white font-medium">{address.tagName}</TableCell>
                         <TableCell className="text-slate-300">{address.description}</TableCell>
                         <TableCell>
