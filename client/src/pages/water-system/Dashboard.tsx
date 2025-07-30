@@ -525,7 +525,7 @@ export function Dashboard() {
 
   // Load saved layout on component mount
   useEffect(() => {
-    const savedLayout = localStorage.getItem('fakieh-dashboard-charts')
+    const savedLayout = localStorage.getItem('almasa-dashboard-charts')
     if (savedLayout) {
       try {
         setChartItems(JSON.parse(savedLayout))
@@ -537,7 +537,7 @@ export function Dashboard() {
 
   // Save layout when items change
   useEffect(() => {
-    localStorage.setItem('fakieh-dashboard-charts', JSON.stringify(chartItems))
+    localStorage.setItem('almasa-dashboard-charts', JSON.stringify(chartItems))
   }, [chartItems])
 
   // Generate realistic data based on data source
@@ -738,13 +738,13 @@ export function Dashboard() {
   }
 
   const resetLayout = () => {
-    localStorage.removeItem('fakieh-dashboard-charts')
+    localStorage.removeItem('almasa-dashboard-charts')
     window.location.reload()
   }
 
   return (
     <WaterSystemLayout 
-      title="FSmart Factory Management System" 
+      title="Al Masa Dashboard" 
       subtitle="Production Intelligence Dashboard"
     >
       <div className="space-y-6 pb-8">

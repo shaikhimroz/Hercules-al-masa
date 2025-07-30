@@ -1078,8 +1078,8 @@ function PLCReportsContent() {
 export function PLCReports() {
   return (
     <WaterSystemLayout 
-      title="PLC Production Reports" 
-      subtitle="Comprehensive production line reporting with Mix Line 1 & 2 integration"
+      title="Historical Reports" 
+      subtitle="Comprehensive production line reporting with PLC data integration"
     >
       <PLCReportsContent />
     </WaterSystemLayout>

@@ -13,7 +13,7 @@ const DATA_SOURCES = [
   { id: 'metrics', label: 'Metrics', icon: <BarChart3 size={16} /> },
   { id: 'alerts', label: 'Alerts', icon: <AlertTriangle size={16} /> },
   { id: 'energy', label: 'Energy', icon: <Zap size={16} /> },
-  { id: 'quality', label: 'Water Quality', icon: <Droplets size={16} /> },
+  { id: 'quality', label: 'Quality Control', icon: <Droplets size={16} /> },
   { id: 'maintenance', label: 'Maintenance', icon: <Wrench size={16} /> }
 ]
 

@@ -66,7 +66,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const [location] = useLocation();
 
   const navigationItems = [
-    { icon: <Droplets size={18} />, label: 'Fakieh', href: '/water-system/dashboard' },
+    { icon: <Droplets size={18} />, label: 'Al Masa', href: '/water-system/dashboard' },
   ];
 
   return (

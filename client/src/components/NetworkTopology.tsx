@@ -1,5 +1,5 @@
 import { Facility } from "@shared/schema";
-import { WaterQualityCharts } from "./WaterQualityCharts";
+import { ProductionCharts } from "./ProductionCharts";
 
 interface NetworkTopologyProps {
   facilities: Facility[];
@@ -315,8 +315,8 @@ export function NetworkTopology({ facilities, onFacilityClick }: NetworkTopology
         </div>
       </div>
 
-      {/* Water Quality Charts Integration */}
-      <WaterQualityCharts />
+      {/* Production Charts Integration */}
+      <ProductionCharts />
     </div>
   );
 }

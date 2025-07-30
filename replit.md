@@ -1,8 +1,8 @@
-# Hercules - SFMS (Smart Factory Management System)
+# Hercules - Al Masa Industrial System
 
 ## Overview
 
-This is a modern full-stack web application designed for comprehensive industrial factory management and automation. The system provides real-time production monitoring, material management, RFID asset tracking, recipe management, storage optimization, and advanced analytics with a cyberpunk-themed industrial interface. Built with React, Express, PostgreSQL, and featuring a sophisticated UI with real-time data visualization.
+This is the Al Masa industrial monitoring system focused on three core components: Dashboard, Historical Reports, and Admin. The system features direct PLC integration using DB numbers and offsets for Historical Reports, with all water system references completely removed from the application. Built with React, Express, PostgreSQL, and featuring a sophisticated UI with real-time data visualization.
 
 ## System Architecture
 
@@ -25,10 +25,15 @@ The application follows a monorepo structure with clear separation of concerns:
 
 ## Key Components
 
+### Al Masa Core Modules
+- **Dashboard**: Production intelligence with real-time monitoring and customizable charts
+- **Historical Reports**: PLC data integration with DB numbers and offsets for industrial data collection
+- **Admin Panel**: System administration, configuration, and user management
+
 ### Frontend Architecture
 - **Component Structure**: Modular React components with UI components library
 - **Styling System**: Tailwind CSS with custom CSS variables for theming
-- **Data Visualization**: Chart.js integration for real-time facility metrics
+- **Data Visualization**: Chart.js integration for real-time production metrics
 - **Responsive Design**: Mobile-first approach with custom breakpoints
 - **State Management**: TanStack Query for server state, local state with React hooks
 
@@ -73,6 +78,19 @@ alerts: {
 
 ### State Management
 - **Server state**: Managed by TanStack Query (facilities, metrics, alerts)
+
+## Recent Changes
+
+### Al Masa System Rebranding and Water Reference Removal (July 30, 2025)
+- ✓ Restructured application to focus on 3 core components: Dashboard, Historical Reports, Admin
+- ✓ Completely removed all water system references from application
+- ✓ Updated system name to "Al Masa Industrial System" throughout
+- ✓ Enhanced Historical Reports with direct PLC integration using DB numbers and offsets
+- ✓ Updated localStorage keys from 'fakieh-dashboard-charts' to 'almasa-dashboard-charts'
+- ✓ Renamed WaterQualityCharts to ProductionCharts component
+- ✓ Updated README.md and replit.md documentation to reflect Al Masa branding
+- ✓ Removed secondary modules (Material, Storage, Production, Engineering, etc.)
+- ✓ Maintained cyberpunk-themed UI with industrial monitoring aesthetics
 - **Client state**: React hooks for UI state and component interactions
 - **Form state**: React Hook Form with Zod validation
 

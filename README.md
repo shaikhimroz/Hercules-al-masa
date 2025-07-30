@@ -1,13 +1,13 @@
-# Hercules - Water Monitoring System
+# Hercules - Al Masa Industrial System
 
-A cutting-edge industrial water treatment facility monitoring dashboard with advanced 3D visualizations, holographic effects, and cyberpunk-inspired aesthetics.
+A cutting-edge industrial management system with advanced 3D visualizations, holographic effects, and cyberpunk-inspired aesthetics.
 
 ## Features
 
-🌊 **Advanced Water Facility Management**
-- Real-time monitoring of 10 Saudi Arabian water treatment facilities
+🏭 **Advanced Industrial Management**
+- Real-time monitoring of production facilities
 - Interactive holographic network topology with animated data flows
-- 3D gauge visualizations for flow rate, pressure, energy, and quality metrics
+- 3D gauge visualizations for production metrics and analytics
 - Comprehensive analytics panels with heat maps and radar charts
 
 ⚡ **Futuristic 3D Interface**
@@ -16,14 +16,10 @@ A cutting-edge industrial water treatment facility monitoring dashboard with adv
 - Professional Hercules v2.0 branding integration
 - Responsive design optimized for industrial monitoring
 
-🏭 **Multi-Page Dashboard System**
-- Main Dashboard: All facilities overview with interactive map
-- Facility Overview: Plant layout with live component monitoring
-- Process Flow: Animated process diagrams with real-time data
-- Water Quality: Lab vs inline analysis with compliance tracking
-- Energy Monitoring: Power consumption analytics and optimization
-- Maintenance: Active alarm management and MTBF analysis
-- Chemical Dosing: Tank levels and dosing control systems
+🏭 **Al Masa Core System**
+- Dashboard: Production intelligence with real-time monitoring
+- Historical Reports: PLC data integration with DB numbers and offsets
+- Admin Panel: System administration and configuration systems
 
 ## Technology Stack
 
