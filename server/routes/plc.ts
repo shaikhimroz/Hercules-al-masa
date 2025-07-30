@@ -369,8 +369,11 @@ plcRouter.get('/reports/aggregate/:reportType', async (req, res) => {
       }
     }
     
+    // FILTER ONLY DOSED ITEMS (dosed = true)
+    const dosedData = aggregatedData.filter(item => item.dosedStatus === true);
+    
     // Apply aggregation based on report type
-    let processedData = aggregatedData;
+    let processedData = dosedData;
     
     if (reportType === 'daily') {
       // Group by date, material, and calculate totals
