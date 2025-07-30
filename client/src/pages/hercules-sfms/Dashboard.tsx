@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { WaterSystemLayout } from '../../components/al-masa/WaterSystemLayout'
-import { KPICard } from '../../components/al-masa/KPICard'
-import { ChartComponent } from '../../components/al-masa/ChartComponent'
+import { WaterSystemLayout } from '../../components/hercules-sfms/WaterSystemLayout'
+import { KPICard } from '../../components/hercules-sfms/KPICard'
+import { ChartComponent } from '../../components/hercules-sfms/ChartComponent'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -525,7 +525,7 @@ export function Dashboard() {
 
   // Load saved layout on component mount
   useEffect(() => {
-    const savedLayout = localStorage.getItem('almasa-dashboard-charts')
+    const savedLayout = localStorage.getItem('hercules-sfms-dashboard-charts')
     if (savedLayout) {
       try {
         setChartItems(JSON.parse(savedLayout))
@@ -537,7 +537,7 @@ export function Dashboard() {
 
   // Save layout when items change
   useEffect(() => {
-    localStorage.setItem('almasa-dashboard-charts', JSON.stringify(chartItems))
+    localStorage.setItem('hercules-sfms-dashboard-charts', JSON.stringify(chartItems))
   }, [chartItems])
 
   // Generate realistic data based on data source
@@ -738,13 +738,13 @@ export function Dashboard() {
   }
 
   const resetLayout = () => {
-    localStorage.removeItem('almasa-dashboard-charts')
+    localStorage.removeItem('hercules-sfms-dashboard-charts')
     window.location.reload()
   }
 
   return (
     <WaterSystemLayout 
-      title="Al Masa Dashboard" 
+      title="Hercules SFMS Dashboard" 
       subtitle="Production Intelligence Dashboard"
     >
       <div className="space-y-6 pb-8">

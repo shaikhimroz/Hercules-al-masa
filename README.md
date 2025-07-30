@@ -1,4 +1,4 @@
-# Hercules - Al Masa Industrial System
+# Hercules - Smart Factory Management System (SFMS)
 
 A cutting-edge industrial management system with advanced 3D visualizations, holographic effects, and cyberpunk-inspired aesthetics.
 
@@ -16,7 +16,7 @@ A cutting-edge industrial management system with advanced 3D visualizations, hol
 - Professional Hercules v2.0 branding integration
 - Responsive design optimized for industrial monitoring
 
-🏭 **Al Masa Core System**
+🏭 **Hercules SFMS Core System**
 - Dashboard: Production intelligence with real-time monitoring
 - Historical Reports: PLC data integration with DB numbers and offsets
 - Admin Panel: System administration and configuration systems

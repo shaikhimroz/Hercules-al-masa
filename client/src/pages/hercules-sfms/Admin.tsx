@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react'
-import { WaterSystemLayout } from '@/components/al-masa/WaterSystemLayout'
+import { WaterSystemLayout } from '@/components/hercules-sfms/WaterSystemLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

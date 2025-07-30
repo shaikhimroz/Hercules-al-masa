@@ -1,8 +1,8 @@
-# Hercules - Al Masa Industrial System
+# Hercules - Smart Factory Management System (SFMS)
 
 ## Overview
 
-This is the Al Masa industrial monitoring system focused on three core components: Dashboard, Historical Reports, and Admin. The system features direct PLC integration using DB numbers and offsets for Historical Reports, with all water system references completely removed from the application. Built with React, Express, PostgreSQL, and featuring a sophisticated UI with real-time data visualization.
+This is the Hercules SFMS industrial monitoring system focused on three core components: Dashboard, Historical Reports, and Admin. The system features direct PLC integration using DB numbers and offsets for Historical Reports, with all water system references completely removed from the application. Built with React, Express, PostgreSQL, and featuring a sophisticated UI with real-time data visualization.
 
 ## System Architecture
 
@@ -25,7 +25,7 @@ The application follows a monorepo structure with clear separation of concerns:
 
 ## Key Components
 
-### Al Masa Core Modules
+### Hercules SFMS Core Modules
 - **Dashboard**: Production intelligence with real-time monitoring and customizable charts
 - **Historical Reports**: PLC data integration with DB numbers and offsets for industrial data collection
 - **Admin Panel**: System administration, configuration, and user management
@@ -81,17 +81,17 @@ alerts: {
 
 ## Recent Changes
 
-### Al Masa System Rebranding and Water Reference Removal (July 30, 2025)
+### Hercules SFMS System Rebranding and Water Reference Removal (July 30, 2025)
 - ✓ Restructured application to focus on 3 core components: Dashboard, Historical Reports, Admin
 - ✓ Completely removed all water system references from application
-- ✓ Updated system name to "Al Masa Industrial System" throughout
+- ✓ Updated system name to "Hercules SFMS" for generic industrial use
 - ✓ Enhanced Historical Reports with direct PLC integration using DB numbers and offsets
-- ✓ Updated localStorage keys from 'fakieh-dashboard-charts' to 'almasa-dashboard-charts'
+- ✓ Updated localStorage keys to 'hercules-sfms-dashboard-charts' for consistent branding
 - ✓ Renamed WaterQualityCharts to ProductionCharts component
-- ✓ Updated README.md and replit.md documentation to reflect Al Masa branding
+- ✓ Updated README.md and replit.md documentation to reflect Hercules SFMS branding
 - ✓ Removed secondary modules (Material, Storage, Production, Engineering, etc.)
-- ✓ Renamed folder structure from 'water-system' to 'al-masa' throughout project
-- ✓ Updated all import paths to use new al-masa folder structure
+- ✓ Renamed folder structure to 'hercules-sfms' for generic use across industries
+- ✓ Updated all import paths to use new hercules-sfms folder structure
 - ✓ Maintained cyberpunk-themed UI with industrial monitoring aesthetics
 - **Client state**: React hooks for UI state and component interactions
 - **Form state**: React Hook Form with Zod validation

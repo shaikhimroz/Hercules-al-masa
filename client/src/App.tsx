@@ -13,15 +13,15 @@ import EnergyMonitoring from "@/pages/EnergyMonitoring";
 import Maintenance from "@/pages/Maintenance";
 import ChemicalDosing from "@/pages/ChemicalDosing";
 
-// Al Masa Core System Pages
-import { Dashboard as WaterDashboard } from "./pages/al-masa/Dashboard";
-import { Admin } from "./pages/al-masa/Admin";
-import { PLCReports } from "./pages/al-masa/PLCReports";
+// Hercules SFMS Core System Pages
+import { Dashboard as WaterDashboard } from "./pages/hercules-sfms/Dashboard";
+import { Admin } from "./pages/hercules-sfms/Admin";
+import { PLCReports } from "./pages/hercules-sfms/PLCReports";
 
 function Router() {
   return (
     <Switch>
-      {/* Al Masa Core System Routes */}
+      {/* Hercules SFMS Core System Routes */}
       <Route path="/" component={WaterDashboard} />
       <Route path="/dashboard" component={WaterDashboard} />
       <Route path="/historical-reports" component={PLCReports} />
