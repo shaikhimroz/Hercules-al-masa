@@ -5,7 +5,7 @@ import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
 import { useTheme } from '@/contexts/ThemeContext'
 import futuristicNeonVideo from '@assets/20250725_1923_Futuristic Neon Serenity_simple_compose_01k112wfdvfd5v7jndrbpsca92_1753707277024.mp4'
-import herculesFooterLogo from '@assets/image_1753777345427.png'
+
 
 
 interface WaterSystemLayoutProps {
@@ -129,29 +129,7 @@ export function WaterSystemLayout({ children, title, subtitle }: WaterSystemLayo
           </div>
         </main>
         
-        {/* Attribution Footer */}
-        <footer className="bg-slate-900/95 light:bg-white border-t border-slate-700/50 light:border-gray-200 backdrop-blur-sm 
-                          px-6 py-1.5 flex items-center justify-center shadow-lg light:shadow-xl relative z-20 mt-auto">
-          <div className="flex items-center space-x-4">
-            {/* Created by text */}
-            <span className="text-xs text-slate-400 light:text-gray-600">Created by:</span>
-            
-            {/* Attribution Text */}
-            <div className="text-center">
-              <div className="text-sm font-semibold text-white light:text-gray-900">Husam Hammami</div>
-              <div className="text-xs text-slate-400 light:text-gray-600">ASM - Hercules V2.0, Data Solutions Architect</div>
-            </div>
-            
-            {/* Hercules Logo - Much Larger */}
-            <div className="flex items-center">
-              <img 
-                src={herculesFooterLogo} 
-                alt="Hercules Logo" 
-                className="h-12 w-auto object-contain"
-              />
-            </div>
-          </div>
-        </footer>
+        
       </div>
     </div>
   );
