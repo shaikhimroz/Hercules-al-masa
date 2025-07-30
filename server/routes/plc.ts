@@ -460,7 +460,7 @@ plcRouter.get('/reports/aggregate/:reportType', async (req, res) => {
     }
     
     // Sort by date/time and material code
-    processedData.sort((a, b) => {
+    processedData.sort((a: any, b: any) => {
       const dateA = a.date || a.weekStart || a.month || a.timestamp;
       const dateB = b.date || b.weekStart || b.month || b.timestamp;
       if (dateA !== dateB) return dateA < dateB ? -1 : 1;
