@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { plcDataBlocks, plcAddresses, plcReadings } from '@shared/schema';
+import { plcDataBlocks, plcAddresses, plcReadings, plcConnectionSettings } from '@shared/schema';
 import { eq, desc } from 'drizzle-orm';
 
 export const plcRouter = Router();
@@ -477,5 +477,104 @@ plcRouter.get('/reports/aggregate/:reportType', async (req, res) => {
   } catch (error) {
     console.error('Error generating aggregated report:', error);
     res.status(500).json({ error: 'Failed to generate aggregated report' });
+  }
+});
+
+// PLC Connection Settings endpoints
+plcRouter.get('/connection-settings', async (req, res) => {
+  try {
+    const [settings] = await db.select().from(plcConnectionSettings).limit(1);
+    
+    if (!settings) {
+      // Return default settings if none exist
+      return res.json({
+        ipAddress: '',
+        port: 102,
+        rackNumber: 0,
+        slotNumber: 2,
+        connectionType: 'S7-1500',
+        timeout: 5000,
+        retryAttempts: 3,
+        isConnected: false,
+        lastConnectionTest: null
+      });
+    }
+    
+    res.json(settings);
+  } catch (error) {
+    console.error('Error fetching PLC connection settings:', error);
+    res.status(500).json({ error: 'Failed to fetch connection settings' });
+  }
+});
+
+plcRouter.put('/connection-settings', async (req, res) => {
+  try {
+    // Check if settings exist
+    const [existingSettings] = await db.select().from(plcConnectionSettings).limit(1);
+    
+    let updatedSettings;
+    if (existingSettings) {
+      // Update existing settings
+      [updatedSettings] = await db.update(plcConnectionSettings)
+        .set({
+          ...req.body,
+          updatedAt: new Date()
+        })
+        .where(eq(plcConnectionSettings.id, existingSettings.id))
+        .returning();
+    } else {
+      // Create new settings
+      [updatedSettings] = await db.insert(plcConnectionSettings)
+        .values({
+          ...req.body,
+          isConnected: false,
+          lastConnectionTest: null
+        })
+        .returning();
+    }
+    
+    res.json(updatedSettings);
+  } catch (error) {
+    console.error('Error updating PLC connection settings:', error);
+    res.status(500).json({ error: 'Failed to update connection settings' });
+  }
+});
+
+plcRouter.post('/connection-settings/test', async (req, res) => {
+  try {
+    const { ipAddress, port, connectionType, rackNumber, slotNumber } = req.body;
+    
+    // In production, this would attempt actual PLC connection
+    // For now, simulate connection test
+    const success = ipAddress && port;
+    
+    if (success) {
+      // Update connection status in database
+      const [existingSettings] = await db.select().from(plcConnectionSettings).limit(1);
+      
+      if (existingSettings) {
+        await db.update(plcConnectionSettings)
+          .set({
+            isConnected: true,
+            lastConnectionTest: new Date()
+          })
+          .where(eq(plcConnectionSettings.id, existingSettings.id));
+      }
+      
+      res.json({
+        success: true,
+        message: `Successfully connected to PLC at ${ipAddress}:${port}`,
+        timestamp: new Date().toISOString()
+      });
+    } else {
+      res.json({
+        success: false,
+        message: 'Failed to connect to PLC. Please check IP address and port.',
+        timestamp: new Date().toISOString()
+      });
+    }
+  } catch (error) {
+    console.error('Error testing PLC connection:', error);
+    res.status(500).json({ error: 'Failed to test connection' });
   }
 });

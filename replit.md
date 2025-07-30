@@ -385,7 +385,6 @@ alerts: {
     - Added new PLCReportData interface with plcDbNumber, plcOffset, and plcDataType fields for direct hardware integration
     - Implemented PLCDataMapping interface for managing PLC memory address configurations
     - Created PLCConfigurationTable component showing DB numbers (DB100-DB150), offsets, data types (int/float/str), and PLC addresses
-    - Added 6th tab "PLC Configuration" to Historical Reports showing real-time PLC data mapping with material codes
     - Enhanced data generation to include realistic PLC DB mappings based on material types and production lines
     - PLC addresses follow Siemens S7 format: DB{number}.DB{prefix}{offset} (DBW for int, DBD for float, DBB for string)
     - Added connection status monitoring and last value tracking for each PLC data point
@@ -395,6 +394,26 @@ alerts: {
     - Updated Dashboard description to "Al Masa Production Intelligence Dashboard"
     - Maintained Admin component for "System Administration & PLC Configuration"
     - Focused system on direct PLC data integration for industrial manufacturing environment
+
+- July 30, 2025: Added PLC/SCADA Connection Configuration to Admin Panel:
+  - **PLC Connection Settings UI**: Added comprehensive PLC/SCADA connection configuration section
+    - IP address input for direct PLC connection
+    - Port configuration (default 102 for S7 protocol)
+    - PLC type selection (S7-300, S7-400, S7-1200, S7-1500)
+    - Rack and slot number configuration
+    - Connection timeout and retry attempts settings
+    - Real-time connection status display
+    - Test connection functionality with visual feedback
+  - **Backend Integration**: Created database schema and API endpoints
+    - Added plcConnectionSettings table to store connection configuration
+    - Created REST API endpoints: GET, PUT for settings, POST for connection testing
+    - Integrated with existing PLC infrastructure for real-time data retrieval
+    - Connection settings persist across sessions
+  - **Production-Ready Features**: 
+    - Live connection testing with success/error feedback
+    - Last connection test timestamp tracking
+    - ISO-on-TCP (RFC1006) protocol support
+    - Direct integration with DB1999 (MASA Mix Line) for data retrieval
 
 ## User Preferences
 

@@ -300,6 +300,38 @@ export type PlcReading = typeof plcReadings.$inferSelect;
 export type InsertPlcReading = z.infer<typeof insertPlcReadingSchema>;
 export type UpdateTruckMaintenance = z.infer<typeof updateTruckMaintenanceSchema>;
 
+// PLC Connection Settings
+export const plcConnectionSettings = pgTable("plc_connection_settings", {
+  id: serial("id").primaryKey(),
+  ipAddress: text("ip_address").notNull(),
+  port: integer("port").notNull().default(102),
+  rackNumber: integer("rack_number").notNull().default(0),
+  slotNumber: integer("slot_number").notNull().default(2),
+  connectionType: text("connection_type").notNull().default('S7-1500'), // 'S7-300', 'S7-400', 'S7-1200', 'S7-1500'
+  timeout: integer("timeout").notNull().default(5000), // milliseconds
+  retryAttempts: integer("retry_attempts").notNull().default(3),
+  isConnected: boolean("is_connected").notNull().default(false),
+  lastConnectionTest: timestamp("last_connection_test"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// PLC Connection Settings Schema
+export const insertPlcConnectionSettingsSchema = createInsertSchema(plcConnectionSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  isConnected: true,
+  lastConnectionTest: true,
+});
+
+export const updatePlcConnectionSettingsSchema = insertPlcConnectionSettingsSchema.partial();
+
+// PLC Connection Settings Types
+export type PlcConnectionSettings = typeof plcConnectionSettings.$inferSelect;
+export type InsertPlcConnectionSettings = z.infer<typeof insertPlcConnectionSettingsSchema>;
+export type UpdatePlcConnectionSettings = z.infer<typeof updatePlcConnectionSettingsSchema>;
+
 // Chart data types
 export type ChartDataPoint = {
   timestamp: string;
