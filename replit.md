@@ -344,23 +344,34 @@ alerts: {
     - Database push completed successfully with authentic Saudi Arabian truck data and driver information
     - Integration maintains existing weighbridge functionality while adding complete fleet management workflow
 
-- July 30, 2025: Completed comprehensive Hercules SFMS implementation with industrial-standard PLC Configuration system:
+- July 30, 2025: Completed comprehensive Hercules SFMS implementation with MASA DB1999 industrial mixing line structure:
   - **Hercules SFMS System Architecture**: Streamlined application to focus on Dashboard, Historical Reports, PLC Configuration, and Admin components
     - Implemented comprehensive PLC Configuration page with data block and address management following Siemens S7 standards
-    - Added real-time PLC readings visualization with DB1999 integration for MASA production data
+    - Added real-time PLC readings visualization with DB1999 integration for MASA mixing line data
     - Created complete database schema: plcDataBlocks, plcAddresses, plcReadings tables with proper relationships
     - Built full CRUD API endpoints for PLC configuration with proper validation and error handling
     - Enhanced sidebar navigation with PLC Configuration module for engineers to manage addresses
-    - Added sample data for DB1999 MASA Production Block with proper industrial addressing: ProductionRate (DBD0), MaterialConsumption (DBD4), LineStatus (DBW8), Temperature (DBD10), AlarmActive (DBX16.0), etc.
     - Implemented tabbed interface: PLC Addresses, Data Blocks, Live Readings with filtering and search capabilities
     - Created professional industrial UI with real-time connection status, data type badges, and action controls
     - Database successfully pushed with working PLC tables and seeded with production-ready sample data
-    - **Industrial PLC Addressing**: Implemented correct Siemens S7 addressing format:
-      - Float values: DB1999.DBD{offset} (32-bit double word)
-      - Integer values: DB1999.DBW{offset} (16-bit word)  
-      - Boolean values: DB1999.DBX{offset}.0 (bit addressing with bit position)
-      - String values: DB1999.DBB{offset} (byte addressing)
-      - Proper byte offset calculation based on data type length
+  - **MASA DB1999 Mixing Line Structure**: Updated to match actual industrial Excel specification
+    - Order_ID (DInt, offset 0), Order_Name (String[32], offset 4)
+    - Batch_ID (Int, offset 38) 
+    - Bin structure (Bins 1-11) with:
+      - BinName (String[4], +0 from bin base)
+      - MatCode (DInt, +6 from bin base)
+      - MatName (String[25], +10 from bin base)
+      - Qty_SP (Real, +37 from bin base)
+      - Qty_Out (Real, +41 from bin base)
+      - Dosed (Bool, +45 from bin base)
+    - DBin_Reporting block at offset 472
+  - **Industrial PLC Addressing**: Implemented correct Siemens S7 addressing format:
+    - Real/Float values: DB1999.DBD{offset} (32-bit double word)
+    - Integer values: DB1999.DBW{offset} (16-bit word)
+    - DInt values: DB1999.DBD{offset} (32-bit double word)  
+    - Boolean values: DB1999.DBX{offset}.0 (bit addressing with bit position)
+    - String values: DB1999.DBB{offset} (byte addressing)
+    - Proper byte offset calculation based on data type length
   - **System Rebranding**: Updated from water system references to generic "Hercules SFMS" industrial monitoring
     - Removed footer element and updated all branding to generic industrial use case
     - Maintained cyberpunk-themed UI with industrial monitoring aesthetics for manufacturing environments

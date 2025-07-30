@@ -134,10 +134,19 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
       const dosed = Math.random() > 0.15 // 85% chance of being dosed (true)
       
       if (dosed) { // Only include dosed items
-        // Generate PLC DB mapping data based on material and bin
-        const plcDbNumber = 100 + Math.floor(Math.random() * 50) // DB100-DB150
-        const plcOffset = materialIndex * 4 + (batchIndex % 10) * 2 // Offset based on material position
-        const plcDataType: 'int' | 'float' | 'str' = material.code.includes('CHL') || material.code.includes('SOD') ? 'float' : 'int'
+        // Generate MASA DB1999 mapping data based on actual structure
+        // Each bin has a structured offset pattern in DB1999
+        const binBaseOffsets = [40, 86, 132, 178, 224, 270, 316, 362, 408, 454, 500] // Bin 1-11 base offsets
+        const binIndex = parseInt(bin.number.replace('BIN', '')) - 1
+        const baseOffset = binBaseOffsets[binIndex] || 40
+        
+        // Within each bin structure:
+        // +0: BinName (string[4]) - 6 bytes
+        // +6: MatCode (dint) - 4 bytes  
+        // +10: MatName (string[25]) - 27 bytes
+        // +37: Qty_SP (real) - 4 bytes
+        // +41: Qty_Out (real) - 4 bytes
+        // +45: Dosed (bool) - 1 byte
         
         batches.push({
           orderId: orderId,
@@ -152,9 +161,9 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
           dosed: dosed,
           timestamp: timestamp.toISOString(),
           lineNumber: line,
-          plcDbNumber: plcDbNumber,
-          plcOffset: plcOffset,
-          plcDataType: plcDataType
+          plcDbNumber: 1999, // Always DB1999 for MASA Reporting
+          plcOffset: baseOffset + 37, // Qty_SP offset within bin structure
+          plcDataType: 'float' as 'int' | 'float' | 'str' // Real values are float type
         })
       }
     })
@@ -334,7 +343,7 @@ function PLCConfigurationTable({ data }: { data: PLCReportData[] }) {
           dbNumber: item.plcDbNumber,
           offset: item.plcOffset,
           dataType: item.plcDataType,
-          plcAddress: `DB${item.plcDbNumber}.DB${item.plcDataType === 'int' ? 'W' : item.plcDataType === 'float' ? 'D' : 'B'}${item.plcOffset}`,
+          plcAddress: `DB${item.plcDbNumber}.DB${item.plcDataType === 'int' ? 'W' : item.plcDataType === 'float' || item.plcDataType === 'real' ? 'D' : 'B'}${item.plcOffset}`,
           lineNumber: item.lineNumber,
           binNumber: item.binNumber,
           lastValue: item.qtyOut,

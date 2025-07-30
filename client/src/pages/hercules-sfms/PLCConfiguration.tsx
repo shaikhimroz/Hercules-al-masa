@@ -30,124 +30,141 @@ const mockDataBlocks = [
 ]
 
 const mockPlcAddresses = [
+  // Mixing Line 1 - Order and Batch Information
   {
     id: 1,
-    dbId: 4,
+    dbId: 5,
     offset: 0,
-    dataType: 'float',
+    dataType: 'dint',
     length: 4,
-    tagName: 'ProductionRate',
-    description: 'Production rate',
-    unit: 'kg/hr',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_001',
+    tagName: 'Order_ID',
+    description: 'Order ID',
+    unit: '',
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
     readInterval: 5000,
     isActive: true,
   },
   {
     id: 2,
-    dbId: 4,
+    dbId: 5,
     offset: 4,
-    dataType: 'float',
-    length: 4,
-    tagName: 'MaterialConsumption',
-    description: 'Material consumption rate',
-    unit: 'kg/hr',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_002',
+    dataType: 'string',
+    length: 34,
+    tagName: 'Order_Name',
+    description: 'Order Name [String[32]]',
+    unit: '',
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
     readInterval: 5000,
     isActive: true,
   },
   {
     id: 3,
-    dbId: 4,
-    offset: 8,
+    dbId: 5,
+    offset: 38,
     dataType: 'int',
     length: 2,
-    tagName: 'LineStatus',
-    description: 'Production line status (0=Stop, 1=Run, 2=Fault)',
+    tagName: 'Batch_ID',
+    description: 'Batch ID',
     unit: '',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_001',
-    readInterval: 3000,
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
+    readInterval: 5000,
     isActive: true,
   },
+  // Bin 1 Configuration
   {
     id: 4,
-    dbId: 4,
-    offset: 10,
-    dataType: 'float',
-    length: 4,
-    tagName: 'Temperature',
-    description: 'Process temperature',
-    unit: '°C',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_001',
-    readInterval: 2000,
+    dbId: 5,
+    offset: 40,
+    dataType: 'string',
+    length: 6,
+    tagName: 'Bin1_Name',
+    description: 'Bin1 Name [String[4]]',
+    unit: '',
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
+    readInterval: 5000,
     isActive: true,
   },
   {
     id: 5,
-    dbId: 4,
-    offset: 16,
-    dataType: 'bool',
-    length: 1,
-    tagName: 'AlarmActive',
-    description: 'General alarm status',
+    dbId: 5,
+    offset: 46,
+    dataType: 'dint',
+    length: 4,
+    tagName: 'Bin1_MatCode',
+    description: 'Bin1 Material Code',
     unit: '',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_001',
-    readInterval: 1000,
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
+    readInterval: 5000,
     isActive: true,
   },
   {
     id: 6,
-    dbId: 4,
-    offset: 17,
-    dataType: 'bool',
-    length: 1,
-    tagName: 'MotorRunning',
-    description: 'Main motor status',
+    dbId: 5,
+    offset: 50,
+    dataType: 'string',
+    length: 27,
+    tagName: 'Bin1_MatName',
+    description: 'Bin1 Material Name [String[25]]',
     unit: '',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_001',
-    readInterval: 1000,
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
+    readInterval: 5000,
     isActive: true,
   },
   {
     id: 7,
-    dbId: 4,
-    offset: 18,
-    dataType: 'int',
-    length: 2,
-    tagName: 'BatchCounter',
-    description: 'Current batch counter',
-    unit: 'units',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_001',
-    readInterval: 10000,
+    dbId: 5,
+    offset: 77,
+    dataType: 'real',
+    length: 4,
+    tagName: 'Bin1_Qty_SP',
+    description: 'Bin1 Quantity Setpoint',
+    unit: 'kg',
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
+    readInterval: 2000,
     isActive: true,
   },
   {
     id: 8,
-    dbId: 4,
-    offset: 20,
-    dataType: 'float',
+    dbId: 5,
+    offset: 81,
+    dataType: 'real',
     length: 4,
-    tagName: 'EnergyConsumption',
-    description: 'Energy consumption',
-    unit: 'kWh',
-    orderId: 'ORDER_001',
-    batchId: 'BATCH_001',
-    materialCode: 'MAT_001',
-    readInterval: 30000,
+    tagName: 'Bin1_Qty_Out',
+    description: 'Bin1 Quantity Out',
+    unit: 'kg',
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
+    readInterval: 2000,
+    isActive: true,
+  },
+  {
+    id: 9,
+    dbId: 5,
+    offset: 85,
+    dataType: 'bool',
+    length: 1,
+    tagName: 'Bin1_Dosed',
+    description: 'Bin1 Dosed Status',
+    unit: '',
+    orderId: 'NA',
+    batchId: 'NA',
+    materialCode: 'NA',
+    readInterval: 1000,
     isActive: true,
   }
 ]
@@ -187,15 +204,20 @@ export function PLCConfiguration({}: PlcConfigurationProps) {
 
   // Generate correct Siemens S7 PLC Address based on data type and offset
   const generatePlcAddress = (dbNumber: number, offset: number, dataType: string): string => {
-    switch (dataType) {
+    switch (dataType.toLowerCase()) {
       case 'bool':
         return `DB${dbNumber}.DBX${offset}.0`  // Bit addressing with bit position
       case 'int':
         return `DB${dbNumber}.DBW${offset}`    // Word (16-bit) addressing
+      case 'dint':
+        return `DB${dbNumber}.DBD${offset}`    // Double Word (32-bit) for Double Integer
+      case 'real':
       case 'float':
-        return `DB${dbNumber}.DBD${offset}`    // Double Word (32-bit) addressing
+        return `DB${dbNumber}.DBD${offset}`    // Double Word (32-bit) for Real/Float
       case 'string':
         return `DB${dbNumber}.DBB${offset}`    // Byte addressing for strings
+      case 'struct':
+        return `DB${dbNumber}.DBX${offset}`    // Struct base address
       default:
         return `DB${dbNumber}.DBW${offset}`    // Default to word addressing
     }
@@ -369,7 +391,11 @@ export function PLCConfiguration({}: PlcConfigurationProps) {
                         <TableCell className="text-white font-medium">{address.tagName}</TableCell>
                         <TableCell className="text-slate-300">{address.description}</TableCell>
                         <TableCell>
-                          <Badge variant={address.dataType === 'float' ? 'default' : 'secondary'}>
+                          <Badge variant={
+                            ['float', 'real', 'dint'].includes(address.dataType) ? 'default' : 
+                            address.dataType === 'bool' ? 'destructive' :
+                            'secondary'
+                          }>
                             {address.dataType.toUpperCase()}
                           </Badge>
                         </TableCell>
