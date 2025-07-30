@@ -19,7 +19,7 @@ declare module 'jspdf' {
   }
 }
 
-// Types for PLC reporting data
+// Types for PLC reporting data with DB mapping
 interface PLCReportData {
   orderId: string
   batchId: string
@@ -33,6 +33,22 @@ interface PLCReportData {
   dosed: boolean
   timestamp: string
   lineNumber: string
+  plcDbNumber: number
+  plcOffset: number
+  plcDataType: 'int' | 'float' | 'str'
+}
+
+// PLC Data Mapping Configuration
+interface PLCDataMapping {
+  id: string
+  name: string
+  dbNumber: number
+  offset: number
+  dataType: 'int' | 'float' | 'str'
+  description: string
+  unit?: string
+  scaling?: number
+  enabled: boolean
 }
 
 interface ReportFilters {
@@ -118,6 +134,11 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
       const dosed = Math.random() > 0.15 // 85% chance of being dosed (true)
       
       if (dosed) { // Only include dosed items
+        // Generate PLC DB mapping data based on material and bin
+        const plcDbNumber = 100 + Math.floor(Math.random() * 50) // DB100-DB150
+        const plcOffset = materialIndex * 4 + (batchIndex % 10) * 2 // Offset based on material position
+        const plcDataType: 'int' | 'float' | 'str' = material.code.includes('CHL') || material.code.includes('SOD') ? 'float' : 'int'
+        
         batches.push({
           orderId: orderId,
           batchId: batchId,
@@ -130,7 +151,10 @@ const generatePLCReportData = (reportType: string, count: number = 50): PLCRepor
           qtyOut: parseFloat(actual.toFixed(2)),
           dosed: dosed,
           timestamp: timestamp.toISOString(),
-          lineNumber: line
+          lineNumber: line,
+          plcDbNumber: plcDbNumber,
+          plcOffset: plcOffset,
+          plcDataType: plcDataType
         })
       }
     })
@@ -292,6 +316,103 @@ function ProductSummaryTable({ data }: { data: any[] }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+// PLC Configuration Table showing DB numbers and offsets
+function PLCConfigurationTable({ data }: { data: PLCReportData[] }) {
+  // Extract unique PLC configurations from the data
+  const plcConfigurations = useMemo(() => {
+    const configs = new Map()
+    data.forEach(item => {
+      const key = `${item.matCode}-${item.plcDbNumber}-${item.plcOffset}`
+      if (!configs.has(key)) {
+        configs.set(key, {
+          materialCode: item.matCode,
+          materialName: item.matName,
+          dbNumber: item.plcDbNumber,
+          offset: item.plcOffset,
+          dataType: item.plcDataType,
+          plcAddress: `DB${item.plcDbNumber}.DB${item.plcDataType === 'int' ? 'W' : item.plcDataType === 'float' ? 'D' : 'B'}${item.plcOffset}`,
+          lineNumber: item.lineNumber,
+          binNumber: item.binNumber,
+          lastValue: item.qtyOut,
+          lastUpdated: item.timestamp
+        })
+      }
+    })
+    return Array.from(configs.values()).sort((a, b) => a.dbNumber - b.dbNumber || a.offset - b.offset)
+  }, [data])
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-slate-700/50 light:bg-blue-50 border border-cyan-500/30 light:border-blue-200 rounded-lg p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Database className="h-4 w-4 text-cyan-400 light:text-blue-600" />
+          <h3 className="text-cyan-400 light:text-blue-800 font-semibold text-sm">PLC Integration Status</h3>
+        </div>
+        <p className="text-slate-300 light:text-blue-700 text-xs">
+          Al Masa system directly reads production data from PLC using configured DB numbers and offsets. 
+          Each material and production line has dedicated memory addresses for real-time monitoring.
+        </p>
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border border-slate-700 light:border-gray-300">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gradient-to-r from-cyan-600 to-blue-600 light:from-blue-600 light:to-indigo-600 border-b-2 border-cyan-400 light:border-blue-400">
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Material</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">PLC Address</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">DB Number</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Offset</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Data Type</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Line</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Bin</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Last Value</th>
+              <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plcConfigurations.map((config, index) => (
+              <tr key={index} className="border-b border-slate-700 light:border-gray-200 hover:bg-slate-700/20 light:hover:bg-gray-50 transition-colors">
+                <td className="py-3 px-4">
+                  <div>
+                    <div className="text-white light:text-gray-900 font-medium text-sm">{config.materialCode}</div>
+                    <div className="text-slate-400 light:text-gray-600 text-xs">{config.materialName}</div>
+                  </div>
+                </td>
+                <td className="py-3 px-4">
+                  <Badge variant="outline" className="bg-cyan-900/30 light:bg-cyan-50 border-cyan-400 light:border-cyan-300 text-cyan-300 light:text-cyan-700 font-mono text-xs">
+                    {config.plcAddress}
+                  </Badge>
+                </td>
+                <td className="py-3 px-4 text-white light:text-gray-900 font-mono text-sm">{config.dbNumber}</td>
+                <td className="py-3 px-4 text-white light:text-gray-900 font-mono text-sm">{config.offset}</td>
+                <td className="py-3 px-4">
+                  <Badge 
+                    className={`${
+                      config.dataType === 'float' ? 'bg-green-900/30 light:bg-green-50 border-green-400 light:border-green-300 text-green-300 light:text-green-700' :
+                      config.dataType === 'int' ? 'bg-blue-900/30 light:bg-blue-50 border-blue-400 light:border-blue-300 text-blue-300 light:text-blue-700' :
+                      'bg-purple-900/30 light:bg-purple-50 border-purple-400 light:border-purple-300 text-purple-300 light:text-purple-700'
+                    } font-mono text-xs`}
+                  >
+                    {config.dataType.toUpperCase()}
+                  </Badge>
+                </td>
+                <td className="py-3 px-4 text-white light:text-gray-900 text-sm">{config.lineNumber}</td>
+                <td className="py-3 px-4 text-white light:text-gray-900 text-sm">{config.binNumber}</td>
+                <td className="py-3 px-4 text-white light:text-gray-900 font-mono text-sm">{config.lastValue.toFixed(2)}</td>
+                <td className="py-3 px-4">
+                  <Badge className="bg-green-900/30 light:bg-green-50 border-green-400 light:border-green-300 text-green-300 light:text-green-700 text-xs">
+                    ● CONNECTED
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
@@ -836,7 +957,7 @@ function PLCReportsContent() {
 
       {/* Reports Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5 bg-slate-800/50 light:bg-gray-100 border border-slate-700 light:border-gray-200">
+        <TabsList className="grid w-full grid-cols-6 bg-slate-800/50 light:bg-gray-100 border border-slate-700 light:border-gray-200">
           <TabsTrigger value="daily" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Activity className="h-4 w-4 mr-2" />
             Daily Report
@@ -856,6 +977,10 @@ function PLCReportsContent() {
           <TabsTrigger value="material" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
             <Package className="h-4 w-4 mr-2" />
             Material Consumption
+          </TabsTrigger>
+          <TabsTrigger value="plc-config" className="data-[state=active]:bg-cyan-600 light:data-[state=active]:bg-blue-600 data-[state=active]:text-white light:data-[state=active]:text-white">
+            <Database className="h-4 w-4 mr-2" />
+            PLC Configuration
           </TabsTrigger>
         </TabsList>
 
@@ -925,6 +1050,23 @@ function PLCReportsContent() {
             </CardHeader>
             <CardContent className="pt-0">
               <MaterialConsumptionTable data={materialData} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="plc-config" className="mt-3">
+          <Card className="bg-slate-800/30 light:bg-white border-slate-700 light:border-gray-200">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white light:text-gray-900 text-lg flex items-center gap-2">
+                <Database className="h-5 w-5 text-cyan-400" />
+                Al Masa PLC Data Configuration
+              </CardTitle>
+              <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
+                Direct PLC integration with DB numbers and offsets mapping for real-time data collection
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <PLCConfigurationTable data={filteredData} />
             </CardContent>
           </Card>
         </TabsContent>

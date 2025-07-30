@@ -2,19 +2,10 @@ import React from 'react'
 import { Link, useLocation } from 'wouter'
 import { 
   LayoutDashboard, 
-  Package, 
   Database, 
-  Factory, 
-  BookOpen, 
-  Radio, 
-  Scale, 
-  Truck,
-  Bell,
   ChevronLeft,
   ChevronRight,
-  Settings,
-  Scan,
-  Brain
+  Settings
 } from 'lucide-react'
 import herculesLogo from "../../assets/hercules-logo-final.png"
 
@@ -28,86 +19,19 @@ const menuItems = [
     path: '/dashboard', 
     icon: LayoutDashboard, 
     label: 'Dashboard',
-    description: 'Production Intelligence Dashboard'
-  },
-
-  { 
-    path: '/material', 
-    icon: Package, 
-    label: 'Material',
-    description: 'Material Management'
+    description: 'Al Masa Production Intelligence Dashboard'
   },
   { 
-    path: '/storage', 
-    icon: Database, 
-    label: 'Storage',
-    description: 'Storage Management'
-  },
-  { 
-    path: '/production', 
-    icon: Factory, 
-    label: 'Production',
-    description: 'Production Management'
-  },
-  { 
-    path: '/recipes', 
-    icon: BookOpen, 
-    label: 'Recipes',
-    description: 'Batch Recipe Management'
-  },
-  { 
-    path: '/microdosing', 
-    icon: Scan, 
-    label: 'Microdosing',
-    description: 'Precision Dosing System'
-  },
-  { 
-    path: '/rfid', 
-    icon: Radio, 
-    label: 'RFID',
-    description: 'RFID Tracking System'
-  },
-  { 
-    path: '/weighbridge', 
-    icon: Scale, 
-    label: 'Weighbridge',
-    description: 'Weighbridge Management'
-  },
-  { 
-    path: '/truck-management', 
-    icon: Truck, 
-    label: 'Truck Management',
-    description: 'Fleet & Vehicle Management'
-  },
-  { 
-    path: '/alarms', 
-    icon: Bell, 
-    label: 'Alarms',
-    description: 'Alarms & Notifications'
-  },
-  { 
-    path: '/plc-reports', 
+    path: '/historical-reports', 
     icon: Database, 
     label: 'Historical Reports',
-    description: 'Production Line Reports & Analytics'
+    description: 'PLC Data Reports & Analytics with DB Numbers'
   },
-  { 
-    path: '/predictive-maintenance', 
-    icon: Brain, 
-    label: 'AI Predictive Maintenance',
-    description: 'AI-Powered Equipment Failure Prediction'
-  },
-  // { 
-  //   path: '/engineering', 
-  //   icon: Settings, 
-  //   label: 'Engineering',
-  //   description: 'PLC Configuration & Field Management'
-  // },
   { 
     path: '/admin', 
     icon: Settings, 
     label: 'Admin',
-    description: 'System Administration & Configuration'
+    description: 'System Administration & PLC Configuration'
   }
 ]
 

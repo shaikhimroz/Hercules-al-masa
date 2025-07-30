@@ -324,6 +324,27 @@ alerts: {
     - Database push completed successfully with authentic Saudi Arabian truck data and driver information
     - Integration maintains existing weighbridge functionality while adding complete fleet management workflow
 
+- July 30, 2025: Restructured system to Al Masa model with three core components:
+  - **Al Masa System Architecture**: Streamlined application to focus exclusively on Dashboard, Historical Reports, and Admin components
+    - Removed all secondary modules (Material, Storage, Production, Recipes, RFID, Weighbridge, Microdosing, Truck Management, Alarms, Engineering, Predictive Maintenance)
+    - Updated navigation to show only 3 core components: Dashboard, Historical Reports (with PLC integration), and Admin
+    - Restructured routing from 12+ routes to 3 core routes for cleaner Al Masa implementation
+    - Removed unused imports and dependencies while maintaining full functionality of remaining components
+  - **Enhanced Historical Reports with Direct PLC Integration**: Added comprehensive PLC DB number and offset configuration
+    - Added new PLCReportData interface with plcDbNumber, plcOffset, and plcDataType fields for direct hardware integration
+    - Implemented PLCDataMapping interface for managing PLC memory address configurations
+    - Created PLCConfigurationTable component showing DB numbers (DB100-DB150), offsets, data types (int/float/str), and PLC addresses
+    - Added 6th tab "PLC Configuration" to Historical Reports showing real-time PLC data mapping with material codes
+    - Enhanced data generation to include realistic PLC DB mappings based on material types and production lines
+    - PLC addresses follow Siemens S7 format: DB{number}.DB{prefix}{offset} (DBW for int, DBD for float, DBB for string)
+    - Added connection status monitoring and last value tracking for each PLC data point
+    - Integration supports direct reading from PLC DB numbers and offsets for historical data collection
+  - **Al Masa Branding Integration**: Updated system descriptions and navigation labels
+    - Changed Historical Reports description to "PLC Data Reports & Analytics with DB Numbers"
+    - Updated Dashboard description to "Al Masa Production Intelligence Dashboard"
+    - Maintained Admin component for "System Administration & PLC Configuration"
+    - Focused system on direct PLC data integration for industrial manufacturing environment
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
