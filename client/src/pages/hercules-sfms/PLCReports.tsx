@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Calendar, Filter, Download, Printer, Database, Activity, BarChart3, Layers, Package, FileText } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import html2canvas from 'html2canvas'
@@ -426,6 +427,58 @@ function PLCConfigurationTable({ data }: { data: PLCReportData[] }) {
   )
 }
 
+// Aggregated Report Component for Daily/Weekly/Monthly
+function AggregatedReport({ data, reportType }: { data: any[], reportType: string }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-slate-700 light:border-gray-300">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="bg-gradient-to-r from-cyan-600 to-blue-600 light:from-blue-600 light:to-indigo-600 border-b-2 border-cyan-400 light:border-blue-400">
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">
+              {reportType === 'daily' ? 'Date' : reportType === 'weekly' ? 'Week Start' : 'Month'}
+            </th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Material Code</th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Material Name</th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Batch Count</th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Total Setpoint (kg)</th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Total Output (kg)</th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Variance (kg)</th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Efficiency %</th>
+            <th className="text-left py-3 px-4 text-white font-semibold text-sm uppercase tracking-wide">Dosed Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((row, index) => (
+            <tr key={index} className="border-b border-slate-700 light:border-gray-200 hover:bg-slate-700/20 light:hover:bg-gray-50 transition-colors">
+              <td className="py-3 px-4 text-white light:text-gray-900">{row.period}</td>
+              <td className="py-3 px-4 text-white light:text-gray-900 font-mono">{row.matCode}</td>
+              <td className="py-3 px-4 text-white light:text-gray-900">{row.matName}</td>
+              <td className="py-3 px-4 text-white light:text-gray-900 text-center">{row.batchCount}</td>
+              <td className="py-3 px-4 text-white light:text-gray-900 font-mono">{row.totalSetpoint?.toFixed(2) || '0.00'}</td>
+              <td className="py-3 px-4 text-white light:text-gray-900 font-mono">{row.totalOutput?.toFixed(2) || '0.00'}</td>
+              <td className="py-3 px-4">
+                <span className={`font-mono ${row.totalVariance >= 0 ? 'text-red-400 light:text-red-600' : 'text-green-400 light:text-green-600'}`}>
+                  {row.totalVariance?.toFixed(2) || '0.00'}
+                </span>
+              </td>
+              <td className="py-3 px-4">
+                <Badge className={`${
+                  parseFloat(row.efficiency) >= 98 ? 'bg-green-900/30 light:bg-green-50 border-green-400 light:border-green-300 text-green-300 light:text-green-700' :
+                  parseFloat(row.efficiency) >= 95 ? 'bg-yellow-900/30 light:bg-yellow-50 border-yellow-400 light:border-yellow-300 text-yellow-300 light:text-yellow-700' :
+                  'bg-red-900/30 light:bg-red-50 border-red-400 light:border-red-300 text-red-300 light:text-red-700'
+                }`}>
+                  {row.efficiency}%
+                </Badge>
+              </td>
+              <td className="py-3 px-4 text-white light:text-gray-900 text-center">{row.dosedCount}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 // Material Consumption Report Table
 function MaterialConsumptionTable({ data }: { data: any[] }) {
   return (
@@ -810,22 +863,47 @@ function PLCReportsContent() {
     selectedLines: []
   })
 
-  // Generate mock data
-  const rawData = useMemo(() => generatePLCReportData('all', 300), [])
+  // Fetch aggregated data from API
+  const { data: reportResponse, isLoading, error } = useQuery({
+    queryKey: ['/api/plc/reports/aggregate', activeTab, filters.startDate, filters.endDate],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (filters.startDate) params.append('startDate', filters.startDate);
+      if (filters.endDate) params.append('endDate', filters.endDate);
+      const response = await fetch(`/api/plc/reports/aggregate/${activeTab}?${params.toString()}`);
+      if (!response.ok) throw new Error('Failed to fetch report data');
+      return response.json();
+    },
+    refetchInterval: activeTab === 'detailed' ? 30000 : 60000, // Refresh more frequently for detailed reports
+  })
+  
+  const rawData = reportResponse?.data || []
   
   // Get unique values for filters
   const availableBins = useMemo(() => Array.from(new Set(rawData.map(item => item.binNumber))), [rawData])
   const availableBatches = useMemo(() => Array.from(new Set(rawData.map(item => item.batchId))), [rawData])
   const availableLines = useMemo(() => Array.from(new Set(rawData.map(item => item.lineNumber))), [rawData])
 
-  // Filter data based on current filters
-  const filteredData = useMemo(() => filterReportData(rawData, filters, activeTab), [rawData, filters, activeTab])
-
-  // Generate aggregated data for summary reports
-  const dailyData = useMemo(() => aggregateByProduct(filteredData, 'day'), [filteredData])
-  const weeklyData = useMemo(() => aggregateByProduct(filteredData, 'week'), [filteredData])
-  const monthlyData = useMemo(() => aggregateByProduct(filteredData, 'month'), [filteredData])
-  const materialData = useMemo(() => aggregateByMaterial(filteredData), [filteredData])
+  // Data is already aggregated from API
+  const displayData = useMemo(() => {
+    // For aggregated views, format the data appropriately
+    if (activeTab === 'daily' || activeTab === 'weekly' || activeTab === 'monthly') {
+      return rawData.map(item => ({
+        period: item.date || item.weekStart || item.month || item.timestamp,
+        matCode: item.matCode,
+        matName: item.matName,
+        batchCount: item.batchCount || 1,
+        totalSetpoint: item.totalSetpoint || item.qtySetpoint || 0,
+        totalOutput: item.totalOutput || item.qtyOut || 0,
+        totalVariance: item.totalVariance || 0,
+        efficiency: item.totalSetpoint > 0 ? ((item.totalOutput || 0) / item.totalSetpoint * 100).toFixed(2) : '0',
+        dosedCount: item.dosedCount || 0
+      }))
+    }
+    
+    // For detailed view, return raw data
+    return rawData
+  }, [rawData, activeTab])
 
 
 
@@ -842,11 +920,7 @@ function PLCReportsContent() {
             <div className="flex gap-2">
               <Button 
                 onClick={() => {
-                  const currentData = activeTab === 'daily' ? dailyData : 
-                                    activeTab === 'weekly' ? weeklyData : 
-                                    activeTab === 'monthly' ? monthlyData : 
-                                    activeTab === 'material' ? materialData : filteredData
-                  exportToCSV(currentData, `Hercules_${activeTab}_report_${new Date().toISOString().split('T')[0]}.csv`)
+                  exportToCSV(displayData, `Hercules_${activeTab}_report_${new Date().toISOString().split('T')[0]}.csv`)
                 }} 
                 variant="outline" 
                 size="sm" 
@@ -857,11 +931,7 @@ function PLCReportsContent() {
               </Button>
               <Button 
                 onClick={() => {
-                  const currentData = activeTab === 'daily' ? dailyData : 
-                                    activeTab === 'weekly' ? weeklyData : 
-                                    activeTab === 'monthly' ? monthlyData : 
-                                    activeTab === 'material' ? materialData : filteredData
-                  generatePDF(filteredData, activeTab, filters, currentData !== filteredData ? currentData : undefined)
+                  generatePDF(displayData, activeTab, filters, displayData)
                 }} 
                 variant="outline" 
                 size="sm" 
@@ -998,11 +1068,20 @@ function PLCReportsContent() {
             <CardHeader className="pb-3">
               <CardTitle className="text-white light:text-gray-900 text-lg">Daily Production Summary</CardTitle>
               <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
-                Daily aggregated production data from Mix Line 1 & 2 ({filteredData.length} records)
+                Daily aggregated production data from Mix Line 1 & 2 ({displayData.length} records)
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              <ProductSummaryTable data={dailyData} />
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto"></div>
+                  <p className="text-slate-400 mt-2">Loading report data...</p>
+                </div>
+              ) : error ? (
+                <div className="text-center py-8 text-red-400">Failed to load report data</div>
+              ) : (
+                <AggregatedReport data={displayData} reportType="daily" />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -1012,11 +1091,20 @@ function PLCReportsContent() {
             <CardHeader className="pb-3">
               <CardTitle className="text-white light:text-gray-900 text-lg">Weekly Production Summary</CardTitle>
               <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
-                Weekly aggregated production data from Mix Line 1 & 2 ({filteredData.length} records)
+                Weekly aggregated production data from Mix Line 1 & 2 ({displayData.length} records)
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              <ProductSummaryTable data={weeklyData} />
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto"></div>
+                  <p className="text-slate-400 mt-2">Loading report data...</p>
+                </div>
+              ) : error ? (
+                <div className="text-center py-8 text-red-400">Failed to load report data</div>
+              ) : (
+                <AggregatedReport data={displayData} reportType="weekly" />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -1026,11 +1114,20 @@ function PLCReportsContent() {
             <CardHeader className="pb-3">
               <CardTitle className="text-white light:text-gray-900 text-lg">Monthly Production Summary</CardTitle>
               <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
-                Monthly aggregated production data from Mix Line 1 & 2 ({filteredData.length} records)
+                Monthly aggregated production data from Mix Line 1 & 2 ({displayData.length} records)
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              <ProductSummaryTable data={monthlyData} />
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto"></div>
+                  <p className="text-slate-400 mt-2">Loading report data...</p>
+                </div>
+              ) : error ? (
+                <div className="text-center py-8 text-red-400">Failed to load report data</div>
+              ) : (
+                <AggregatedReport data={displayData} reportType="monthly" />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -1040,11 +1137,20 @@ function PLCReportsContent() {
             <CardHeader className="pb-3">
               <CardTitle className="text-white light:text-gray-900 text-lg">Detailed Batch Report</CardTitle>
               <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
-                Complete batch-level data with all Mix Line information ({filteredData.length} records)
+                Complete batch-level data with all Mix Line information ({displayData.length} records)
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              <DetailedReportTable data={filteredData} reportType="detailed" />
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto"></div>
+                  <p className="text-slate-400 mt-2">Loading report data...</p>
+                </div>
+              ) : error ? (
+                <div className="text-center py-8 text-red-400">Failed to load report data</div>
+              ) : (
+                <DetailedReportTable data={displayData} reportType="detailed" />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -1054,11 +1160,20 @@ function PLCReportsContent() {
             <CardHeader className="pb-3">
               <CardTitle className="text-white light:text-gray-900 text-lg">Material Consumption Analysis</CardTitle>
               <CardDescription className="text-slate-300 light:text-gray-600 text-sm">
-                Material usage efficiency and consumption patterns ({filteredData.length} records)
+                Material usage efficiency and consumption patterns ({displayData.length} records)
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              <MaterialConsumptionTable data={materialData} />
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto"></div>
+                  <p className="text-slate-400 mt-2">Loading report data...</p>
+                </div>
+              ) : error ? (
+                <div className="text-center py-8 text-red-400">Failed to load report data</div>
+              ) : (
+                <AggregatedReport data={displayData} reportType="material" />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -1075,7 +1190,16 @@ function PLCReportsContent() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              <PLCConfigurationTable data={filteredData} />
+              {isLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin h-8 w-8 border-4 border-cyan-400 border-t-transparent rounded-full mx-auto"></div>
+                  <p className="text-slate-400 mt-2">Loading report data...</p>
+                </div>
+              ) : error ? (
+                <div className="text-center py-8 text-red-400">Failed to load report data</div>
+              ) : (
+                <PLCConfigurationTable data={displayData} />
+              )}
             </CardContent>
           </Card>
         </TabsContent>

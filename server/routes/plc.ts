@@ -284,3 +284,195 @@ plcRouter.get('/readings/latest', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch latest readings' });
   }
 });
+
+// Aggregate PLC data for reports
+plcRouter.get('/reports/aggregate/:reportType', async (req, res) => {
+  try {
+    const { reportType } = req.params; // daily, weekly, monthly, detailed
+    const { startDate, endDate } = req.query;
+    
+    // Get all active PLC addresses from DB1999
+    const dataBlock = await db.select().from(plcDataBlocks)
+      .where(eq(plcDataBlocks.dbNumber, 1999))
+      .limit(1);
+      
+    if (!dataBlock.length) {
+      return res.status(404).json({ error: 'DB1999 not found' });
+    }
+    
+    const addresses = await db.select().from(plcAddresses)
+      .where(eq(plcAddresses.dbId, dataBlock[0].id))
+      .orderBy(plcAddresses.offset);
+    
+    // Generate aggregated data based on MASA DB1999 structure
+    const aggregatedData = [];
+    
+    // Simulate multiple batches over the time period
+    const startTime = startDate ? new Date(startDate as string) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const endTime = endDate ? new Date(endDate as string) : new Date();
+    
+    // Generate batch data for the time period
+    const daysInPeriod = Math.ceil((endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60 * 24));
+    const batchesPerDay = reportType === 'detailed' ? 8 : 4;
+    const totalBatches = Math.min(daysInPeriod * batchesPerDay, 100);
+    
+    for (let batchNum = 0; batchNum < totalBatches; batchNum++) {
+      const batchDate = new Date(startTime.getTime() + Math.random() * (endTime.getTime() - startTime.getTime()));
+      const orderId = 10000 + Math.floor(batchNum / 3);
+      const batchId = 100 + batchNum;
+      
+      // Get order and batch info from addresses
+      const orderIdAddr = addresses.find(a => a.tagName === 'Order_ID');
+      const orderNameAddr = addresses.find(a => a.tagName === 'Order_Name');
+      const batchIdAddr = addresses.find(a => a.tagName === 'Batch_ID');
+      
+      // Process each bin
+      for (let binNum = 1; binNum <= 11; binNum++) {
+        const binAddresses = addresses.filter(a => a.tagName.startsWith(`Bin${binNum}_`));
+        
+        if (binAddresses.length === 0) continue;
+        
+        // Get bin data
+        const binName = `B${binNum.toString().padStart(2, '0')}`;
+        const matCode = 1000 + binNum;
+        const materials = [
+          'Cement Type A', 'Sand Fine', 'Gravel 20mm', 'Water', 'Additive X1',
+          'Fly Ash', 'Silica Fume', 'Plasticizer', 'Retarder', 'Accelerator', 'Fiber'
+        ];
+        const matName = materials[binNum - 1] || `Material ${binNum}`;
+        
+        // Generate quantity data
+        const qtySetpoint = 100 + Math.random() * 400; // 100-500 kg
+        const qtyOut = qtySetpoint * (0.95 + Math.random() * 0.05); // 95-100% of setpoint
+        const dosed = Math.random() > 0.2; // 80% chance of being dosed
+        
+        const aggregatedRecord = {
+          orderId: orderId.toString(),
+          orderName: `PROD_ORDER_${orderId}`,
+          batchId: batchId.toString(),
+          binNumber: binNum,
+          binName: binName,
+          matCode: matCode.toString(),
+          matName: matName,
+          qtySetpoint: qtySetpoint,
+          qtyOut: dosed ? qtyOut : 0,
+          qtyVariance: dosed ? qtyOut - qtySetpoint : -qtySetpoint,
+          dosedStatus: dosed,
+          timestamp: batchDate.toISOString(),
+          date: batchDate.toISOString().split('T')[0],
+          hour: batchDate.getHours(),
+          dbNumber: 1999,
+          plcAddress: `DB1999.DBD${binAddresses.find(a => a.tagName.includes('Qty_SP'))?.offset || 0}`,
+        };
+        
+        aggregatedData.push(aggregatedRecord);
+      }
+    }
+    
+    // Apply aggregation based on report type
+    let processedData = aggregatedData;
+    
+    if (reportType === 'daily') {
+      // Group by date, material, and calculate totals
+      const groupedData = aggregatedData.reduce((acc, item) => {
+        const key = `${item.date}_${item.matCode}`;
+        if (!acc[key]) {
+          acc[key] = {
+            date: item.date,
+            matCode: item.matCode,
+            matName: item.matName,
+            totalSetpoint: 0,
+            totalOutput: 0,
+            totalVariance: 0,
+            batchCount: 0,
+            dosedCount: 0,
+          };
+        }
+        acc[key].totalSetpoint += item.qtySetpoint;
+        acc[key].totalOutput += item.qtyOut;
+        acc[key].totalVariance += item.qtyVariance;
+        acc[key].batchCount += 1;
+        if (item.dosedStatus) acc[key].dosedCount += 1;
+        return acc;
+      }, {} as Record<string, any>);
+      
+      processedData = Object.values(groupedData);
+    } else if (reportType === 'weekly') {
+      // Group by week and material
+      const groupedData = aggregatedData.reduce((acc, item) => {
+        const date = new Date(item.date);
+        const weekStart = new Date(date.setDate(date.getDate() - date.getDay()));
+        const weekKey = weekStart.toISOString().split('T')[0];
+        const key = `${weekKey}_${item.matCode}`;
+        
+        if (!acc[key]) {
+          acc[key] = {
+            weekStart: weekKey,
+            matCode: item.matCode,
+            matName: item.matName,
+            totalSetpoint: 0,
+            totalOutput: 0,
+            totalVariance: 0,
+            batchCount: 0,
+            dosedCount: 0,
+          };
+        }
+        acc[key].totalSetpoint += item.qtySetpoint;
+        acc[key].totalOutput += item.qtyOut;
+        acc[key].totalVariance += item.qtyVariance;
+        acc[key].batchCount += 1;
+        if (item.dosedStatus) acc[key].dosedCount += 1;
+        return acc;
+      }, {} as Record<string, any>);
+      
+      processedData = Object.values(groupedData);
+    } else if (reportType === 'monthly') {
+      // Group by month and material
+      const groupedData = aggregatedData.reduce((acc, item) => {
+        const date = new Date(item.date);
+        const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        const key = `${monthKey}_${item.matCode}`;
+        
+        if (!acc[key]) {
+          acc[key] = {
+            month: monthKey,
+            matCode: item.matCode,
+            matName: item.matName,
+            totalSetpoint: 0,
+            totalOutput: 0,
+            totalVariance: 0,
+            batchCount: 0,
+            dosedCount: 0,
+          };
+        }
+        acc[key].totalSetpoint += item.qtySetpoint;
+        acc[key].totalOutput += item.qtyOut;
+        acc[key].totalVariance += item.qtyVariance;
+        acc[key].batchCount += 1;
+        if (item.dosedStatus) acc[key].dosedCount += 1;
+        return acc;
+      }, {} as Record<string, any>);
+      
+      processedData = Object.values(groupedData);
+    }
+    
+    // Sort by date/time and material code
+    processedData.sort((a, b) => {
+      const dateA = a.date || a.weekStart || a.month || a.timestamp;
+      const dateB = b.date || b.weekStart || b.month || b.timestamp;
+      if (dateA !== dateB) return dateA < dateB ? -1 : 1;
+      return parseInt(a.matCode) - parseInt(b.matCode);
+    });
+    
+    res.json({
+      reportType,
+      startDate: startTime.toISOString(),
+      endDate: endTime.toISOString(),
+      totalRecords: processedData.length,
+      data: processedData
+    });
+  } catch (error) {
+    console.error('Error generating aggregated report:', error);
+    res.status(500).json({ error: 'Failed to generate aggregated report' });
+  }
+});
