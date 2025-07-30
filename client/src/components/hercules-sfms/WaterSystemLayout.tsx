@@ -5,7 +5,7 @@ import { User, Settings, LogOut, LayoutDashboard } from 'lucide-react'
 import { Link } from 'wouter'
 import { useTheme } from '@/contexts/ThemeContext'
 import futuristicNeonVideo from '@assets/20250725_1923_Futuristic Neon Serenity_simple_compose_01k112wfdvfd5v7jndrbpsca92_1753707277024.mp4'
-import lightThemeVideo from '@assets/20250730_1158_Neon Lightwave Serenity_remix_01k1d5djfxet7bkd582y0aetwn_1753862408507.mp4'
+import lightThemeVideo from '@assets/20250730_1207_Futuristic Neon Harmony_simple_compose_01k1d5ymfcegh88djp5crnv0ts_1753862947190.mp4'
 
 
 
