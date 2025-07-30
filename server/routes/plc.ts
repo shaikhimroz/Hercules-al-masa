@@ -1,173 +1,182 @@
-// API Routes for PLC Communication
-import { Router } from 'express'
-import PLCManager from '../plc/s7-integration'
+import { Router } from 'express';
+import { db } from '../db';
+import { plcDataBlocks, plcAddresses, plcReadings } from '@shared/schema';
+import { eq, desc } from 'drizzle-orm';
 
-const router = Router()
+export const plcRouter = Router();
 
-// Read value from PLC
-router.post('/read', async (req, res) => {
+// PLC Data Blocks endpoints
+plcRouter.get('/datablocks', async (req, res) => {
   try {
-    const { plcName, dbNumber, offset, dataType } = req.body
-
-    // Validate request
-    if (!plcName || !dbNumber || offset === undefined || !dataType) {
-      return res.status(400).json({ 
-        error: 'Missing required fields: plcName, dbNumber, offset, dataType' 
-      })
-    }
-
-    // Get PLC client
-    const plcManager = PLCManager.getInstance()
-    const plc = plcManager.getPLC(plcName)
-    
-    if (!plc) {
-      return res.status(404).json({ 
-        error: `PLC '${plcName}' not found or not connected` 
-      })
-    }
-
-    // Read from PLC
-    const value = await plc.readPLC({
-      area: 'DB',
-      dbNumber,
-      offset,
-      dataType
-    })
-
-    res.json({
-      success: true,
-      address: `DB${dbNumber}.DB${dataType === 'int' ? 'W' : dataType === 'float' ? 'D' : 'B'}${offset}`,
-      value,
-      timestamp: new Date().toISOString()
-    })
-
+    const dataBlocks = await db.select().from(plcDataBlocks).orderBy(plcDataBlocks.dbNumber);
+    res.json(dataBlocks);
   } catch (error) {
-    console.error('PLC read error:', error)
-    res.status(500).json({ 
-      error: 'Failed to read from PLC',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    })
+    console.error('Error fetching data blocks:', error);
+    res.status(500).json({ error: 'Failed to fetch data blocks' });
   }
-})
+});
 
-// Write value to PLC
-router.post('/write', async (req, res) => {
+plcRouter.post('/datablocks', async (req, res) => {
   try {
-    const { plcName, dbNumber, offset, dataType, value } = req.body
-
-    // Validate request
-    if (!plcName || !dbNumber || offset === undefined || !dataType || value === undefined) {
-      return res.status(400).json({ 
-        error: 'Missing required fields: plcName, dbNumber, offset, dataType, value' 
-      })
-    }
-
-    // Get PLC client
-    const plcManager = PLCManager.getInstance()
-    const plc = plcManager.getPLC(plcName)
-    
-    if (!plc) {
-      return res.status(404).json({ 
-        error: `PLC '${plcName}' not found or not connected` 
-      })
-    }
-
-    // Write to PLC
-    const success = await plc.writePLC({
-      area: 'DB',
-      dbNumber,
-      offset,
-      dataType,
-      value
-    })
-
-    res.json({
-      success,
-      address: `DB${dbNumber}.DB${dataType === 'int' ? 'W' : dataType === 'float' ? 'D' : 'B'}${offset}`,
-      value,
-      timestamp: new Date().toISOString()
-    })
-
+    const [dataBlock] = await db.insert(plcDataBlocks)
+      .values(req.body)
+      .returning();
+    res.status(201).json(dataBlock);
   } catch (error) {
-    console.error('PLC write error:', error)
-    res.status(500).json({ 
-      error: 'Failed to write to PLC',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    })
+    console.error('Error creating data block:', error);
+    res.status(500).json({ error: 'Failed to create data block' });
   }
-})
+});
 
-// Get PLC connection status
-router.get('/status', async (req, res) => {
+plcRouter.put('/datablocks/:id', async (req, res) => {
   try {
-    const plcManager = PLCManager.getInstance()
-    const { plcName } = req.query
+    const id = parseInt(req.params.id);
+    const [dataBlock] = await db.update(plcDataBlocks)
+      .set(req.body)
+      .where(eq(plcDataBlocks.id, id))
+      .returning();
+    
+    if (!dataBlock) {
+      return res.status(404).json({ error: 'Data block not found' });
+    }
+    
+    res.json(dataBlock);
+  } catch (error) {
+    console.error('Error updating data block:', error);
+    res.status(500).json({ error: 'Failed to update data block' });
+  }
+});
 
-    if (plcName) {
-      // Get specific PLC status
-      const plc = plcManager.getPLC(plcName as string)
-      if (!plc) {
-        return res.status(404).json({ error: `PLC '${plcName}' not found` })
-      }
+plcRouter.delete('/datablocks/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    await db.delete(plcDataBlocks).where(eq(plcDataBlocks.id, id));
+    res.status(204).send();
+  } catch (error) {
+    console.error('Error deleting data block:', error);
+    res.status(500).json({ error: 'Failed to delete data block' });
+  }
+});
 
-      res.json({
-        plcName,
-        connected: plc.isConnected(),
-        timestamp: new Date().toISOString()
-      })
+// PLC Addresses endpoints
+plcRouter.get('/addresses', async (req, res) => {
+  try {
+    const addresses = await db.select().from(plcAddresses).orderBy(plcAddresses.offset);
+    res.json(addresses);
+  } catch (error) {
+    console.error('Error fetching PLC addresses:', error);
+    res.status(500).json({ error: 'Failed to fetch PLC addresses' });
+  }
+});
+
+plcRouter.post('/addresses', async (req, res) => {
+  try {
+    const [address] = await db.insert(plcAddresses)
+      .values(req.body)
+      .returning();
+    res.status(201).json(address);
+  } catch (error) {
+    console.error('Error creating PLC address:', error);
+    res.status(500).json({ error: 'Failed to create PLC address' });
+  }
+});
+
+plcRouter.put('/addresses/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const [address] = await db.update(plcAddresses)
+      .set(req.body)
+      .where(eq(plcAddresses.id, id))
+      .returning();
+    
+    if (!address) {
+      return res.status(404).json({ error: 'PLC address not found' });
+    }
+    
+    res.json(address);
+  } catch (error) {
+    console.error('Error updating PLC address:', error);
+    res.status(500).json({ error: 'Failed to update PLC address' });
+  }
+});
+
+plcRouter.delete('/addresses/:id', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    await db.delete(plcAddresses).where(eq(plcAddresses.id, id));
+    res.status(204).send();
+  } catch (error) {
+    console.error('Error deleting PLC address:', error);
+    res.status(500).json({ error: 'Failed to delete PLC address' });
+  }
+});
+
+// PLC Readings endpoints
+plcRouter.get('/readings', async (req, res) => {
+  try {
+    const { addressId, limit = 100 } = req.query;
+    
+    let readings;
+    
+    if (addressId) {
+      readings = await db.select().from(plcReadings)
+        .where(eq(plcReadings.addressId, parseInt(addressId as string)))
+        .orderBy(desc(plcReadings.timestamp))
+        .limit(parseInt(limit as string));
     } else {
-      // Get all PLC statuses (this would need to be implemented in PLCManager)
-      res.json({
-        message: 'Use ?plcName=<name> to check specific PLC status',
-        availablePLCs: ['primary_line', 'secondary_line', 'filtration']
-      })
+      readings = await db.select().from(plcReadings)
+        .orderBy(desc(plcReadings.timestamp))
+        .limit(parseInt(limit as string));
     }
-
-  } catch (error) {
-    console.error('PLC status error:', error)
-    res.status(500).json({ 
-      error: 'Failed to get PLC status',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    })
-  }
-})
-
-// Test PLC connection
-router.post('/test-connection', async (req, res) => {
-  try {
-    const { host, port = 102, rack = 0, slot = 1 } = req.body
-
-    if (!host) {
-      return res.status(400).json({ error: 'Host is required' })
-    }
-
-    // Create temporary test connection
-    const { S7PLCClient } = await import('../plc/s7-integration')
-    const testClient = new S7PLCClient({ host, port, rack, slot })
-
-    const connected = await testClient.connect()
     
-    if (connected) {
-      await testClient.disconnect()
-      res.json({ 
-        success: true, 
-        message: `Successfully connected to PLC at ${host}:${port}` 
-      })
-    } else {
-      res.status(500).json({ 
-        success: false, 
-        message: `Failed to connect to PLC at ${host}:${port}` 
-      })
-    }
-
+    res.json(readings);
   } catch (error) {
-    console.error('PLC test connection error:', error)
-    res.status(500).json({ 
-      success: false,
-      error: 'Connection test failed',
-      details: error instanceof Error ? error.message : 'Unknown error'
-    })
+    console.error('Error fetching PLC readings:', error);
+    res.status(500).json({ error: 'Failed to fetch PLC readings' });
   }
-})
+});
 
-export default router
+plcRouter.post('/readings', async (req, res) => {
+  try {
+    const [reading] = await db.insert(plcReadings)
+      .values(req.body)
+      .returning();
+    res.status(201).json(reading);
+  } catch (error) {
+    console.error('Error creating PLC reading:', error);
+    res.status(500).json({ error: 'Failed to create PLC reading' });
+  }
+});
+
+// Batch insert readings for bulk data collection
+plcRouter.post('/readings/batch', async (req, res) => {
+  try {
+    const readings = await db.insert(plcReadings)
+      .values(req.body)
+      .returning();
+    res.status(201).json(readings);
+  } catch (error) {
+    console.error('Error batch creating PLC readings:', error);
+    res.status(500).json({ error: 'Failed to batch create PLC readings' });
+  }
+});
+
+// Get latest readings for all active addresses
+plcRouter.get('/readings/latest', async (req, res) => {
+  try {
+    // This query gets the latest reading for each active PLC address
+    const latestReadings = await db.execute(`
+      SELECT DISTINCT ON (address_id) 
+        pr.*, pa.tag_name, pa.unit, pa.data_type
+      FROM plc_readings pr
+      JOIN plc_addresses pa ON pr.address_id = pa.id
+      WHERE pa.is_active = true
+      ORDER BY address_id, timestamp DESC
+    `);
+    
+    res.json(latestReadings.rows);
+  } catch (error) {
+    console.error('Error fetching latest readings:', error);
+    res.status(500).json({ error: 'Failed to fetch latest readings' });
+  }
+});

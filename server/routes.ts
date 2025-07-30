@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { plcRouter } from "./routes/plc";
 import { 
   insertFacilitySchema, insertMetricSchema, insertAlertSchema, 
   insertDashboardWidgetSchema, insertAdminConfigSchema, 
@@ -1114,6 +1115,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "AI analysis failed", error: error.message });
     }
   });
+
+  // PLC Configuration Routes
+  app.use('/api/plc', plcRouter);
 
   const httpServer = createServer(app);
   return httpServer;

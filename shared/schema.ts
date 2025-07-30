@@ -239,6 +239,65 @@ export type TruckAssignment = typeof truckAssignments.$inferSelect;
 export type InsertTruckAssignment = z.infer<typeof insertTruckAssignmentSchema>;
 export type TruckMaintenance = typeof truckMaintenance.$inferSelect;
 export type InsertTruckMaintenance = z.infer<typeof insertTruckMaintenanceSchema>;
+
+// PLC Configuration Tables
+export const plcDataBlocks = pgTable("plc_data_blocks", {
+  id: serial("id").primaryKey(),
+  dbNumber: integer("db_number").notNull().unique(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const plcAddresses = pgTable("plc_addresses", {
+  id: serial("id").primaryKey(),
+  dbId: integer("db_id").references(() => plcDataBlocks.id),
+  offset: integer("offset").notNull(),
+  dataType: text("data_type").notNull(), // 'int', 'float', 'string', 'bool'
+  length: integer("length").default(1), // for strings and arrays
+  tagName: text("tag_name").notNull(),
+  description: text("description"),
+  unit: text("unit"),
+  orderId: text("order_id"),
+  batchId: text("batch_id"),
+  materialCode: text("material_code"),
+  readInterval: integer("read_interval").default(5000), // milliseconds
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const plcReadings = pgTable("plc_readings", {
+  id: serial("id").primaryKey(),
+  addressId: integer("address_id").references(() => plcAddresses.id),
+  value: text("value").notNull(), // stored as text to handle all data types
+  timestamp: timestamp("timestamp").defaultNow(),
+  orderId: text("order_id"),
+  batchId: text("batch_id"),
+});
+
+// PLC Configuration Schemas
+export const insertPlcDataBlockSchema = createInsertSchema(plcDataBlocks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPlcAddressSchema = createInsertSchema(plcAddresses).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPlcReadingSchema = createInsertSchema(plcReadings).omit({
+  id: true,
+  timestamp: true,
+});
+
+// PLC Configuration Types
+export type PlcDataBlock = typeof plcDataBlocks.$inferSelect;
+export type InsertPlcDataBlock = z.infer<typeof insertPlcDataBlockSchema>;
+export type PlcAddress = typeof plcAddresses.$inferSelect;
+export type InsertPlcAddress = z.infer<typeof insertPlcAddressSchema>;
+export type PlcReading = typeof plcReadings.$inferSelect;
+export type InsertPlcReading = z.infer<typeof insertPlcReadingSchema>;
 export type UpdateTruckMaintenance = z.infer<typeof updateTruckMaintenanceSchema>;
 
 // Chart data types

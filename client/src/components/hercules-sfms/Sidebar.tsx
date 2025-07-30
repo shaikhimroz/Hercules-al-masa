@@ -28,10 +28,16 @@ const menuItems = [
     description: 'PLC Data Reports & Analytics with DB Numbers'
   },
   { 
+    path: '/plc-configuration', 
+    icon: Settings, 
+    label: 'PLC Configuration',
+    description: 'Configure PLC Data Blocks and Addresses'
+  },
+  { 
     path: '/admin', 
     icon: Settings, 
     label: 'Admin',
-    description: 'System Administration & PLC Configuration'
+    description: 'System Administration & User Management'
   }
 ]
 
