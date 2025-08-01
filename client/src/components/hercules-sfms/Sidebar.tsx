@@ -5,7 +5,8 @@ import {
   Database, 
   ChevronLeft,
   ChevronRight,
-  Settings
+  Settings,
+  Calendar
 } from 'lucide-react'
 import herculesLogo from "../../assets/hercules-logo-final.png"
 
@@ -26,6 +27,12 @@ const menuItems = [
     icon: Database, 
     label: 'Historical Reports',
     description: 'PLC Data Reports & Analytics with DB Numbers'
+  },
+  { 
+    path: '/historical-calendar', 
+    icon: Calendar, 
+    label: 'Batch Calendar',
+    description: 'Daily Production Calendar View with Batch Statistics'
   },
   { 
     path: '/plc-configuration', 

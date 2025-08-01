@@ -480,6 +480,52 @@ plcRouter.get('/reports/aggregate/:reportType', async (req, res) => {
   }
 });
 
+// Calendar data endpoint for batch calendar view
+plcRouter.get('/calendar-data', async (req, res) => {
+  try {
+    const { startDate, endDate } = req.query;
+    
+    // Calculate date range
+    const start = startDate ? new Date(startDate as string) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const end = endDate ? new Date(endDate as string) : new Date();
+    
+    // Generate calendar data for each day
+    const calendarData = [];
+    const currentDate = new Date(start);
+    
+    while (currentDate <= end) {
+      const dayOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][currentDate.getDay()];
+      const dayOfMonth = currentDate.getDate();
+      
+      // Simulate daily production data
+      const isWeekend = currentDate.getDay() === 0 || currentDate.getDay() === 6;
+      const baseProduction = isWeekend ? 250 : 350;
+      const variance = Math.random() * 100 - 50;
+      
+      const dayData = {
+        date: dayOfMonth,
+        dayName: dayOfWeek,
+        fullDate: currentDate.toISOString().split('T')[0],
+        tonnage: Math.round(baseProduction + variance),
+        products: Math.floor(Math.random() * 10) + (isWeekend ? 3 : 10),
+        batches: Math.floor(Math.random() * 50) + (isWeekend ? 50 : 100)
+      };
+      
+      calendarData.push(dayData);
+      currentDate.setDate(currentDate.getDate() + 1);
+    }
+    
+    res.json({
+      startDate: start.toISOString(),
+      endDate: end.toISOString(),
+      data: calendarData
+    });
+  } catch (error) {
+    console.error('Error generating calendar data:', error);
+    res.status(500).json({ error: 'Failed to generate calendar data' });
+  }
+});
+
 // PLC Connection Settings endpoints
 plcRouter.get('/connection-settings', async (req, res) => {
   try {

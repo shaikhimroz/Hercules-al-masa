@@ -18,6 +18,7 @@ import { Dashboard as WaterDashboard } from "./pages/hercules-sfms/Dashboard";
 import { Admin } from "./pages/hercules-sfms/Admin";
 import { PLCReports } from "./pages/hercules-sfms/PLCReports";
 import PLCConfiguration from "./pages/hercules-sfms/PLCConfiguration";
+import HistoricalCalendar from "./pages/hercules-sfms/HistoricalCalendar";
 
 function Router() {
   return (
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/" component={WaterDashboard} />
       <Route path="/dashboard" component={WaterDashboard} />
       <Route path="/historical-reports" component={PLCReports} />
+      <Route path="/historical-calendar" component={HistoricalCalendar} />
       <Route path="/plc-configuration" component={PLCConfiguration} />
       <Route path="/admin" component={Admin} />
       
